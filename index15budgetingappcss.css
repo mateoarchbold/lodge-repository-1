@@ -6852,3 +6852,20 @@ body.note-block-dragging, body.note-block-dragging * { cursor: grabbing !importa
 }
 .day-group-header.day-group-planned { margin-top: 14px; }
 .day-group-total { font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+
+/* --- Activity notes: a real multi-line note box --- */
+.modal-activity-notes {
+    width: 100%;
+    min-height: 72px;
+    resize: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    padding: 8px 2px;
+    overscroll-behavior: contain;
+}
+.modal-activity-notes:focus { outline: none; }

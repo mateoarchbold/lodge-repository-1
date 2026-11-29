@@ -19,7 +19,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="index15budgetingappcss.css?v=20261126a">
+    <link rel="stylesheet" href="index15budgetingappcss.css?v=20261129a">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <!-- MP3 encoder for voice notes (smaller files). If it fails to load, voice notes are saved as WAV like before. -->
     <script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js" defer></script>
@@ -1121,7 +1121,7 @@
                     </div>
                     <div class="activity-combo-divider"></div>
                     <div class="activity-combo-field">
-                        <input type="text" id="modal-activity-name" placeholder="Notes / topic (optional)" data-i18n-placeholder="activity.notesPlaceholder">
+                        <textarea id="modal-activity-name" class="modal-activity-notes" rows="3" placeholder="Notes / topic (optional)" data-i18n-placeholder="activity.notesPlaceholder" oninput="autoGrowActivityNotes(this)"></textarea>
                     </div>
                 </div>
 
@@ -1380,6 +1380,6 @@
         <div>Loading your data…</div>
     </div>
 
-    <script src="index15budgetingappjs.js?v=20261126a"></script>
+    <script src="index15budgetingappjs.js?v=20261129a"></script>
 </body>
 </html>

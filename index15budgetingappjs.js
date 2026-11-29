@@ -3919,6 +3919,7 @@ function openQuickAddModal(dateKey, hour, clickEvent) {
     const modalCatInput = document.getElementById('modal-category-name');
     if (modalCatInput) modalCatInput.value = '';
     document.getElementById('modal-activity-name').value = '';
+    autoGrowActivityNotes();
     // Pre-filled from the cell that was clicked, but left editable/clearable -
     // see submitQuickAddModal(), clearing it sends the item to the Backlog
     // instead of forcing it onto this date.
@@ -3965,6 +3966,7 @@ function openEditModal(dateKey, index, clickEvent) {
     const modalCatInput = document.getElementById('modal-category-name');
     if (modalCatInput) modalCatInput.value = item.category || '';
     document.getElementById('modal-activity-name').value = item.name || '';
+    autoGrowActivityNotes();
     const dateInput = document.getElementById('modal-date-input');
     if (dateInput) dateInput.value = dateKey || '';
     const dateGroup = document.getElementById('modal-date-group');
@@ -4015,6 +4017,7 @@ function openBacklogEditModal(backlogId, clickEvent) {
     const modalCatInput = document.getElementById('modal-category-name');
     if (modalCatInput) modalCatInput.value = item.category || '';
     document.getElementById('modal-activity-name').value = item.name || '';
+    autoGrowActivityNotes();
 
     const dateInput = document.getElementById('modal-date-input');
     if (dateInput) dateInput.value = '';
@@ -4209,6 +4212,9 @@ function submitQuickAddModal() {
     closeQuickAddModal();
     refreshApp();
     renderBacklogList();
+    // send it to the cloud right away (not after the usual short delay),
+    // so it's already there if you open Nabu on another device
+    if (typeof flushCloudSync === 'function') flushCloudSync();
 }
 
 function resizeTimeBlock(dateKey, index, startH, startM, durationHrs) {
@@ -10064,8 +10070,11 @@ function blobToDataUrl(blob) {
 // pending debounced cloud sync immediately (skipping their timers
 // entirely) and shows a toast once it's actually landed in the cloud.
 let manualSaveInFlight = false;
+let manualSaveAgain = false;
 async function manualSave() {
-    if (manualSaveInFlight) return;
+    // Already saving: remember the tap and save again right after, so
+    // changes made meanwhile are included (no tap is ever ignored)
+    if (manualSaveInFlight) { manualSaveAgain = true; showSaveToast('Saving…', true); return; }
 
     if (!currentUser) {
         showSaveToast('Log in to save your data', false);
@@ -10074,13 +10083,15 @@ async function manualSave() {
     }
 
     if (isLoadingCloudData) {
-        // Your real data is still being fetched from the cloud - saving
-        // right now would upload the still-loading (effectively blank)
-        // local state and overwrite it. In practice the loading overlay
-        // blocks this button from even being clickable during this
-        // window, but this guard matches queueCloudSync/emergencySaveOnExit
-        // for safety regardless.
-        return;
+        // Data is still being refreshed from the cloud (e.g. right after
+        // coming back to the app on a phone). Saving now could upload a
+        // half-loaded state, so wait for it to finish (up to 15s) and then
+        // save - instead of silently ignoring the tap like before.
+        if (offlineViewMode) { showSaveToast('Offline - changes can\u2019t be saved right now', false); return; }
+        showSaveToast('Saving…', true);
+        const t0 = Date.now();
+        while (isLoadingCloudData && Date.now() - t0 < 15000) await new Promise(r => setTimeout(r, 200));
+        if (isLoadingCloudData) { showSaveToast('Still loading your data - try again in a moment', false); return; }
     }
 
     if (sessionOverridden) {
@@ -10096,18 +10107,32 @@ async function manualSave() {
 
     manualSaveInFlight = true;
     showSaveToast('Saving…', true);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // commit whatever is being typed
 
-    flushNoteSave();
-    clearTimeout(cloudSyncTimer);
-    cloudSyncTimer = null;
-
-    const { error } = await saveUserData(currentUser.id, buildSyncPayload());
-
-    manualSaveInFlight = false;
+    let error = null;
+    try {
+        flushNoteSave();
+        clearTimeout(cloudSyncTimer);
+        cloudSyncTimer = null;
+        // A weak phone connection could leave the save hanging forever,
+        // which made later taps do nothing - give up after 20s instead.
+        const result = await Promise.race([
+            saveUserData(currentUser.id, buildSyncPayload()),
+            new Promise(resolve => setTimeout(() => resolve({ error: { message: 'timeout' } }), 20000))
+        ]);
+        error = result && result.error;
+    } catch (err) {
+        error = err || { message: 'failed' };
+    } finally {
+        manualSaveInFlight = false;
+    }
     if (!error) {
         showSaveToast('Saved ✓', false);
+    } else if (error.message === 'timeout' || error.message === 'failed') {
+        showSaveToast('Couldn\u2019t reach the server - check your connection and tap Save again', false);
     }
-    // On error, saveUserData() already showed the failure toast.
+    // Other errors: saveUserData() already showed the failure toast.
+    if (manualSaveAgain) { manualSaveAgain = false; manualSave(); }
 }
 
 let saveToastHideTimer = null;
@@ -12152,4 +12177,20 @@ function openBlockReminderPicker() {
         picker.remove();
     });
     document.body.appendChild(picker);
+}
+
+
+// The activity notes box grows with its text (like a small note), up to
+// about 40% of the screen, then scrolls inside
+function autoGrowActivityNotes(el) {
+    const box = el || document.getElementById('modal-activity-name');
+    if (!box || box.tagName !== 'TEXTAREA') return;
+    const fit = () => {
+        box.style.height = 'auto';
+        const max = Math.round(window.innerHeight * 0.4);
+        box.style.height = Math.min(Math.max(box.scrollHeight, 72), max) + 'px';
+        box.style.overflowY = box.scrollHeight > max ? 'auto' : 'hidden';
+    };
+    fit();
+    requestAnimationFrame(fit); // again once the window is visible
 }
