@@ -9376,6 +9376,7 @@ async function claimActiveSession() {
 }
 
 function showSessionTakeoverOverlay() {
+    return; // devices no longer lock each other out (saves merge safely)
     sessionOverridden = true;
     const overlay = document.getElementById('session-takeover-overlay');
     if (overlay) overlay.classList.add('visible');
@@ -9432,10 +9433,9 @@ function subscribeToRealtimeSync() {
             // data normally; showSessionTakeoverOverlay() also sets
             // sessionOverridden, which blocks this tab from saving until
             // it explicitly reclaims via useSessionHere().
-            if (mySessionId && newRow.active_session_id && newRow.active_session_id !== mySessionId) {
-                showSessionTakeoverOverlay();
-                return;
-            }
+            // (The old "only one device at a time" lock is off: saves now
+            // merge safely, so every device can keep working.)
+            if (mySessionId && newRow.active_session_id && newRow.active_session_id !== mySessionId && newRow.app_data === undefined) return;
 
             // Ignore the echo of our OWN save landing back through
             // Realtime a moment later - otherwise every save would
@@ -9447,11 +9447,9 @@ function subscribeToRealtimeSync() {
             // resumed typing - which is what a mobile keyboard rapidly
             // dismissing and reappearing while typing actually was.
             if (Date.now() - lastLocalSaveAt < 6000) return;
-            // Manual-save mode: never auto-replace what's on screen.
-            // Just let the user know a newer copy exists in the cloud.
-            if (!isActivelyTypingSomewhere() && !noteRecordingIsActive) {
-                showSaveToast('Saved from another device - reload to see it', false);
-            }
+            // Another device saved: bring its changes in (keeping anything
+            // changed here that isn't saved yet).
+            scheduleMergeFromCloud();
         })
         .subscribe();
 }
@@ -9467,6 +9465,7 @@ function unsubscribeFromRealtimeSync() {
 // everything. Shared by the initial login/page-load path and by
 // pullLatestCloudData (tab-resume re-sync) below.
 function applyCloudSnapshot(cloudData) {
+    syncBase = deepCopy(cloudData); // what the cloud had - used to tell what THIS device changes later
     // Never let a cloud copy wipe notes that were edited on this device
     // but not saved yet: merge in the backup (survives reloads) and the
     // notes currently in memory, keeping whichever copy is newer.
@@ -9600,7 +9599,10 @@ async function pullLatestCloudData() {
     isLoadingCloudData = true;
     try {
         const cloudData = await loadUserData(currentUser.id);
-        if (cloudData) applyCloudSnapshot(cloudData);
+        if (cloudData) {
+            if (syncBase) mergeFromCloud(cloudData); // keep this device's unsaved changes
+            else applyCloudSnapshot(cloudData);
+        }
     } finally {
         isLoadingCloudData = false;
     }
@@ -9949,12 +9951,28 @@ async function loadUserData(userId) {
 async function saveUserData(userId, payload, opts) {
   const includesNotes = !opts || opts.includesNotes !== false;
   const saveStartedAt = Date.now(); // edits made while this save is in flight stay newer than the baseline, so they stay backed up
+  // Merge with what's in the cloud right now: only what THIS device changed
+  // (compared with the last copy it got from the cloud) replaces the cloud's
+  // version; everything else keeps what other devices saved.
+  let cloudNow = null;
+  if (syncBase) {
+    try { cloudNow = await loadUserData(userId); }
+    catch (err) {
+      console.error('Save postponed - could not read the cloud first:', err.message || err);
+      return { data: null, error: { message: 'failed' } };
+    }
+  }
+  if (cloudNow) payload = mergeSyncPayload(syncBase, payload, cloudNow, includesNotes);
   const { data, error } = await supabaseClient
     .from('user_data')
     .upsert(
       { user_id: userId, app_data: payload },
       { onConflict: 'user_id' }
     );
+  if (!error) {
+    syncBase = deepCopy(payload);
+    if (cloudNow) applyMergedStateLocally(payload, includesNotes); // show what other devices added
+  }
 
   if (error) {
     console.error("Sync error:", error.message);
@@ -12193,4 +12211,149 @@ function autoGrowActivityNotes(el) {
     };
     fit();
     requestAnimationFrame(fit); // again once the window is visible
+}
+
+
+// =========================================================
+// SAFE SYNC BETWEEN DEVICES (3-way merge)
+// base  = what this device last got from / sent to the cloud
+// local = what this device has now
+// cloud = what the cloud has now (maybe changed by another device)
+// Anything this device changed since `base` wins; anything it didn't
+// touch takes the cloud's version. Calendar days, notes (by id) and each
+// other list are merged separately, so a phone edit and a computer edit
+// on different things both survive.
+// =========================================================
+var syncBase = null;
+function deepCopy(x) { return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
+const sameJSON = (a, b) => JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b);
+
+function mergeById(baseArr, localArr, cloudArr) {
+    const key = (x) => x && (x.id || x.trashId || JSON.stringify(x));
+    const base = new Map((baseArr || []).map(x => [key(x), x]));
+    const local = new Map((localArr || []).map(x => [key(x), x]));
+    const cloud = new Map((cloudArr || []).map(x => [key(x), x]));
+    const out = [];
+    const seen = new Set();
+    const pick = (id) => {
+        if (seen.has(id)) return; seen.add(id);
+        const b = base.get(id), l = local.get(id), c = cloud.get(id);
+        const localChanged = !sameJSON(l, b);
+        const chosen = localChanged ? l : c;
+        if (chosen !== undefined) out.push(chosen);
+    };
+    // keep this device's order, then anything new from the cloud on top
+    const cloudNew = (cloudArr || []).filter(x => !base.has(key(x)) && !local.has(key(x)));
+    cloudNew.forEach(x => pick(key(x)));
+    (localArr || []).forEach(x => pick(key(x)));
+    (cloudArr || []).forEach(x => pick(key(x)));
+    return out;
+}
+
+// One day's activities, activity by activity: the cloud's list, minus what
+// this device removed (or edited away), plus what this device added (or
+// edited into). An edit counts as remove-old + add-new.
+function mergeDayBlocks(baseArr, localArr, cloudArr) {
+    const k = (x) => JSON.stringify(x);
+    const count = (arr) => arr.reduce((m, x) => m.set(k(x), (m.get(k(x)) || 0) + 1), new Map());
+    const bc = count(baseArr), lc = count(localArr);
+    const removed = new Map(), added = [];
+    bc.forEach((n, key) => { const left = n - (lc.get(key) || 0); if (left > 0) removed.set(key, left); });
+    const seenLocal = new Map();
+    localArr.forEach(x => { const key = k(x); const used = (seenLocal.get(key) || 0) + 1; seenLocal.set(key, used); if (used > (bc.get(key) || 0)) added.push(x); });
+    const out = [];
+    cloudArr.forEach(x => { const key = k(x); const r = removed.get(key) || 0; if (r > 0) removed.set(key, r - 1); else out.push(x); });
+    return out.concat(added);
+}
+
+function mergeSyncPayload(base, local, cloud, includesNotes) {
+    base = base || {}; cloud = cloud || {};
+    const out = Object.assign({}, cloud);
+    // calendar: day by day
+    const td = Object.assign({}, cloud.timeData || {});
+    const days = new Set([...Object.keys(base.timeData || {}), ...Object.keys(local.timeData || {}), ...Object.keys(cloud.timeData || {})]);
+    days.forEach(d => {
+        const b = (base.timeData || {})[d], l = (local.timeData || {})[d];
+        if (sameJSON(l, b)) return; // this device didn't touch that day
+        const merged = mergeDayBlocks(b || [], l || [], (cloud.timeData || {})[d] || []);
+        if (merged.length) td[d] = merged; else delete td[d];
+    });
+    out.timeData = td;
+    // lists of items with ids
+    out.backlogItems = mergeById(base.backlogItems, local.backlogItems, cloud.backlogItems);
+    // simple values: this device's version only if it changed it
+    ['categoryGoals', 'customCategoryColors', 'boardProjects', 'manualCategories', 'hiddenCategories'].forEach(k => {
+        out[k] = !sameJSON(local[k], base[k]) ? local[k] : cloud[k];
+    });
+    if (includesNotes) {
+        out.notesData = mergeById(base.notesData, local.notesData, cloud.notesData);
+        out.trashedItems = mergeById(base.trashedItems, local.trashedItems, cloud.trashedItems);
+        const removedHere = new Set((base.notesNotebooks || []).filter(n => !(local.notesNotebooks || []).includes(n)));
+        out.notesNotebooks = [...new Set([...(local.notesNotebooks || []), ...(cloud.notesNotebooks || [])])].filter(n => !removedHere.has(n));
+    } else {
+        out.notesData = cloud.notesData || [];
+        out.trashedItems = cloud.trashedItems || [];
+        out.notesNotebooks = cloud.notesNotebooks || [];
+    }
+    return out;
+}
+
+// Put the merged result on screen without touching what's being typed
+function applyMergedStateLocally(merged, includesNotes) {
+    const before = JSON.stringify(buildSyncPayload());
+    timeData = merged.timeData || {};
+    backlogItems = merged.backlogItems || [];
+    categoryGoals = merged.categoryGoals || {};
+    customCategoryColors = merged.customCategoryColors || {};
+    boardProjects = merged.boardProjects || [];
+    manualCategories = merged.manualCategories || [];
+    hiddenCategories = merged.hiddenCategories || [];
+    let openNoteChanged = false;
+    if (includesNotes) {
+        const open = notesData.find(n => n.id === currentNoteId);
+        const incoming = (merged.notesData || []).find(n => n.id === currentNoteId);
+        openNoteChanged = !!(open && incoming && !sameJSON(open, incoming));
+        notesData = merged.notesData || [];
+        notesNotebooks = merged.notesNotebooks || [];
+        trashedItems = merged.trashedItems || [];
+    }
+    if (JSON.stringify(buildSyncPayload()) === before) return; // nothing new
+    try {
+        localStorage.setItem('flexibleTimeData', JSON.stringify(timeData));
+        localStorage.setItem('backlogItems', JSON.stringify(backlogItems));
+        localStorage.setItem('categoryGoals', JSON.stringify(categoryGoals));
+        localStorage.setItem('customCategoryColors', JSON.stringify(customCategoryColors));
+        localStorage.setItem('boardProjects', JSON.stringify(boardProjects));
+        localStorage.setItem('manualCategories', JSON.stringify(manualCategories));
+        localStorage.setItem('hiddenCategories', JSON.stringify(hiddenCategories));
+        localStorage.setItem('notesData', JSON.stringify(notesData));
+        localStorage.setItem('notesNotebooks', JSON.stringify(notesNotebooks));
+        localStorage.setItem('trashedItems', JSON.stringify(trashedItems));
+    } catch (_) {}
+    refreshApp();
+    if (typeof renderNotebookSelector === 'function') renderNotebookSelector();
+    if (openNoteChanged && !isActivelyTypingSomewhere() && !noteRecordingIsActive) selectNote(currentNoteId);
+}
+
+// Bring another device's changes in, keeping this device's unsaved ones
+function mergeFromCloud(cloud) {
+    const local = buildSyncPayload();
+    const merged = mergeSyncPayload(syncBase, local, cloud, true);
+    syncBase = deepCopy(cloud);
+    applyMergedStateLocally(merged, true);
+    takeNotesCloudSnapshot(cloud);
+    // local changes not in the cloud yet: send them (calendar etc.
+    // automatically; notes keep waiting for Save as before)
+    if (!sameJSON(Object.assign({}, merged, { notesData: 0, trashedItems: 0, notesNotebooks: 0 }), Object.assign({}, cloud, { notesData: 0, trashedItems: 0, notesNotebooks: 0 }))) queueCloudSync();
+}
+
+var mergeFromCloudTimer = null;
+function scheduleMergeFromCloud() {
+    clearTimeout(mergeFromCloudTimer);
+    mergeFromCloudTimer = setTimeout(async () => {
+        if (!currentUser || isLoadingCloudData) return;
+        if (isActivelyTypingSomewhere() || noteRecordingIsActive) { scheduleMergeFromCloud(); return; } // wait until you stop typing
+        try { const cloud = await loadUserData(currentUser.id); if (cloud) mergeFromCloud(cloud); }
+        catch (err) { console.warn('Could not bring in changes from another device:', err); }
+    }, 1200);
 }
