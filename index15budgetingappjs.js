@@ -9447,9 +9447,10 @@ function subscribeToRealtimeSync() {
             // resumed typing - which is what a mobile keyboard rapidly
             // dismissing and reappearing while typing actually was.
             if (Date.now() - lastLocalSaveAt < 6000) return;
-            // Another device saved: bring its changes in (keeping anything
-            // changed here that isn't saved yet).
-            scheduleMergeFromCloud();
+            // Never change what's on screen by itself - just say so.
+            if (!isActivelyTypingSomewhere() && !noteRecordingIsActive) {
+                showSaveToast('Saved from another device - reload to see it', false);
+            }
         })
         .subscribe();
 }
@@ -9954,6 +9955,7 @@ async function saveUserData(userId, payload, opts) {
   // Merge with what's in the cloud right now: only what THIS device changed
   // (compared with the last copy it got from the cloud) replaces the cloud's
   // version; everything else keeps what other devices saved.
+  const localSnapshotForBase = deepCopy(payload);
   let cloudNow = null;
   if (syncBase) {
     try { cloudNow = await loadUserData(userId); }
@@ -9970,8 +9972,11 @@ async function saveUserData(userId, payload, opts) {
       { onConflict: 'user_id' }
     );
   if (!error) {
-    syncBase = deepCopy(payload);
-    if (cloudNow) applyMergedStateLocally(payload, includesNotes); // show what other devices added
+    // What this device had when it saved. Next time, only changes made
+    // after this point count as "changed here" - so things other devices
+    // saved (which this screen doesn't show until you reload) are kept,
+    // never erased. Nothing on screen is changed by the save.
+    syncBase = deepCopy(localSnapshotForBase);
   }
 
   if (error) {
