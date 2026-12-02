@@ -978,6 +978,8 @@ function renderCategoryManagerDropdown() {
 }
 
 function refreshApp() {
+    // remove duplicate copies of a chronometer session before drawing anything
+    if (typeof dedupeLiveTimers === 'function' && dedupeLiveTimers()) { try { localStorage.setItem('flexibleTimeData', JSON.stringify(timeData)); } catch (_) {} queueCloudSync(); }
     renderCalendar();
     renderDayScheduleStack();
     renderAnalytics();
@@ -2358,6 +2360,15 @@ function finishLiveTimer() {
     block.timeRange = `${String(startH).padStart(2, '0')}:${String(startM).padStart(2, '0')} to ${String(endH).padStart(2, '0')}:${String(endM).padStart(2, '0')}`;
     block.liveTimer.finished = true;
     block.liveTimer.runningSince = null;
+    // Remove any duplicate copies of this same session (same day, start and
+    // category) that a two-device save may have left behind - otherwise
+    // the next copy would pop up right away and look like Finish failed.
+    const sameSession = (b) => b !== block && b && b.liveTimer && !b.liveTimer.finished && liveTimerIdentity(b) === liveTimerIdentity(block);
+    Object.keys(timeData).forEach(d => {
+        const before = timeData[d].length;
+        timeData[d] = timeData[d].filter(b => !sameSession(b));
+        if (!timeData[d].length && before) delete timeData[d];
+    });
 
     activeLiveTimerRef = null;
     saveData();
@@ -12268,7 +12279,38 @@ function mergeDayBlocks(baseArr, localArr, cloudArr) {
     localArr.forEach(x => { const key = k(x); const used = (seenLocal.get(key) || 0) + 1; seenLocal.set(key, used); if (used > (bc.get(key) || 0)) added.push(x); });
     const out = [];
     cloudArr.forEach(x => { const key = k(x); const r = removed.get(key) || 0; if (r > 0) removed.set(key, r - 1); else out.push(x); });
+    // A chronometer session is ONE thing even after being paused/resumed on
+    // two devices: an added copy replaces the cloud's copy of the same
+    // session instead of sitting next to it.
+    added.forEach(a => {
+        if (!a || !a.liveTimer) return;
+        const id = liveTimerIdentity(a);
+        for (let i = out.length - 1; i >= 0; i--) if (out[i] && out[i].liveTimer && liveTimerIdentity(out[i]) === id) out.splice(i, 1);
+    });
     return out.concat(added);
+}
+
+function liveTimerIdentity(b) {
+    return `${b.liveTimer.startHour}:${b.liveTimer.startMin}|${b.category || ''}`;
+}
+
+// Clean up duplicate copies of the same chronometer session (keeps the
+// finished one if any, otherwise the one with the most time)
+function dedupeLiveTimers() {
+    let changed = false;
+    Object.keys(timeData || {}).forEach(d => {
+        const groups = new Map();
+        (timeData[d] || []).forEach((b, i) => { if (b && b.liveTimer) { const id = liveTimerIdentity(b); if (!groups.has(id)) groups.set(id, []); groups.get(id).push(i); } });
+        const drop = new Set();
+        groups.forEach(idx => {
+            if (idx.length < 2) return;
+            const score = (i) => { const lt = timeData[d][i].liveTimer; return (lt.finished ? 1e15 : 0) + (lt.accumulatedMs || 0) + (lt.runningSince ? Date.now() - lt.runningSince : 0); };
+            const keep = idx.reduce((best, i) => score(i) > score(best) ? i : best, idx[0]);
+            idx.forEach(i => { if (i !== keep) drop.add(i); });
+        });
+        if (drop.size) { timeData[d] = timeData[d].filter((_, i) => !drop.has(i)); changed = true; }
+    });
+    return changed;
 }
 
 function mergeSyncPayload(base, local, cloud, includesNotes) {
