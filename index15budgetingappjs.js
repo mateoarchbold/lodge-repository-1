@@ -979,7 +979,9 @@ function renderCategoryManagerDropdown() {
 
 function refreshApp() {
     // remove duplicate copies of a chronometer session before drawing anything
-    if (typeof dedupeLiveTimers === 'function' && dedupeLiveTimers()) { try { localStorage.setItem('flexibleTimeData', JSON.stringify(timeData)); } catch (_) {} queueCloudSync(); }
+    const idsChanged = typeof ensureBlockIds === 'function' && ensureBlockIds();
+    const dupesRemoved = typeof dedupeLiveTimers === 'function' && dedupeLiveTimers();
+    if (idsChanged || dupesRemoved) { try { localStorage.setItem('flexibleTimeData', JSON.stringify(timeData)); } catch (_) {} if (dupesRemoved) queueCloudSync(); }
     renderCalendar();
     renderDayScheduleStack();
     renderAnalytics();
@@ -12290,6 +12292,64 @@ function mergeDayBlocks(baseArr, localArr, cloudArr) {
     return out.concat(added);
 }
 
+// Every activity has a permanent id. Older activities get one computed
+// from their content, so every device computes the SAME id for them.
+function stripIds(x) {
+    if (Array.isArray(x)) return x.map(stripIds);
+    if (x && typeof x === 'object') { const { id, ...rest } = x; return rest; }
+    return x;
+}
+function hashStr(str) {
+    let h = 5381;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0;
+    return (h >>> 0).toString(36);
+}
+function legacyBlockId(dateKey, b, occurrence) {
+    return 'b_' + hashStr([dateKey, b.timeRange || '', b.category || '', b.name || '', b.type || '', occurrence].join('|'));
+}
+function keyedDay(dateKey, arr) {
+    const seen = new Map();
+    return (arr || []).map(x => {
+        if (x && x.id) return [x.id, x];
+        const base = [x && x.timeRange, x && x.category, x && x.name, x && x.type].join('|');
+        const n = (seen.get(base) || 0) + 1; seen.set(base, n);
+        return [legacyBlockId(dateKey, x || {}, n), x];
+    });
+}
+// One day's activities merged by id: what this device changed wins, the
+// rest comes from the cloud; an activity is never duplicated.
+function mergeDayById(dateKey, baseArr, localArr, cloudArr) {
+    const B = new Map(keyedDay(dateKey, baseArr)), L = keyedDay(dateKey, localArr), C = keyedDay(dateKey, cloudArr);
+    const Lm = new Map(L), Cm = new Map(C);
+    const out = [], seen = new Set();
+    const pick = (id) => {
+        if (seen.has(id)) return; seen.add(id);
+        const l = Lm.get(id), c = Cm.get(id);
+        const chosen = !sameJSON(stripIds(l), stripIds(B.get(id))) ? l : c; // changed here (or deleted here) wins
+        if (chosen !== undefined) out.push(Object.assign({}, chosen, { id }));
+    };
+    L.forEach(([id]) => pick(id));
+    C.forEach(([id]) => pick(id));
+    return out;
+}
+// Give every activity its id (and drop exact duplicates of the same id)
+function ensureBlockIds() {
+    let changed = false;
+    Object.keys(timeData || {}).forEach(d => {
+        const ids = new Set();
+        const keyed = keyedDay(d, timeData[d]);
+        const next = [];
+        keyed.forEach(([id, x]) => {
+            if (!x || ids.has(id)) { changed = true; return; } // same activity twice: keep one
+            ids.add(id);
+            if (x.id !== id) { x.id = id; changed = true; }
+            next.push(x);
+        });
+        timeData[d] = next;
+    });
+    return changed;
+}
+
 function liveTimerIdentity(b) {
     return `${b.liveTimer.startHour}:${b.liveTimer.startMin}|${b.category || ''}`;
 }
@@ -12321,8 +12381,8 @@ function mergeSyncPayload(base, local, cloud, includesNotes) {
     const days = new Set([...Object.keys(base.timeData || {}), ...Object.keys(local.timeData || {}), ...Object.keys(cloud.timeData || {})]);
     days.forEach(d => {
         const b = (base.timeData || {})[d], l = (local.timeData || {})[d];
-        if (sameJSON(l, b)) return; // this device didn't touch that day
-        const merged = mergeDayBlocks(b || [], l || [], (cloud.timeData || {})[d] || []);
+        if (sameJSON(stripIds(l), stripIds(b))) return; // this device didn't touch that day (ids alone don't count)
+        const merged = mergeDayById(d, b || [], l || [], (cloud.timeData || {})[d] || []);
         if (merged.length) td[d] = merged; else delete td[d];
     });
     out.timeData = td;
