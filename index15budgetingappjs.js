@@ -979,9 +979,15 @@ function renderCategoryManagerDropdown() {
 
 function refreshApp() {
     // remove duplicate copies of a chronometer session before drawing anything
+    const copiesRemoved = typeof dedupeOverlappingCopies === 'function' && dedupeOverlappingCopies();
     const idsChanged = typeof ensureBlockIds === 'function' && ensureBlockIds();
     const dupesRemoved = typeof dedupeLiveTimers === 'function' && dedupeLiveTimers();
-    if (idsChanged || dupesRemoved) { try { localStorage.setItem('flexibleTimeData', JSON.stringify(timeData)); } catch (_) {} if (dupesRemoved) queueCloudSync(); }
+    if (idsChanged || dupesRemoved || copiesRemoved) {
+        try { localStorage.setItem('flexibleTimeData', JSON.stringify(timeData)); } catch (_) {}
+        // send the cleanup and the activity ids to the cloud, so every
+        // device (and older copies of the app) sees each activity once
+        if (currentUser && !isLoadingCloudData) queueCloudSync();
+    }
     renderCalendar();
     renderDayScheduleStack();
     renderAnalytics();
@@ -12346,6 +12352,33 @@ function ensureBlockIds() {
             next.push(x);
         });
         timeData[d] = next;
+    });
+    return changed;
+}
+
+// Two versions of the same activity left by older syncing: same day, same
+// category, same description and type, overlapping in time -> keep only the
+// most recent version (the one later in the list).
+function dedupeOverlappingCopies() {
+    let changed = false;
+    const mins = (t) => { const m = String(t || '').match(/^(\d{1,2}):(\d{2})\s*to\s*(\d{1,2}):(\d{2})/); return m ? [(+m[1]) * 60 + (+m[2]), (+m[3]) * 60 + (+m[4])] : null; };
+    Object.keys(timeData || {}).forEach(d => {
+        const arr = timeData[d] || [];
+        const drop = new Set();
+        for (let i = arr.length - 1; i >= 0; i--) {
+            if (drop.has(i)) continue;
+            const a = arr[i], ra = a && mins(a.timeRange);
+            if (!a || !ra || (a.liveTimer && !a.liveTimer.finished)) continue;
+            for (let j = i - 1; j >= 0; j--) {
+                if (drop.has(j)) continue;
+                const b = arr[j], rb = b && mins(b.timeRange);
+                if (!b || !rb || (b.liveTimer && !b.liveTimer.finished)) continue;
+                const same = (a.category || '') === (b.category || '') && (a.name || '').trim() === (b.name || '').trim() && (a.type || 'actual') === (b.type || 'actual');
+                const overlap = ra[0] < rb[1] && rb[0] < ra[1];
+                if (same && overlap) drop.add(j);
+            }
+        }
+        if (drop.size) { timeData[d] = arr.filter((_, i) => !drop.has(i)); changed = true; }
     });
     return changed;
 }
