@@ -2264,11 +2264,14 @@ function beginLiveTimer(dateKey, startHour, startMin, category, name) {
     }
     if (!timeData[dateKey]) timeData[dateKey] = [];
 
+    const sid = 'lt_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
     timeData[dateKey].push({
+        id: sid, // its own id from the start
         category: category || 'General',
         name: name || '',
         type: 'actual',
         liveTimer: {
+            sid, // unique session id: a new session is never mistaken for an older one
             startHour,
             startMin,
             runningSince: Date.now(),
@@ -12384,6 +12387,7 @@ function dedupeOverlappingCopies() {
 }
 
 function liveTimerIdentity(b) {
+    if (b.liveTimer.sid) return 'sid:' + b.liveTimer.sid;
     return `${b.liveTimer.startHour}:${b.liveTimer.startMin}|${b.category || ''}`;
 }
 
