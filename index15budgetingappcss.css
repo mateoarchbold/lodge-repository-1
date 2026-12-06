@@ -6869,3 +6869,10 @@ body.note-block-dragging, body.note-block-dragging * { cursor: grabbing !importa
     overscroll-behavior: contain;
 }
 .modal-activity-notes:focus { outline: none; }
+
+/* Phones too: "clip" instead of "hidden" for sideways overflow. With
+   "hidden", iPhones can treat the page body as its own scroll box and
+   jump to the top when you tap into a text box. */
+@supports (overflow: clip) {
+    html, body { overflow-x: clip; }
+}

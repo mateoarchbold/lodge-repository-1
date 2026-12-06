@@ -10238,12 +10238,30 @@ document.addEventListener('keydown', (e) => {
 document.addEventListener('gesturestart', (e) => e.preventDefault()); // Safari's pinch-zoom gesture
 
 let lastGlobalTouchEndTime = 0;
+let globalTouchMoved = false;
+let globalTouchStartPt = null;
+document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    globalTouchStartPt = t ? { x: t.clientX, y: t.clientY } : null;
+    globalTouchMoved = false;
+}, { passive: true });
+document.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    if (t && globalTouchStartPt && (Math.abs(t.clientX - globalTouchStartPt.x) > 8 || Math.abs(t.clientY - globalTouchStartPt.y) > 8)) globalTouchMoved = true;
+}, { passive: true });
 document.addEventListener('touchend', (e) => {
     const now = Date.now();
-    if (now - lastGlobalTouchEndTime < 300) {
-        e.preventDefault(); // a quick double-tap anywhere - block the zoom, not the tap itself
+    // A scroll/swipe is not a tap - it must never make the NEXT tap look
+    // like a double-tap (that used to swallow the tap you make right after
+    // scrolling, so the cursor never landed where you touched).
+    if (globalTouchMoved) { lastGlobalTouchEndTime = 0; return; }
+    // Never block taps inside text you can type in: those place the cursor.
+    const el = e.target;
+    const inText = el && el.closest && el.closest('textarea, input, [contenteditable="true"], select');
+    if (!inText && now - lastGlobalTouchEndTime < 300) {
+        e.preventDefault(); // a quick double-tap elsewhere - block the zoom
     }
-    lastGlobalTouchEndTime = now;
+    lastGlobalTouchEndTime = inText ? 0 : now;
 }, { passive: false });
 
 // --- BIG CALENDAR: mouse drag-to-scroll (desktop/DevTools) ---
