@@ -7165,25 +7165,28 @@ function continueWritingBelow(note) {
 }
 
 function autoGrowTextarea(el) {
-    // Resetting height to 'auto' before measuring scrollHeight briefly
-    // collapses the textarea, which reflows the scrollable blocks
-    // container it sits in - on phones that reflow can silently snap
-    // that container's scroll position back to the top mid-keystroke,
-    // which is what made long notes feel like they kept jumping back to
-    // the beginning. Snapshotting scroll position beforehand and
-    // restoring it right after keeps the grow effect but stops the jump.
+    // Grow without first collapsing the box: collapsing (height:auto) for a
+    // moment made the page shift a little on phones while typing. Only when
+    // the text got shorter is a real re-measure needed, and the scroll
+    // position is put back exactly afterwards.
+    if (el.scrollHeight > el.clientHeight + 1) {
+        el.style.height = el.scrollHeight + 'px';
+        return;
+    }
+    if (el._lastLen !== undefined && el.value.length >= el._lastLen && el.style.height) { el._lastLen = el.value.length; return; }
+    el._lastLen = el.value.length;
     const container = document.getElementById('note-blocks-container');
     const containerScroll = container ? container.scrollTop : null;
     const pageScrollX = window.scrollX;
     const pageScrollY = window.scrollY;
-
+    const prev = el.offsetHeight;
+    el.style.minHeight = prev + 'px'; // hold the space while measuring
     el.style.height = 'auto';
-    el.style.height = el.scrollHeight + 'px';
-
-    if (container && containerScroll !== null) container.scrollTop = containerScroll;
-    if (window.scrollX !== pageScrollX || window.scrollY !== pageScrollY) {
-        window.scrollTo(pageScrollX, pageScrollY);
-    }
+    const need = el.scrollHeight;
+    el.style.height = need + 'px';
+    el.style.minHeight = '';
+    if (container && containerScroll !== null && container.scrollTop !== containerScroll) container.scrollTop = containerScroll;
+    if (window.scrollX !== pageScrollX || window.scrollY !== pageScrollY) window.scrollTo(pageScrollX, pageScrollY);
 }
 
 function buildTextBlockEl(block, index) {
@@ -12518,4 +12521,20 @@ function scheduleMergeFromCloud() {
         try { const cloud = await loadUserData(currentUser.id); if (cloud) mergeFromCloud(cloud); }
         catch (err) { console.warn('Could not bring in changes from another device:', err); }
     }, 1200);
+}
+
+
+// A newer version of Nabu was downloaded in the background: offer to load it
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('message', (e) => {
+        if (!e.data || e.data.type !== 'nabu-update-ready' || document.getElementById('update-banner')) return;
+        const bar = document.createElement('div');
+        bar.id = 'update-banner';
+        bar.className = 'install-banner';
+        bar.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 110px)';
+        bar.innerHTML = '<div class="install-banner-text">✨ <b>New version of Nabu ready.</b> Save your note first, then tap Update.</div><button type="button" class="install-banner-btn">Update</button><button type="button" class="install-banner-close" aria-label="Close">✕</button>';
+        bar.querySelector('.install-banner-btn').addEventListener('click', () => location.reload());
+        bar.querySelector('.install-banner-close').addEventListener('click', () => bar.remove());
+        document.body.appendChild(bar);
+    });
 }

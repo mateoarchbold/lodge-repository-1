@@ -6876,3 +6876,27 @@ body.note-block-dragging, body.note-block-dragging * { cursor: grabbing !importa
 @supports (overflow: clip) {
     html, body { overflow-x: clip; }
 }
+
+
+/* Phone: the paragraph's grip and ↑ ↓ 🗑 float over its corner instead of
+   squeezing the text - tapping into a paragraph no longer re-wraps it */
+@media (max-width: 768px) {
+    #notes-section .note-text-block-wrap { position: relative; }
+    #notes-section .note-text-block-wrap.block-active .note-block-actions {
+        position: absolute;
+        top: -26px;
+        right: 2px;
+        z-index: 5;
+        background: var(--note-bg, var(--card-bg));
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        padding: 0 2px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    #notes-section .note-text-block-wrap.block-active .block-select-handle {
+        position: absolute;
+        left: -2px;
+        top: 4px;
+        z-index: 5;
+    }
+}

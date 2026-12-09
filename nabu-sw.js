@@ -10,7 +10,7 @@
 //   straight to the network.
 //
 // Bump CACHE_VERSION to force every device to drop its old copy.
-const CACHE_VERSION = 'nabu-v2';
+const CACHE_VERSION = 'nabu-v3';
 
 const APP_SHELL = [
     'index15budgetingapphtml.html',
@@ -58,28 +58,41 @@ self.addEventListener('fetch', (event) => {
     const url = new URL(req.url);
     if (!isHandled(url)) return;
 
+    // Open instantly from the copy saved on the phone, and fetch the latest
+    // version in the background. If it changed, the page is told so it can
+    // offer "New version - tap to update" (nothing reloads by itself).
     event.respondWith((async () => {
         const cache = await caches.open(CACHE_VERSION);
-        try {
-            // Network first, skipping the browser's own HTTP cache so a new
-            // version is picked up immediately.
-            // (fetching by URL, since a page-navigation request can't be
-            // re-sent with extra options)
-            const fresh = await fetch(req.url, { cache: 'no-store' });
-            if (fresh && (fresh.ok || fresh.type === 'opaque')) {
-                cache.put(req, fresh.clone());
-                // Also file it without the ?v= query so the offline lookup
-                // below finds it whatever version string the page asks for.
-                if (url.search && url.origin === self.location.origin) cache.put(url.origin + url.pathname, fresh.clone());
-            }
-            return fresh;
-        } catch (err) {
-            const saved = await cache.match(req) || await cache.match(req, { ignoreSearch: true });
-            if (saved) return saved;
-            throw err;
-        }
+        const sameOrigin = url.origin === self.location.origin;
+        const saved = await cache.match(req) || (sameOrigin ? await cache.match(url.origin + url.pathname) : null);
+        const refresh = (async () => {
+            try {
+                const fresh = await fetch(req.url, { cache: 'no-store' });
+                if (fresh && (fresh.ok || fresh.type === 'opaque')) {
+                    if (saved && sameOrigin && /\.(html|js|css)$/.test(url.pathname)) {
+                        const [a, b] = await Promise.all([saved.clone().text(), fresh.clone().text()]);
+                        if (a !== b) notifyUpdate();
+                    }
+                    await cache.put(req, fresh.clone());
+                    if (sameOrigin && url.search) await cache.put(url.origin + url.pathname, fresh.clone());
+                }
+                return fresh;
+            } catch (err) { return null; }
+        })();
+        if (saved) { event.waitUntil(refresh); return saved; }
+        const fresh = await refresh;
+        if (fresh) return fresh;
+        throw new Error('offline and not saved yet');
     })());
 });
+
+let updateNoticeSent = false;
+async function notifyUpdate() {
+    if (updateNoticeSent) return;
+    updateNoticeSent = true;
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    all.forEach(c => c.postMessage({ type: 'nabu-update-ready' }));
+}
 
 // ---- Reminders (push notifications) ----
 self.addEventListener('push', (event) => {
