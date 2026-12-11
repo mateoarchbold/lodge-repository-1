@@ -50,6 +50,8 @@
 
 .burguer_icon {
     display: block;
+    width: 42px;
+    height: 47px;
     color: rgb(249, 89, 255);
     padding-top: 5px;
 }
@@ -139,7 +141,7 @@
     display: block;
     padding-bottom: 0.5rem;
     margin: 0;
-    min-height: 3rem;
+    min-height: 3.5rem;
     white-space: normal;
     word-break: break-word;
     overflow-wrap: break-word;
@@ -165,5 +167,52 @@
     #pop_sidebar {
         width: 50vw;
         min-width: 150px;
+    }
+}
+
+/* ---------- same frame on every page ----------
+ * The header height, side menu width and spacing are fixed here
+ * (not by each page's grid), so nothing moves or resizes when you
+ * go from one page to another. "html body #fullscreen" wins over
+ * the page's own CSS.
+ */
+:root {
+    --nav-sidebar-width: 220px; /* width of the side menu */
+    --nav-gap: 10px;            /* space between header, menu and content */
+}
+
+/* every nav element measures its size the same way on every page */
+#site-header, #site-header *, #site-sidebar, #site-sidebar * {
+    box-sizing: border-box;
+}
+
+html body .site_header {
+    align-self: start;
+}
+
+html {
+    scrollbar-gutter: stable; /* page width doesn't jump when a page has a scrollbar */
+}
+
+@media (min-width: 769px) {
+    html body #fullscreen {
+        box-sizing: border-box;
+        border: 1px solid #000;
+        gap: var(--nav-gap);
+        /* col 1 + col 2 = side menu, cols 3-12 = page content */
+        grid-template-columns: calc(var(--nav-sidebar-width) - var(--nav-gap)) 0 repeat(10, minmax(0, 1fr));
+        /* row 1 = header (its own height), rows 2-11 = content, row 12 = footer */
+        grid-template-rows: auto repeat(10, minmax(0, 1fr)) auto;
+    }
+
+    html body .site_header {
+        grid-column: 1 / -1;
+        grid-row: 1 / 2;
+    }
+
+    html body #site-sidebar {
+        grid-column: 1 / 3;
+        grid-row: 2 / 12;
+        min-width: 0;
     }
 }
