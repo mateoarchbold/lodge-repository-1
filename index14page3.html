@@ -53,16 +53,16 @@
 
 
         <!-- newest: ENZO x Alejandro Saavedra -->
-        <div class="video_cell" data-yt-ids="1cAIR2tyhdo 1cAlR2tyhdo">
+        <div class="video_cell">
             <a href="https://www.youtube.com/watch?v=1cAIR2tyhdo" target="_blank">
             <img loading="lazy" src="https://img.youtube.com/vi/1cAIR2tyhdo/hqdefault.jpg" alt="TAMARINDO - Alejandro Saavedra">
             </a>
             <h2 title="TAMARINDO - Alejandro Saavedra">TAMARINDO - Alejandro Saavedra</h2>
         </div>
 
-        <div class="video_cell" data-yt-ids="lxfh3MFh4wE Ixfh3MFh4wE">
-            <a href="https://www.youtube.com/watch?v=lxfh3MFh4wE" target="_blank">
-            <img loading="lazy" src="https://img.youtube.com/vi/lxfh3MFh4wE/hqdefault.jpg" alt="pa' que mentirnos? - ENZO x Alejandro Saavedra">
+        <div class="video_cell">
+            <a href="https://www.youtube.com/watch?v=Ixfh3MFh4wE" target="_blank">
+            <img loading="lazy" src="https://img.youtube.com/vi/Ixfh3MFh4wE/hqdefault.jpg" alt="pa' que mentirnos? - ENZO x Alejandro Saavedra">
             </a>
             <h2 title="pa' que mentirnos? - ENZO x Alejandro Saavedra">pa' que mentirnos? - ENZO x Alejandro Saavedra</h2>
         </div>
@@ -74,7 +74,7 @@
             <h2 title="el secreto de victoria (11:05PM) - ENZO x Alejandro Saavedra">el secreto de victoria (11:05PM) - ENZO x Alejandro Saavedra</h2>
         </div>
 
-        <div class="video_cell" data-yt-ids="mOi0siJAdkI mOi0siJAdkl">
+        <div class="video_cell">
             <a href="https://www.youtube.com/watch?v=mOi0siJAdkI" target="_blank">
             <img loading="lazy" src="https://img.youtube.com/vi/mOi0siJAdkI/hqdefault.jpg" alt="quién te hizo así? - ENZO x Alejandro Saavedra">
             </a>
@@ -1135,30 +1135,6 @@
     
 
 
-<script>
-/* A few video links were copied from screenshots where a capital I and a
-   small l look the same. For those, both spellings are listed in
-   data-yt-ids: the browser asks YouTube for each thumbnail and keeps the
-   one that exists (a wrong link only gets YouTube's tiny 120px grey picture). */
-(function () {
-    document.querySelectorAll(".video_cell[data-yt-ids]").forEach(function (cell) {
-        var ids = cell.getAttribute("data-yt-ids").split(" ");
-        var img = cell.querySelector("img"), link = cell.querySelector("a");
-        (function tryId(i) {
-            if (i >= ids.length) return;
-            var t = new Image();
-            t.onload = function () {
-                if (t.naturalWidth > 120) {
-                    img.src = t.src;
-                    link.href = "https://www.youtube.com/watch?v=" + ids[i];
-                } else tryId(i + 1);
-            };
-            t.onerror = function () { tryId(i + 1); };
-            t.src = "https://img.youtube.com/vi/" + ids[i] + "/hqdefault.jpg";
-        })(0);
-    });
-})();
-</script>
 </body>
 </html>
 
