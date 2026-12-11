@@ -33,6 +33,9 @@
 .site_logo {
     color: inherit;
     text-decoration: none;
+    display: flex;
+    align-items: center;
+    min-height: 4.5rem;       /* same spot on every page, with or without search */
 }
 
 #burg_menu_button_div {
@@ -161,7 +164,7 @@
 /* ---------- search bar in the top bar (like YouTube) ---------- */
 /* on computers: logo left, search exactly in the middle, menu right */
 @media (min-width: 769px) {
-    html body .site_header {
+    html body .site_header.has_search {
         display: grid;
         grid-template-columns: 1fr minmax(0, 640px) 1fr;
     }
@@ -291,6 +294,7 @@
 @media (max-width: 768px) {
     .site_header {
         flex-wrap: wrap;
+        align-content: flex-start;
     }
 
     .site_search {

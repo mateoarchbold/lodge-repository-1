@@ -24,9 +24,8 @@ var NAV_LINKS = [
     { href: "index15budgetingapphtml.html", label: "Nabu" }
 ];
 
-// The search bar in the top bar searches the videos on this page
-// (the Songwriter/Producer YouTube page). On any other page, pressing
-// Enter opens this page with the results.
+// The search bar appears in the top bar only on this page (the
+// Songwriter/Producer YouTube page) and filters its videos.
 var SEARCH_PAGE = "index14page3.html";
 
 // WhatsApp button shown on every page (bottom right). Change the number here.
@@ -135,10 +134,11 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
     function build() {
         var header = document.getElementById("site-header");
         if (header) {
-            header.className = "section section_header site_header";
+            var withSearch = current === SEARCH_PAGE;   // search bar only on the YouTube page
+            header.className = "section section_header site_header" + (withSearch ? " has_search" : "");
             header.innerHTML =
                 '<a class="site_logo" href="index.html">LODGE</a>' +
-                SEARCH_HTML +
+                (withSearch ? SEARCH_HTML : '') +
                 '<div id="burg_menu_button_div">' +
                     '<button type="button" popovertarget="pop_sidebar" class="burger_btn" aria-label="Open menu">' + BURGER_SVG + '</button>' +
                 '</div>' +
