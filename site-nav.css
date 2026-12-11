@@ -159,12 +159,20 @@
 }
 
 /* ---------- search bar in the top bar (like YouTube) ---------- */
-.site_logo {
-    flex: 1 1 0;
-}
+/* on computers: logo left, search exactly in the middle, menu right */
+@media (min-width: 769px) {
+    html body .site_header {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 640px) 1fr;
+    }
 
-#burg_menu_button_div {
-    flex: 1 1 0;
+    .site_logo {
+        justify-self: start;
+    }
+
+    #burg_menu_button_div {
+        justify-self: end;
+    }
 }
 
 .site_search {
