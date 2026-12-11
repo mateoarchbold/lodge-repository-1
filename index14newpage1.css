@@ -62,46 +62,11 @@ body {
 
 /* here you add the logo and name of the website */
 .section_header {
-    background-color: rgb(0, 0, 0);
-    color: rgb(255, 255, 255);
     grid-column: 1 / -1;
     grid-row: 1 / 2;
-    font-weight: bold;
-    display: flex;      
-    justify-content: left; /* Center horizontally */
-    align-content: center;
-    font-family: "MyCustomFont1", sans-serif;
-    font-size: 3.5rem;
 }
 
-/* hamburguer menu  */
 
-#bur_ul {
-    list-style: none;
-    padding: 0;        /* remove default left padding */
-    margin: 0;         /* remove default margin */
-}
-
-#bur_ul_nav {
-    list-style: none;
-}
-
-.bur_nav_list {
-    padding: 0;
-    margin: 25px;  /* space between list items */
-    height: 2.5rem;
-}
-
-.bur_nav_list a {
-    text-decoration: none;  /* removes underline */
-    color: inherit;
-}
-
-.bur_nav_list:hover {
-    display: block;
-    background-color: rgb(255, 255, 255);
-    color: #000000;
-}
 
 /* sidebar */
 
@@ -114,57 +79,7 @@ body {
     overflow: auto;
 }
 
-#sidebar_nav {
-    background-color: rgb(184, 219, 219);
-    color: rgb(199, 3, 3);
-    padding: 0;
-    margin: 0;
-}
 
-#sidebar_nav_ul {
-    background-color: rgb(204, 204, 204);
-    color: rgb(0, 0, 0);
-    list-style: none;
-    border: solid 1px black;
-    padding: 0px;
-    margin: 0px;
-}
-
-.nav_list {
-    padding: 0;
-    margin: 0;
-    border: none;
-    background-color: rgb(0, 0, 0);
-    color: #ffffff;
-    padding-left: 6px;
-    padding-top: 4px;
-}
-
-.nav_list a {
-    text-decoration: none;
-    display: block;
-    padding-bottom: 0.5rem;
-    padding-left: 0%;
-    margin: 0;
-    height: 3rem;
-    white-space: normal;      /* Allows text to wrap onto multiple lines */
-    word-break: break-word;   /* Breaks long words if needed */
-    overflow-wrap: break-word; /* Ensures very long words break */
-    color: #ffffff;
-    font-family: "MyCustomFont3", sans-serif;
-}
-
-.nav_list:hover {
-    background-color: rgb(249, 89, 255);
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6); /* soft dark shadow */
-    color: black;
-}
-
-.nav_list a:hover {
-    color: black;
-    font-size: 1.01rem;
-    box-shadow: #ffffff;
-}
 
 /* here goes the content, text pictures video apps etc */
 .section_content {
@@ -308,42 +223,7 @@ h2 {
     background: #ffffff;
 }
 
-/* hamburguer menu button */
-#burg_menu_button_div {
-    display: flex;
-    justify-content: flex-end; 
-    flex: 1; 
-}
 
-#button {
-    background: black;
-    border: none;
-}
-
-#burguer_button {
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-}
-
-#pop_sidebar {
-    background-color: rgb(249, 89, 255);
-    color: rgb(255, 255, 255);
-    width: 33%;
-    height: 100vh;
-    position: fixed;
-    right: 67%;
-    font-weight: bolder;
-    border: none;
-    font-family: "MyCustomFont3", sans-serif;
-}
-
-/* closing burger menu button */
-#burguer_button_2 {
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-}
 
 /* ===========================================================================
    MEDIA QUERY: Mobile & Small Screens (max-width: 768px)
@@ -386,13 +266,5 @@ h2 {
         position: relative;
     }
 
-    #pop_sidebar {
-        width: 50vw;
-        min-width: 150px;
-    }
 
-    .bur_nav_list a {
-        white-space: normal;
-        word-break: break-word;
-    }
 }

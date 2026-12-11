@@ -1,0 +1,169 @@
+/*
+ * Styles for the ONE shared nav bar (built by site-nav.js).
+ * Change the look/size here and it changes on every page.
+ * Each page's own CSS only decides where the header/sidebar sit in its grid.
+ */
+
+@font-face {
+    font-family: "SiteNavTitle";
+    src: url("index_14_fonts/Rights.ttf") format("truetype");
+}
+@font-face {
+    font-family: "SiteNavText";
+    src: url("index_14_fonts/Inter_18pt-Regular.ttf") format("truetype");
+}
+
+/* ---------- top header: LODGE + burger button ---------- */
+.site_header {
+    background-color: rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    font-family: "SiteNavTitle", sans-serif;
+    font-weight: bold;
+    font-size: 3.5rem;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    min-height: 4.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.site_logo {
+    color: inherit;
+    text-decoration: none;
+}
+
+#burg_menu_button_div {
+    display: flex;
+    justify-content: flex-end; /* pushes icon to far right */
+    flex: 1;
+}
+
+.burger_btn {
+    background: black;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.burguer_icon {
+    display: block;
+    color: rgb(249, 89, 255);
+    padding-top: 5px;
+}
+
+/* ---------- burger (popup) menu ---------- */
+#pop_sidebar {
+    background-color: rgb(249, 89, 255);
+    color: rgb(255, 255, 255);
+    width: 33%;
+    height: 100vh;
+    position: fixed;
+    inset: 0 auto 0 0; /* stick to the left edge */
+    margin: 0;
+    padding: 0.5rem;
+    box-sizing: border-box;
+    border: none;
+    font-family: "SiteNavText", sans-serif;
+    font-weight: bolder;
+    font-size: 1rem;
+    line-height: normal;
+    overflow-y: auto;
+}
+
+#pop_sidebar .burger_btn {
+    background: transparent;
+}
+
+#pop_sidebar .burguer_icon {
+    color: rgb(255, 255, 255);
+}
+
+#bur_ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.bur_nav_list {
+    padding: 0;
+    margin: 25px;
+    min-height: 2.5rem;
+}
+
+.bur_nav_list a {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    white-space: normal;
+    word-break: break-word;
+}
+
+.bur_nav_list:hover {
+    background-color: rgb(255, 255, 255);
+    color: #000000;
+}
+
+/* ---------- side menu (desktop, on pages that have one) ---------- */
+.section_sidebar {
+    background-color: rgb(0, 0, 0);
+    max-height: 100vh;
+    overflow: auto;
+}
+
+#sidebar_nav {
+    padding: 0;
+    margin: 0;
+}
+
+#sidebar_nav_ul {
+    list-style: none;
+    border: solid 1px black;
+    padding: 0;
+    margin: 0;
+}
+
+.nav_list {
+    margin: 0;
+    border: none;
+    background-color: rgb(0, 0, 0);
+    color: #ffffff;
+    padding: 4px 0 0 6px;
+    font-size: 1rem;
+}
+
+.nav_list a {
+    text-decoration: none;
+    display: block;
+    padding-bottom: 0.5rem;
+    margin: 0;
+    min-height: 3rem;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+    color: #ffffff;
+    font-family: "SiteNavText", sans-serif;
+}
+
+.nav_list:hover {
+    background-color: rgb(249, 89, 255);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6);
+}
+
+.nav_list:hover a {
+    color: black;
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 768px) {
+    .section_sidebar {
+        display: none;
+    }
+
+    #pop_sidebar {
+        width: 50vw;
+        min-width: 150px;
+    }
+}

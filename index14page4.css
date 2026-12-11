@@ -72,109 +72,15 @@ body {
 /* here you add the logo and name of the website */
 .section_header {
    /*  border: solid 1px rgb(255, 255, 255); */
-    background-color: rgb(0, 0, 0);
-    color: rgb(255, 255, 255);
     grid-column: 1 / -1;
     grid-row: 1 / 2;
-    font-weight: bold;
-    font-size: 3.5rem;
-    display: flex;      
-    justify-content:left; /* Center horizontally */
-    align-content: center;
-    font-family: "MyCustomFont1", sans-serif;
     
    
 }
-
-
-
 
 
 
 /* hamburguer menu  */
-
-#bur_ul{
-    list-style: none;
-    padding: 0;        /* remove default left padding */
-    margin: 0;         /* remove default margin */
-    
-
-
-
-
-}
-
-#bur_ul_nav{
-    list-style: none;
-    
-    
-
-}
-
-
-#bur_ul_nav_div1{
-  
-    
-    
-
-}
-
-
-
-#bur_ul_nav_div2{
-    
-   
-    
-  
-    
-}
-
-
-
-
-.bur_nav_list {
-    padding: 0;
-  
-    
-    margin: 25px;  /* space between list items */
-    /* border: solid black; */
-    height: 2.5rem;
-    
-   
-    
-}
-
-
-
-.bur_nav_list a{
-   
-    text-decoration: none;  /* removes underline */
-    color: inherit;
-   
- 
-       
-}
-
-.bur_nav_list:hover{
-
-
-    display: block;
-    background-color: rgb(255, 255, 255);
-    /* font-size: larger; */
-    color: #000000;
-
-   
-  
-
-    
-
-    
-       
-}
-
-/* hamburguer menu  */
-
-
 
 
 
@@ -218,76 +124,9 @@ body {
   
 }
 
-#sidebar_nav_ul{
-    background-color: rgb(204, 204, 204);
-    color: rgb(0, 0, 0);
-    list-style: none;
-    border: solid 1px black;
-    padding: 0px;
-    margin: 0px;
-}
-
-
-.nav_list {
-    padding: 0;
-    margin: 0;
-    border: none;
-    background-color:rgb(0, 0, 0);
-    /* background-color: tomato; */
-    color: #ffffff;
-    padding-left: 6px;
-    padding-top: 4px;
-    
-    
-}
-
-.nav_list a{
-    text-decoration: none;
-    display: block;
-   /*  border: solid 1px rgb(255, 255, 255); */
-    padding-bottom: 0.5rem;
-    padding-left: 0%;
-    margin: 0;
-    height: 3rem;
-    white-space: normal;      /* Allows text to wrap onto multiple lines */
-    word-break: break-word;   /* Breaks long words if needed */
-    overflow-wrap: break-word; /* Ensures very long words break */
-    color: #ffffff;
-    font-family: "MyCustomFont3", sans-serif;
-   
-    
-}
-
-.nav_list:hover {
-    
-   
-    background-color: rgb(249, 89, 255);
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6); /* soft dark shadow */
-    color:black ;
-    
-
-}
-
-.nav_list a:hover {
-    
-
-    color:black ;
-     font-size: 1.01rem;
-    /*  background-color: aqua; */
-    box-shadow: #ffffff;
-
-}
 
 
 /* Sidebar */
-
-
-
-
-
-
-
-
 
 
 
@@ -360,9 +199,6 @@ body {
 
 
 
-
-
-
 .div_3{
     
    /*  background-color: rgb(46, 46, 46); */
@@ -416,11 +252,6 @@ body {
 
 
 
-
-
-
-
-
 .youtube_title{
     height: 2rem;
     display: block;
@@ -452,31 +283,6 @@ body {
 /* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  */
 /* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  */
 /* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  *//* this is the youtube grid section  */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -536,68 +342,7 @@ p{
 
 
 
-
-
-/* hamburguer menu button */
-#burg_menu_button_div{
-   /*  border: #ffffff; */
-    display: flex;
-    justify-content: flex-end; /* pushes icon to far right */
-    flex: 1; /* makes div take up all remaining horizontal space */
-  
-}
-
- 
-
-
-
-#button{
-    background: black;
-    border: none;
-}
-
-#burguer_button{
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-   
-    
-}
-
-
-#pop_sidebar{
-    background-color:  rgb(249, 89, 255);
-    color: rgb(255, 255, 255);
-    width: 33%;
-    height: 100vh;
-    position: fixed;
-    right: 67%;
-    font-weight: bolder;
-    border: none;
-    font-family: "MyCustomFont3", sans-serif;
-    
-
-}
-
-/* hamburguer menu button */
-
-
-
 /* closing burger menu button */
-#burguer_button_2{
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-
-   
-    
-}
-
-
-/* closing burger menu button */
-
-
-
 
 
 
@@ -607,20 +352,6 @@ website in smaller screens 940 change this when finished now
 this 940is aprox what youtube uses to get two videos 
 its less jus so u can work with the full layout
 on divided screen to see both visual studio and web*/
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -660,16 +391,9 @@ on divided screen to see both visual studio and web*/
 
 
 
-
-
-
-
-
 .div_2{
     flex-direction: column;
 }
-
-
 
 
 
@@ -678,19 +402,7 @@ on divided screen to see both visual studio and web*/
         grid-row: auto; /* Let the height be decided by content */
     }
 
-/* here you add the logo and name of the website */
 
-
-#pop_sidebar {
-  /* This ensures the sidebar doesn't shrink to an unreadable size on small screens */
-  width: 50vw;
-  min-width: 150px;
-}
-
-.bur_nav_list a {
-  white-space: normal;
-  word-break: break-word;
-}
 
 }
 
