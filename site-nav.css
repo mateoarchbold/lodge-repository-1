@@ -158,6 +158,28 @@
     color: black;
 }
 
+/* ---------- WhatsApp button (every page) ---------- */
+#site-whatsapp {
+    position: fixed;
+    right: 20px;
+    bottom: 70px;
+    z-index: 9999;
+    display: block;
+    width: 60px;
+    height: 60px;
+    line-height: 0;
+}
+
+#site-whatsapp img {
+    width: 60px;
+    height: 60px;
+    transition: transform 0.15s;
+}
+
+#site-whatsapp:hover img {
+    transform: scale(1.08);
+}
+
 /* ---------- small screens ---------- */
 @media (max-width: 768px) {
     .section_sidebar {

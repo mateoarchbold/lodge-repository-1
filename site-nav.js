@@ -10,8 +10,8 @@
  * plus, in <head>:
  *   (when you change site-nav.js or site-nav.css, raise the ?v= number in every page
  *    so browsers download the new version instead of an old saved copy)
- *   <link rel="stylesheet" href="site-nav.css">
- *   <script src="site-nav.js" defer></script>
+ *   <link rel="stylesheet" href="site-nav.css?v=4">
+ *   <script src="site-nav.js?v=4" defer></script>
  */
 var NAV_LINKS = [
     { href: "index.html",                   label: "Home" },
@@ -24,6 +24,9 @@ var NAV_LINKS = [
     { href: "index14page8.html",            label: "Tu Logia" },
     { href: "index15budgetingapphtml.html", label: "Nabu" }
 ];
+
+// WhatsApp button shown on every page (bottom right). Change the number here.
+var WHATSAPP_URL = "https://wa.me/573183621565";
 
 (function () {
     var BURGER_SVG =
@@ -54,6 +57,17 @@ var NAV_LINKS = [
                     '<button type="button" popovertarget="pop_sidebar" popovertargetaction="hide" class="burger_btn" aria-label="Close menu">' + BURGER_SVG + '</button>' +
                     '<nav id="bur_ul_nav"><ul id="bur_ul">' + links("bur_nav_list") + '</ul></nav>' +
                 '</div>';
+        }
+
+        if (!document.getElementById("site-whatsapp")) {
+            var wa = document.createElement("a");
+            wa.id = "site-whatsapp";
+            wa.href = WHATSAPP_URL;
+            wa.target = "_blank";
+            wa.rel = "noopener";
+            wa.setAttribute("aria-label", "Escríbeme por WhatsApp");
+            wa.innerHTML = '<img src="index_14_icons/wp2.png" alt="" width="60" height="60">';
+            document.body.appendChild(wa);
         }
 
         var sidebar = document.getElementById("site-sidebar");

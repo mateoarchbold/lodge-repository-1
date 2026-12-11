@@ -262,20 +262,6 @@ body {
     }
 
 
-    #wp_container{
-        display: flex;
-        justify-content: flex-end;
-        align-items: end;
-        margin: 20px; /* adjust spacing from bottom/right */
-
-        position: fixed;   /* makes it stay in view */
-        bottom: 58px;      /* distance from bottom */
-        right: 15px;       /* distance from right */
-        z-index: 9999;     /* stay above other elements */
-        
-        
-    }
-
 /* this is everything inside content  */
 
 
@@ -454,10 +440,4 @@ on divided screen to see both visual studio and web*/
 
 
 
-}
-
-
-#wp_container {
-    justify-content: flex-end;
-    margin: 20px 10px;
 }
