@@ -1,47 +1,12 @@
 /* Songwriter / Producer page extras:
    1. videos play here on the page, in a big player, instead of opening YouTube
    2. a WhatsApp "hire me" button under the playing video
-   3. artist buttons under the search bar
-   4. a numbers line at the top
-   5. small effects: videos fade in as you scroll, a play icon on hover */
+   3. a numbers line at the top
+   4. small effects: videos fade in as you scroll, a play icon on hover */
 (function () {
     var WHATSAPP = "573183621565";
 
-    // artist buttons: label shown, and the words typed into the search box
-    var ARTISTS = [
-        ["Alejandro Saavedra", "alejandro saavedra"],
-        ["BrokiX", "brokix"],
-        ["Bonfante", "bonfante"],
-        ["Ferrillo", "ferrillo"],
-        ["ISO", "iso"],
-        ["ENZO", "enzo"],
-        ["Ander Key", "ander key"],
-        ["Daga One", "daga one"],
-        ["Fabian Galx", "fabian galx"],
-        ["David Nova", "david nova"],
-        ["Yeyo", "yeyo"],
-        ["Kexxy Pardo", "kexxy pardo"],
-        ["Pamela", "pamela"],
-        ["Kendai", "kendai"],
-        ["Mariana", "mariana"],
-        ["Polo & Teban", "polo teban"],
-        ["Montano", "montano"],
-        ["Farid Abauat", "farid abauat"],
-        ["Lalo Ebratt", "lalo ebratt"],
-        ["Ren Kai", "ren kai"],
-        ["Edi Romero", "edi romero"],
-        ["Kooky", "kooky"],
-        ["ALIX", "alix"],
-        ["Papo", "papo"],
-        ["Basti", "basti"],
-        ["Dante 4E", "dante 4e"]
-    ];
     var ARTIST_COUNT = "45+";   // different artists on the page (update when it grows)
-
-    function norm(t) {
-        return (t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "")
-            .replace(/¥/g, "y").replace(/\s+/g, " ").trim();
-    }
 
     function start() {
         var grid = document.getElementById("youtube_grid");
@@ -64,56 +29,6 @@
                 '<span>Compositor &amp; Productor</span>';
             top.appendChild(stats);
         }
-
-        /* ---------- artist buttons ---------- */
-        var texts = titles.map(function (t) { return " " + norm(t).replace(/[^a-z0-9]+/g, " ").trim(); });
-        function count(q) {
-            var words = q.split(" ");
-            return texts.filter(function (t) {
-                return words.every(function (w) { return t.indexOf(" " + w) !== -1; });
-            }).length;
-        }
-        var chips = document.createElement("div");
-        chips.className = "yt_chips";
-        chips.setAttribute("role", "toolbar");
-        chips.setAttribute("aria-label", "Filtrar por artista");
-        var list = [["Todos", ""]].concat(ARTISTS.filter(function (a) { return count(a[1]) > 0; }));
-        list.forEach(function (a) {
-            var b = document.createElement("button");
-            b.type = "button";
-            b.className = "yt_chip";
-            b.textContent = a[0];
-            b.dataset.q = a[1];
-            chips.appendChild(b);
-        });
-        grid.parentNode.insertBefore(chips, grid);
-
-        function input() { return document.getElementById("site_search_input"); }
-        function markChip() {
-            var i = input();
-            var v = i ? norm(i.value) : "";
-            Array.prototype.forEach.call(chips.children, function (b) {
-                b.classList.toggle("active", b.dataset.q === v);
-                b.setAttribute("aria-pressed", b.dataset.q === v ? "true" : "false");
-            });
-        }
-        chips.addEventListener("click", function (e) {
-            var b = e.target.closest(".yt_chip");
-            var i = input();
-            if (!b || !i) return;
-            i.value = b.classList.contains("active") ? "" : b.dataset.q;
-            i.dispatchEvent(new Event("input", { bubbles: true }));
-            markChip();
-            b.scrollIntoView({ block: "nearest", inline: "center", behavior: "smooth" });
-        });
-        document.addEventListener("input", function (e) {
-            if (e.target && e.target.id === "site_search_input") markChip();
-        });
-        document.addEventListener("click", function (e) {
-            if (e.target.closest && e.target.closest("#site_search_clear")) setTimeout(markChip, 0);
-        });
-        markChip();
-        setTimeout(markChip, 300);   // after ?q= from the address is filled in
 
         /* ---------- play icon on each thumbnail ---------- */
         cells.forEach(function (c) {

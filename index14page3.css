@@ -615,37 +615,6 @@ on divided screen to see both visual studio and web*/
     color: #fff;
 }
 
-/* ===== artist buttons (like YouTube's row of chips) ===== */
-.yt_chips {
-    flex-shrink: 0;             /* the page is a column that squashes things otherwise */
-    display: flex;
-    gap: 12px;
-    overflow-x: auto;
-    padding: 2px 0 12px;
-    margin: 0 0 12px;
-    scrollbar-width: thin;
-    -webkit-overflow-scrolling: touch;
-}
-.section_content .yt_chip {
-    flex: 0 0 auto;
-    font-family: "MyCustomFont3", sans-serif;
-    border: 0;
-    border-radius: 8px;
-    padding: 0 12px;
-    height: 32px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 32px;
-    white-space: nowrap;
-    color: #fff;
-    background: rgba(255, 255, 255, 0.12);
-    cursor: pointer;
-    transition: background 0.15s;
-}
-.section_content .yt_chip:hover { background: rgba(255, 255, 255, 0.22); }
-.section_content .yt_chip.active { background: #fff; color: #0f0f0f; }
-.section_content .yt_chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-
 /* ===== zoom + play icon on hover ===== */
 .video_cell a {
     overflow: hidden;           /* keeps the zoomed picture inside the rounded box */
