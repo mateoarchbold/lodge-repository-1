@@ -7,11 +7,10 @@
  * Each page only needs these empty placeholders:
  *   <header id="site-header"></header>        -> LODGE title + burger button + burger menu
  *   <div id="site-sidebar"></div>             -> side menu (optional, only on pages that have one)
- * plus, in <head>:
- *   (when you change site-nav.js or site-nav.css, raise the ?v= number in every page
- *    so browsers download the new version instead of an old saved copy)
- *   <link rel="stylesheet" href="site-nav.css?v=7">
- *   <script src="site-nav.js?v=7" defer></script>
+ * plus, in <head> (always exactly these two lines, with no ?v= number, so
+ * every page loads the very same nav file and they can never differ):
+ *   <link rel="stylesheet" href="site-nav.css">
+ *   <script src="site-nav.js" defer></script>
  */
 var NAV_LINKS = [
     { href: "index.html",                   label: "Home" },
