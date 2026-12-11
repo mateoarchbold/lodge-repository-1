@@ -212,6 +212,11 @@ html body .site_header {
     align-self: start;
 }
 
+/* no leftover red debug border on any page or screen size */
+html body #fullscreen {
+    border: 1px solid #000;
+}
+
 html {
     scrollbar-gutter: stable; /* page width doesn't jump when a page has a scrollbar */
 }

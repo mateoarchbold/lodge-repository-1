@@ -10,8 +10,8 @@
  * plus, in <head>:
  *   (when you change site-nav.js or site-nav.css, raise the ?v= number in every page
  *    so browsers download the new version instead of an old saved copy)
- *   <link rel="stylesheet" href="site-nav.css?v=4">
- *   <script src="site-nav.js?v=4" defer></script>
+ *   <link rel="stylesheet" href="site-nav.css?v=5">
+ *   <script src="site-nav.js?v=5" defer></script>
  */
 var NAV_LINKS = [
     { href: "index.html",                   label: "Home" },
