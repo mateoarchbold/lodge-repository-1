@@ -160,7 +160,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             wa.href = WHATSAPP_URL;
             wa.target = "_blank";
             wa.rel = "noopener";
-            wa.setAttribute("aria-label", "Escríbeme por WhatsApp");
+            wa.setAttribute("aria-label", "Escríbele a Lodge por WhatsApp");
             wa.innerHTML = '<img src="index_14_icons/wp2.png" alt="" width="60" height="60">';
             document.body.appendChild(wa);
         }
