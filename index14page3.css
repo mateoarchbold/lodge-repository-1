@@ -541,3 +541,45 @@ on divided screen to see both visual studio and web*/
     line-height: 24px;
     color: #d6c6e8;
 }
+
+
+/* ===== hover like YouTube =====
+ * The video under the mouse gets a soft grey rounded box behind it
+ * (thumbnail + title), and the whole card is clickable.
+ */
+.video_cell {
+    position: relative;
+    isolation: isolate;
+}
+
+.video_cell::before {
+    content: "";
+    position: absolute;
+    inset: -10px -10px -14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.video_cell:hover::before {
+    opacity: 1;
+}
+
+/* the link covers the whole card, so clicking the title works too */
+.video_cell a::after {
+    content: "";
+    position: absolute;
+    inset: -10px -10px -14px;
+    border-radius: 16px;
+}
+
+.video_cell a:hover img {
+    border-radius: 12px;       /* keep the rounded corners, like YouTube now */
+}
+
+@media (hover: none) {
+    .video_cell::before { display: none; }   /* no grey box on phones */
+}
