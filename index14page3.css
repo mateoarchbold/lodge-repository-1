@@ -490,3 +490,54 @@ on divided screen to see both visual studio and web*/
         margin-top: 10px;
     }
 }
+
+
+/* ===== compact top bar (like YouTube's row of buttons) =====
+ * Keeps the title small so the first row of videos starts at the
+ * same height as on YouTube.
+ */
+@media (min-width: 769px) {
+    .section_content {
+        padding: 12px 32px 32px;
+    }
+}
+
+.yt_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 2px;
+    margin: 0 0 16px;
+}
+
+.section_content .yt_top h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section_content .yt_top p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #d6c6e8;
+}
+
+#youtube_grid {
+    padding-top: 0;
+}
+
+.section_content .yt_quote {
+    margin: 0 auto 24px;
+    max-width: 760px;
+    text-align: center;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 24px;
+    color: #d6c6e8;
+}
