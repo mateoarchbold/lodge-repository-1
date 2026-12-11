@@ -408,16 +408,25 @@ on divided screen to see both visual studio and web*/
 
 
 /* ===== YouTube-style video grid =====
- * Same sizes YouTube uses on its home page: 16:9 thumbnails with
- * 12px corners, 16px between columns, 40px between rows, titles at
- * 16px (max 2 lines). Columns adapt to the screen width.
+ * Same layout YouTube uses on its home page on a computer:
+ * 3 big videos per row on a normal screen (2 on small laptops,
+ * 4 on very wide screens, 1 on phones), 16:9 thumbnails with
+ * 12px corners, 16px between columns, ~48px between rows.
  */
 #youtube_grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     column-gap: 16px;
-    row-gap: 40px;
-    padding: 24px 0 40px;
+    row-gap: 48px;
+    padding: 24px 0 48px;
+}
+
+@media (min-width: 2300px) {
+    #youtube_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 769px) and (max-width: 1099px) {
+    #youtube_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .video_cell {
@@ -451,8 +460,8 @@ on divided screen to see both visual studio and web*/
     margin: 12px 0 0;
     padding: 0;
     color: #fff;
-    font-size: 16px;
-    line-height: 22px;
+    font-size: 18px;
+    line-height: 26px;
     font-weight: 600;
     text-align: left;
     /* max 2 lines, then "..." */
@@ -471,13 +480,13 @@ on divided screen to see both visual studio and web*/
 
     #youtube_grid {
         grid-template-columns: 1fr;   /* one video per row, like the YouTube app */
-        row-gap: 24px;
+        row-gap: 28px;
         padding: 16px 0 32px;
     }
 
     .video_cell h2 {
-        font-size: 15px;
-        line-height: 21px;
+        font-size: 16px;
+        line-height: 22px;
         margin-top: 10px;
     }
 }
