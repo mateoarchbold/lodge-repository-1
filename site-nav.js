@@ -61,7 +61,12 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         '</form>';
 
     function norm(t) {
-        return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+        return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u00a5/g, "y").replace(/\s+/g, " ").trim();
+    }
+
+    // letters and numbers only, so "antisocial" doesn't match "iso"
+    function words(t) {
+        return norm(t).replace(/[^a-z0-9]+/g, " ").trim();
     }
 
     function setupSearch() {
@@ -82,7 +87,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             grid.parentNode.insertBefore(none, grid);
             texts = cells.map(function (c) {
                 var h = c.querySelector("h2");
-                return norm(h ? h.textContent : c.textContent);
+                return " " + words(h ? h.textContent : c.textContent);
             });
         }
 
@@ -90,10 +95,11 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         function filter() {
             clear.hidden = !input.value;
             if (!onSearchPage) return;
-            var words = norm(input.value).split(" ").filter(Boolean);
+            var typed = words(input.value).split(" ").filter(Boolean);
             var shown = 0;
             cells.forEach(function (c, i) {
-                var ok = words.every(function (w) { return texts[i].indexOf(w) !== -1; });
+                // each typed word must be the start of a word in the title
+                var ok = typed.every(function (w) { return texts[i].indexOf(" " + w) !== -1; });
                 c.hidden = !ok;
                 if (ok) shown++;
             });
