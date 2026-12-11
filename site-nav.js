@@ -8,6 +8,8 @@
  *   <header id="site-header"></header>        -> LODGE title + burger button + burger menu
  *   <div id="site-sidebar"></div>             -> side menu (optional, only on pages that have one)
  * plus, in <head>:
+ *   (when you change site-nav.js or site-nav.css, raise the ?v= number in every page
+ *    so browsers download the new version instead of an old saved copy)
  *   <link rel="stylesheet" href="site-nav.css">
  *   <script src="site-nav.js" defer></script>
  */
@@ -20,7 +22,7 @@ var NAV_LINKS = [
     { href: "index14_page6.html",           label: "Servicios/Contacto" },
  /* { href: "index14page7.html",            label: "Clothing" }, */
     { href: "index14page8.html",            label: "Tu Logia" },
-    { href: "index15budgetingapphtml.html", label: "Toolkit" }
+    { href: "index15budgetingapphtml.html", label: "Nabu" }
 ];
 
 (function () {
