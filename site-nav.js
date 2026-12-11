@@ -10,14 +10,14 @@
  * plus, in <head>:
  *   (when you change site-nav.js or site-nav.css, raise the ?v= number in every page
  *    so browsers download the new version instead of an old saved copy)
- *   <link rel="stylesheet" href="site-nav.css?v=6">
- *   <script src="site-nav.js?v=6" defer></script>
+ *   <link rel="stylesheet" href="site-nav.css?v=7">
+ *   <script src="site-nav.js?v=7" defer></script>
  */
 var NAV_LINKS = [
     { href: "index.html",                   label: "Home" },
     { href: "index14page3.html",            label: "Songwriter/Producer Youtube" },
-    { href: "index14page2.html",            label: "Songwriter/Producer Spotify" },
     { href: "index14page4.html",            label: "Netflix" },
+    { href: "index14page2.html",            label: "Songwriter/Producer Spotify" },
     { href: "index14page5.html",            label: "Beats" },
     { href: "index14_page6.html",           label: "Servicios/Contacto" },
  /* { href: "index14page7.html",            label: "Clothing" }, */
