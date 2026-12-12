@@ -456,113 +456,91 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
     #youtube_grid { grid-template-columns: 1fr; row-gap: 28px; }
 }
 
-/* ===== player: plays in its card, big, or mini (like YouTube) =====
-   The player sits inside the card of the song that plays.
-   card: covers the thumbnail, with a small bar of buttons where the title was
-   big:  large in the middle of the screen (the base .yt_player rules above)
-   mini: small window in the corner (a bar at the bottom on phones) */
-.video_cell.yt_host .yt_play_icon { display: none; }
-.video_cell.yt_host > h2 { visibility: hidden; }          /* the player's bar shows the title */
-.video_cell.yt_host_float { z-index: 10000; }             /* big / mini go above everything */
-.video_cell.yt_host_float > h2 { visibility: visible; }
-/* the grid's link styles must not touch the player's own links */
-.video_cell .yt_player a { overflow: visible; }
-.video_cell .yt_player a::after { content: none; }
-
-/* the bar with the title and the buttons */
-.yt_player_top {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-}
-.yt_player_top button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: #fff;
-    font-size: 24px;
-    line-height: 1;
-    cursor: pointer;
-    font-family: inherit;
-}
-.yt_player_top button:hover { background: rgba(255, 255, 255, 0.14); }
-.yt_player_top .yt_player_close { position: static; width: 34px; height: 34px; font-size: 26px; line-height: 34px; background: none; }
-.yt_player_top .yt_player_close:hover { background: rgba(255, 255, 255, 0.14); }
-.yt_player_mini_title {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-/* card */
-.yt_player.yt_player_card {
-    position: absolute;
-    inset: 0 0 auto 0;
-    z-index: 3;
-    display: block;
-    padding: 0;
-    background: none;
-    animation: none;
-}
-.yt_player_card .yt_player_box { width: 100%; min-width: 0; }
-.yt_player_card .yt_player_info,
-.yt_player_card .yt_player_mini_next { display: none; }
-.yt_player_card .yt_player_top { padding: 4px 0 0; }
-.yt_player_card .yt_player_mini_title { color: #d6c6e8; font-weight: 400; font-size: 14px; }
-
-/* big: inside the page, across the whole grid, as large as fits on the screen (like YouTube's theater mode) */
-#youtube_grid { grid-auto-flow: row dense; }        /* the cards around the big video fill the gaps */
-.yt_btn_small { display: none !important; }
-html.yt_player_has_big #site-whatsapp { display: none; }   /* the big player has its own WhatsApp button */
-.video_cell.yt_host_wide { grid-column: 1 / -1; scroll-margin: 20px; }
-.video_cell.yt_host_wide::before { display: none; }
-.video_cell.yt_host_wide > a,
-.video_cell.yt_host_wide > h2 { display: none; }
-.yt_player.yt_player_wide {
+/* ===== the player: one place at the top of the grid =====
+   Every song plays here. Its card in the grid stays, marked "Sonando".
+   When this place scrolls off screen the player floats in the corner (a bar on phones). */
+.yt_stage { margin: 0 0 40px; }
+.yt_stage[hidden] { display: none; }
+.yt_stage .yt_player {
     position: static;
     display: block;
     padding: 0;
     background: none;
     animation: none;
 }
-.yt_player_wide .yt_player_box {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+.yt_stage .yt_player_box {
     width: min(100%, (100vh - 270px) * 16 / 9);
     min-width: min(320px, 100%);
     margin: 0 auto;
 }
-.yt_player_wide .yt_player_frame { grid-column: 1 / -1; }
-.yt_player_wide .yt_player_info { grid-column: 1; grid-row: 2; }
-.yt_player_wide .yt_player_top { grid-column: 2; grid-row: 2; align-self: start; padding-top: 12px; gap: 6px; }
-.yt_player_wide .yt_player_top button { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.12); }
-.yt_player_wide .yt_player_top button:hover { background: rgba(255, 255, 255, 0.25); }
-.yt_player_wide .yt_btn_small { display: inline-flex !important; }
-.yt_player_wide .yt_btn_big,
-.yt_player_wide .yt_player_mini_title,
-.yt_player_wide .yt_player_mini_next { display: none; }
+.yt_player_frame { border-radius: 12px; }
+.yt_player_info { padding-top: 14px; }
+.yt_player_head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.yt_player_head .yt_player_title { flex: 1; min-width: 0; margin: 0; }
+.yt_player_now {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border: 1px solid #f959ff;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #f959ff;
+}
+.yt_player_head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+}
+.yt_player_head button:hover { background: rgba(255, 255, 255, 0.25); }
+.yt_player_head .yt_player_close { position: static; top: auto; right: auto; font-size: 28px; line-height: 40px; }
+.yt_player_up,
+.yt_player_mini_next { display: none !important; }
 
-/* mini */
-.yt_player.yt_player_mini {
+/* the card of the song that plays */
+.video_cell.yt_now img { outline: 3px solid #f959ff; outline-offset: -3px; }
+.video_cell.yt_now .yt_play_icon { display: none; }
+.video_cell.yt_now > a::before {
+    content: "\25B6\00a0 Sonando";
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #f959ff;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    font-family: "SiteNavMenu", sans-serif;
+}
+.video_cell.yt_now > a { position: relative; }
+.video_cell.yt_now > h2 { color: #f959ff; }
+
+/* corner window */
+.yt_stage .yt_player.yt_player_mini {
     position: fixed;
     inset: auto 20px 150px auto;      /* above the WhatsApp button */
-    display: block;
-    padding: 0;
-    background: none;
+    z-index: 10000;
     pointer-events: none;
-    animation: none;
 }
 .yt_player_mini .yt_player_box {
     width: 360px;
@@ -576,9 +554,22 @@ html.yt_player_has_big #site-whatsapp { display: none; }   /* the big player has
 }
 @keyframes yt_mini_in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .yt_player_mini .yt_player_frame { border-radius: 0; }
-.yt_player_mini .yt_player_info,
-.yt_player_mini .yt_btn_mini { display: none; }
-.yt_player_mini .yt_player_top { padding: 6px 6px 6px 12px; }
+.yt_player_mini .yt_player_info { padding: 6px 6px 6px 12px; }
+.yt_player_mini .yt_player_head { margin: 0; gap: 2px; }
+.yt_player_mini .yt_player_head .yt_player_title {
+    font-size: 13px;
+    line-height: 18px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.yt_player_mini .yt_player_title { cursor: pointer; }
+.yt_player_mini .yt_player_head button { width: 34px; height: 34px; background: none; font-size: 22px; line-height: 34px; }
+.yt_player_mini .yt_player_head button:hover { background: rgba(255, 255, 255, 0.12); }
+.yt_player_mini .yt_player_up,
+.yt_player_mini .yt_player_mini_next { display: inline-flex !important; }
+.yt_player_mini .yt_player_now,
+.yt_player_mini .yt_player_actions { display: none; }
 
 /* preview on hover: the video plays without sound inside the thumbnail */
 .yt_preview {
@@ -600,16 +591,19 @@ html.yt_player_has_big #site-whatsapp { display: none; }   /* the big player has
 .video_cell.yt_previewing .yt_play_icon { opacity: 0 !important; }
 
 @media (max-width: 768px) {
-    .yt_player_wide .yt_player_box { width: 100%; }
-    .yt_player_wide .yt_player_info { grid-column: 1 / -1; grid-row: 3; padding: 4px 0 0; }
-    .yt_player_wide .yt_player_top { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; padding-top: 10px; }
-    .yt_player_wide .yt_player_frame { border-radius: 12px; }
-    .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
-    .yt_player_mini .yt_player_box { width: 100%; display: flex; flex-direction: row; align-items: center; }
+    .yt_stage { margin-bottom: 28px; }
+    .yt_stage .yt_player_box { width: 100%; }
+    .yt_player_head .yt_player_title { font-size: 16px; line-height: 22px; }
+    .yt_stage .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
+    .yt_player_mini .yt_player_box { width: 100%; display: flex; align-items: center; }
     .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
-    .yt_player_mini .yt_player_top { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
+    .yt_player_mini .yt_player_info { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
+    .yt_player_mini .yt_player_up { display: none !important; }
     html.yt_player_has_mini #site-whatsapp { display: none; }   /* phones: the mini bar takes the bottom */
 }
 @media (prefers-reduced-motion: reduce) {
     .yt_player_mini .yt_player_box { animation: none; }
 }
+
+/* while a song plays in its place, the player has its own WhatsApp button */
+html.yt_playing:not(.yt_player_has_mini) #site-whatsapp { display: none; }
