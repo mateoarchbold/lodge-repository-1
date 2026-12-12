@@ -832,7 +832,7 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 .video_cell.yt_now > h2 { color: #f959ff; }
 
 /* corner window */
-.yt_stage .yt_player.yt_player_mini {
+.yt_player.yt_player_mini {
     position: fixed;
     inset: auto 20px 150px auto;      /* above the WhatsApp button */
     z-index: 10000;
@@ -890,7 +890,7 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
     .yt_stage { margin-bottom: 28px; }
     .yt_stage .yt_player_box { width: 100%; }
     .yt_player_head .yt_player_title { font-size: 16px; line-height: 22px; }
-    .yt_stage .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
+    .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
     .yt_player_mini .yt_player_box { width: 100%; display: flex; align-items: center; }
     .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
     .yt_player_mini .yt_player_info { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
@@ -904,7 +904,7 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 /* while a song plays in its place, the player has its own WhatsApp button */
 html.yt_playing:not(.yt_player_has_mini) #site-whatsapp { display: none; }
 
-/* ===== size switch: Pequeño / Teatro ===== */
+/* ===== size switch: Pequeño (plays on its card) / Teatro (big player at the top) ===== */
 .yt_size {
     display: inline-flex;
     flex-shrink: 0;
@@ -913,51 +913,43 @@ html.yt_playing:not(.yt_player_has_mini) #site-whatsapp { display: none; }
     border-radius: 20px;
     background: rgba(255, 255, 255, 0.08);
 }
-.yt_size button {
-    height: 32px;
-    padding: 0 16px;
-    border: 0;
-    border-radius: 16px;
-    background: none;
-    color: #b3b3b3;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    font-family: inherit;
-}
-.yt_size button:hover { color: #fff; }
-.yt_size button[aria-pressed="true"] { background: #fff; color: #000; }
 .yt_player_mini .yt_size { display: none; }
 
-/* small: the video on the left, the name and buttons beside it */
-.yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_box {
-    display: grid;
-    grid-template-columns: minmax(0, 560px) minmax(260px, 1fr);
-    column-gap: 28px;
-    align-items: start;
-    width: min(100%, 1000px);
-    margin: 0;
+/* Pequeño: the player sits on its own card, over the thumbnail */
+.video_cell.yt_host .yt_play_icon { display: none; }
+.video_cell.yt_host:not(.yt_host_float) > h2 { visibility: hidden; }   /* the player's bar shows the name */
+.video_cell.yt_host_float { z-index: 10000; }                           /* corner window above everything */
+.video_cell .yt_player a { overflow: visible; }                         /* the grid's link styles must not touch the player */
+.video_cell .yt_player a::after { content: none; }
+.yt_player.yt_player_card {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
 }
-.yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_info { padding-top: 0; }
-.yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_head { flex-wrap: wrap; }
-.yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_head .yt_player_title {
-    order: 3;
-    flex-basis: 100%;
-    font-size: 22px;
-    line-height: 30px;
+.yt_player_card .yt_player_box { width: 100%; min-width: 0; margin: 0; }
+.yt_player_card .yt_player_info { padding-top: 6px; }
+.yt_player_card .yt_player_actions,
+.yt_player_card .yt_player_now { display: none; }
+.yt_player_card .yt_player_head { margin: 0; gap: 4px; }
+.yt_player_card .yt_player_head .yt_player_title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #f959ff;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
 }
-.yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_head .yt_size { margin-left: auto; }
+.yt_player_card .yt_player_head .yt_size button { height: 28px; padding: 0 10px; font-size: 12px; line-height: 28px; }
+.yt_player_card .yt_player_head .yt_player_close { width: 32px; height: 32px; font-size: 22px; line-height: 32px; background: none; }
+.yt_player_card .yt_player_head .yt_player_close:hover { background: rgba(255, 255, 255, 0.12); }
 
-@media (max-width: 1099px) {
-    .yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_box { grid-template-columns: minmax(0, 1fr) minmax(220px, 0.8fr); }
-}
-/* phones: the video is always the full width, so no size switch */
 @media (max-width: 768px) {
-    .yt_size { display: none; }
-    .yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_box { display: block; width: 100%; }
-    .yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_info { padding-top: 14px; }
-    .yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_head { flex-wrap: nowrap; }
-    .yt_stage .yt_player.yt_size_small:not(.yt_player_mini) .yt_player_head .yt_player_title { order: 0; flex-basis: auto; font-size: 16px; line-height: 22px; }
+    .yt_stage .yt_player_now { display: none; }      /* room for the switch on phones */
 }
 
 /* no automatic scroll correction: when the player changes size it stays where it is */

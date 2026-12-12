@@ -87,32 +87,32 @@
         var hireLabel = grid.getAttribute("data-hire-label") || "¿Quieres una canción así? Escríbele a Lodge";
         var hireMsg = grid.getAttribute("data-hire-msg") || "Hola Lodge, vi «{title}» en lalogia.pro y quiero una canción así.";
         hire.querySelector("span").textContent = hireLabel;
-        var currentCell = null, floating = false;
+        var currentCell = null, floating = false, place = null, curSrc = "", lastTime = 0, iframe = null;
 
-        // size of the player: "small" (video with the info beside it) or "theater" (big); remembered for next time
+        /* Two sizes, chosen with the Pequeño / Teatro switch (remembered for next time):
+             small   ("Pequeño") - the video plays right where its card is in the grid
+             theater ("Teatro")  - the video plays in the big player at the top of the grid
+           Switching moves the player and the video goes on from the same second. */
         var size = "theater";
         try { size = localStorage.getItem("lodge_player_size") || "theater"; } catch (e) {}
-        function setSize(sz, user) {
-            size = sz === "small" ? "small" : "theater";
-            // keep the player where it is on screen when its height changes (the browser would keep the songs below in place instead)
-            var top0 = stage.hidden ? null : stage.getBoundingClientRect().top;
-            box.classList.toggle("yt_size_small", size === "small");
-            if (top0 !== null && !floating) {
-                var sc = scroller(stage), d = stage.getBoundingClientRect().top - top0;
-                if (d) { if (sc && sc !== document.documentElement) sc.scrollTop += d; else window.scrollBy(0, d); }
-            }
+        function markSize() {
             Array.prototype.forEach.call(box.querySelectorAll(".yt_size button"), function (b) {
                 b.setAttribute("aria-pressed", b.getAttribute("data-size") === size ? "true" : "false");
             });
-            if (user) {
-                try { localStorage.setItem("lodge_player_size", size); } catch (e) {}
-                if (typeof gtag === "function") gtag("event", "player_size", { size: size });
-            }
         }
-        setSize(size, false);
+        markSize();
+        function setSize(sz) {
+            sz = sz === "small" ? "small" : "theater";
+            if (sz === size) return;
+            size = sz;
+            markSize();
+            try { localStorage.setItem("lodge_player_size", size); } catch (e) {}
+            if (typeof gtag === "function") gtag("event", "player_size", { size: size });
+            if (currentCell) { mount(lastTime); reveal(); }
+        }
         box.querySelector(".yt_size").addEventListener("click", function (e) {
             var b = e.target.closest("button[data-size]");
-            if (b) setSize(b.getAttribute("data-size"), true);
+            if (b) setSize(b.getAttribute("data-size"));
         });
 
         function embedUrl(href, extra) {
@@ -127,6 +127,14 @@
             return null;
         }
 
+        // the video tells us where it is (seconds), so a size change can continue from there
+        window.addEventListener("message", function (e) {
+            if (!iframe || e.source !== iframe.contentWindow) return;
+            var d = e.data;
+            if (typeof d === "string") { try { d = JSON.parse(d); } catch (x) { return; } }
+            if (d && d.info && typeof d.info.currentTime === "number") lastTime = d.info.currentTime;
+        });
+
         // scroll only the box that holds the videos (not the whole page)
         function scroller(el) {
             var sc = el.parentNode;
@@ -137,67 +145,108 @@
             }
             return null;
         }
+        function onScreen(el) {
+            var r = el.getBoundingClientRect(), sc = scroller(el);
+            var top = 0, bottom = window.innerHeight;
+            if (sc && sc !== document.documentElement) { var b = sc.getBoundingClientRect(); top = Math.max(top, b.top); bottom = Math.min(bottom, b.bottom); }
+            return r.top >= top && r.bottom <= bottom;
+        }
+        var holdFloatUntil = 0;
         function reveal() {
-            var sc = scroller(stage);
-            var r = stage.getBoundingClientRect();
-            if (sc && sc !== document.documentElement) sc.scrollBy({ top: r.top - sc.getBoundingClientRect().top - 16, behavior: "smooth" });
-            else window.scrollBy({ top: r.top - 16, behavior: "smooth" });
+            if (!place) return;
+            holdFloatUntil = Date.now() + 900;          // no corner window while the page is moving to the player
+            setTimeout(checkFloat, 950);
+            var sc = scroller(place);
+            var r = place.getBoundingClientRect();
+            var vh = sc && sc !== document.documentElement ? sc.clientHeight : window.innerHeight;
+            var top = place === stage ? 16 : Math.max(16, (vh - r.height) / 2);
+            if (sc && sc !== document.documentElement) sc.scrollBy({ top: r.top - sc.getBoundingClientRect().top - top, behavior: "smooth" });
+            else window.scrollBy({ top: r.top - top, behavior: "smooth" });
+        }
+
+        // put the player in its place (the card or the top player) and load the video there
+        function mount(t) {
+            setFloat(false);
+            if (place && place !== stage) place.classList.remove("yt_host");
+            place = size === "small" ? currentCell : stage;
+            if (box.parentNode !== place) place.appendChild(box);
+            stage.hidden = place !== stage;
+            if (place !== stage) place.classList.add("yt_host", "in");   // "in": no fade-in movement
+            box.classList.toggle("yt_player_card", place !== stage);
+            frame.innerHTML = "";
+            var f = document.createElement("iframe");
+            f.src = curSrc + (t >= 1 ? "&start=" + Math.floor(t) : "");
+            f.title = titleEl.textContent;
+            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+            f.allowFullscreen = true;
+            f.addEventListener("load", function () {
+                try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) {}
+            });
+            frame.appendChild(f);
+            iframe = f;
+            lastTime = t || 0;
+            watch(place);
         }
 
         function play(cell, scroll) {
             var a = cell.querySelector("a");
-            var src = a && embedUrl(a.href);
+            var src = a && embedUrl(a.href, "&enablejsapi=1&origin=" + encodeURIComponent(location.origin));
             if (!src) return false;
             var title = titles[cells.indexOf(cell)] || "";
             stopPreview();
             if (currentCell) currentCell.classList.remove("yt_now");
             currentCell = cell;
             cell.classList.add("yt_now");
-            frame.innerHTML = "";
-            var f = document.createElement("iframe");
-            f.src = src;
-            f.title = title;
-            f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
-            f.allowFullscreen = true;
-            frame.appendChild(f);
+            curSrc = src;
             titleEl.textContent = title;
             ytLink.href = a.href;
             hire.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(hireMsg.replace("{title}", title));
-            var wasHidden = stage.hidden;
-            stage.hidden = false;
             document.documentElement.classList.add("yt_playing");
-            if (wasHidden) setFloat(false);
-            if (scroll !== false) reveal();
+            mount(0);
+            // theater: go to the player at the top; small: only move if the card is not fully on screen
+            if (scroll !== false && (place === stage || !onScreen(place))) reveal();
             if (typeof gtag === "function") gtag("event", "play_video", { video_title: title });
             return true;
         }
 
         function close() {
-            if (stage.hidden) return;
+            if (!currentCell) return;
             setFloat(false);
             frame.innerHTML = "";           // stops the video
+            iframe = null;
             stage.hidden = true;
             document.documentElement.classList.remove("yt_playing");
-            if (currentCell) currentCell.classList.remove("yt_now");
+            currentCell.classList.remove("yt_now", "yt_host");
             currentCell = null;
+            watch(null);
         }
 
-        // corner window while the player's place is off screen
+        // corner window (a bar on phones) while the player's place is off screen
         function setFloat(on) {
             if (on === floating) return;
-            if (on) stage.style.height = stage.offsetHeight + "px";   // keep its place, so the page doesn't jump
-            else stage.style.height = "";
             floating = on;
+            if (place === stage) stage.style.height = on ? stage.offsetHeight + "px" : "";   // keep its place, so the page doesn't jump
             box.classList.toggle("yt_player_mini", on);
+            box.classList.toggle("yt_player_card", !on && place && place !== stage);
+            if (place && place !== stage) place.classList.toggle("yt_host_float", on);
             document.documentElement.classList.toggle("yt_player_has_mini", on);
         }
-        if ("IntersectionObserver" in window) {
-            new IntersectionObserver(function (en) {
-                if (stage.hidden) return;
-                var e = en[0];
-                // float once the video has (almost) left the screen
-                setFloat(!e.isIntersecting || e.intersectionRatio < 0.15);
-            }, { threshold: [0, 0.15, 0.5, 1] }).observe(stage);
+        var floatIO = null, watched = null, lastEntry = null;
+        function checkFloat() {
+            if (!currentCell || !lastEntry || lastEntry.target !== watched || Date.now() < holdFloatUntil) return;
+            // float once the video has (almost) left the screen
+            setFloat(!lastEntry.isIntersecting || lastEntry.intersectionRatio < 0.15);
+        }
+        function watch(el) {
+            if (!("IntersectionObserver" in window)) return;
+            if (!floatIO) floatIO = new IntersectionObserver(function (en) {
+                en.forEach(function (e) { if (e.target === watched) lastEntry = e; });
+                checkFloat();
+            }, { threshold: [0, 0.15, 0.5, 1] });
+            if (watched) floatIO.unobserve(watched);
+            watched = el;
+            lastEntry = null;
+            if (el) floatIO.observe(el);
         }
 
         function nextCell() {
