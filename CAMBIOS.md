@@ -41,4 +41,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 34 | 2026-12-12 | ca13071 | Netflix page - rounded videos and the grey hover box, like the Songwriter page |
 | 35 | 2026-12-12 | 6045732 | Esta lista de cambios |
 | 36 | 2026-12-12 | 64a5311 | Servicios: página nueva como oferta (productor ejecutivo, cómo funciona, 3 niveles, preguntas, WhatsApp). Textos anteriores guardados en servicios-textos-anteriores.html. Clics de WhatsApp contados en Analytics en todas las páginas |
-| 37 | 2026-12-12 | (este) | Servicios: sin el nombre Lodge ("nosotros" + Mateo Archbold), diseño sin cajas (números grandes, líneas finas), menos texto repetido, sin plan de lanzamiento, sin "Lodge resuelve lo que surja" |
+| 37 | 2026-12-12 | 3d5552c | Servicios: sin el nombre Lodge ("nosotros" + Mateo Archbold), diseño sin cajas (números grandes, líneas finas), menos texto repetido, sin plan de lanzamiento, sin "Lodge resuelve lo que surja" |
+| 38 | 2026-12-12 | (este) | Servicios: vuelve el diseño del cambio 36 (tarjetas, íconos, pasos en cajas) con toques sutiles (más plano, esquinas más pequeñas, sin sombras, rayitas rosadas en los planes), con el contenido del cambio 37 |

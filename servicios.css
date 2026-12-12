@@ -1,5 +1,6 @@
 /* ===== Servicios page: the offer =====
- * Editorial look, no boxes: big type, thin lines, numbers in Rosa Lodge.
+ * First design (cards and numbered steps), made flatter and calmer:
+ * soft see-through cards, small corners, no shadows, pink only for details.
  * Colors and font from the Lodge guide: Morado Logia background,
  * Rosa Lodge #F959FF for highlights, Figtree text, green only for WhatsApp.
  * The order of the page is a journey: what we do -> who we are ->
@@ -51,16 +52,22 @@ main.sv .sv_links { display: flex; flex-wrap: wrap; gap: 8px 28px; margin-top: 2
 main.sv .sv_links a { color: #f959ff; text-decoration: none; }
 main.sv .sv_links a:hover { text-decoration: underline; }
 
-/* ---------- the three roles: columns split by thin lines ---------- */
-main.sv .sv_roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 36px; }
-main.sv .sv_role { padding: 0 32px; border-left: 1px solid rgba(255,255,255,.12); }
-main.sv .sv_role:first-child { padding-left: 0; border-left: 0; }
-main.sv .sv_num {
-    display: block; font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -0.03em;
-    color: transparent; -webkit-text-stroke: 1.5px #f959ff;
+/* ---------- the three roles: cards (first design, flatter) ---------- */
+main.sv .sv_roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+main.sv .sv_role {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 24px;
 }
-main.sv .sv_role h3 { font-size: 22px; font-weight: 700; color: #fff; margin-top: 20px; }
-main.sv .sv_role p { font-size: 16px; line-height: 1.6; color: #b3b3b3; margin-top: 10px; }
+main.sv .sv_role h3 { font-size: 20px; font-weight: 700; color: #fff; margin-top: 18px; }
+main.sv .sv_role p { font-size: 16px; line-height: 1.55; color: #b3b3b3; margin-top: 8px; }
+main.sv .sv_icon {
+    width: 44px; height: 44px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+}
+main.sv .sv_icon svg { width: 24px; height: 24px; fill: #fff; }
+main.sv .sv_icon_a { background: linear-gradient(135deg, #f959ff, #450af5); }
+main.sv .sv_icon_b { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
+main.sv .sv_icon_c { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
 
 /* ---------- one big statement ---------- */
 main.sv .sv_statement p {
@@ -69,37 +76,40 @@ main.sv .sv_statement p {
 }
 main.sv .sv_statement em { font-style: normal; color: #f959ff; }
 
-/* ---------- steps: a line with dots ---------- */
+/* ---------- steps: numbered cards (first design, smaller numbers) ---------- */
 main.sv .sv_steps {
-    list-style: none; padding: 0; margin-top: 40px; counter-reset: step;
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px;
-    position: relative;
+    list-style: none; padding: 0; margin-top: 28px; counter-reset: step;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px;
 }
-main.sv .sv_steps::before {            /* the line behind the numbers */
-    content: ""; position: absolute; left: 0; right: 0; top: 17px; height: 1px;
-    background: rgba(255,255,255,.18);
+main.sv .sv_steps li {
+    counter-increment: step;
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 20px;
 }
-main.sv .sv_steps li { counter-increment: step; position: relative; padding-top: 56px; }
 main.sv .sv_steps li::before {
-    content: counter(step); position: absolute; left: 0; top: 0;
-    width: 36px; height: 36px; border-radius: 50%;
+    content: counter(step);
     display: flex; align-items: center; justify-content: center;
-    background: #f959ff; color: #000; font-weight: 800; font-size: 16px;
-    box-shadow: 0 0 0 6px #000;      /* cuts the line around each number */
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #f959ff; color: #000; font-weight: 800; font-size: 14px;
+    margin-bottom: 14px;
 }
-main.sv .sv_steps b { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+main.sv .sv_steps b { display: block; font-size: 17px; font-weight: 700; color: #fff; }
 main.sv .sv_steps span { display: block; font-size: 15px; line-height: 1.5; color: #b3b3b3; margin-top: 6px; }
 
-/* ---------- plans: columns with a line on top ---------- */
-main.sv .sv_plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 36px; }
-main.sv .sv_plan { border-top: 2px solid rgba(255,255,255,.25); padding-top: 22px; }
-main.sv .sv_plan_hl { border-top-color: #f959ff; }
-main.sv .sv_plan h3 { font-size: 24px; font-weight: 800; color: #fff; }
+/* ---------- plans: cards (first design), pink dashes instead of check icons ---------- */
+main.sv .sv_plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+main.sv .sv_plan {
+    background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 10px; padding: 24px;
+}
+main.sv .sv_plan_hl { border-color: rgba(249, 89, 255, .55); }
+main.sv .sv_plan h3 { font-size: 22px; font-weight: 800; color: #fff; }
 main.sv .sv_price { font-size: 15px; color: #f959ff; font-weight: 600; margin-top: 6px; }
-main.sv .sv_plan ul { list-style: none; padding: 0; margin-top: 18px; }
-main.sv .sv_plan li {
-    font-size: 16px; line-height: 1.45; color: #d9d9d9;
-    padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08);
+main.sv .sv_plan ul { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 10px; }
+main.sv .sv_plan li { position: relative; padding-left: 20px; font-size: 15px; line-height: 1.45; color: #d9d9d9; }
+main.sv .sv_plan li::before {
+    content: ""; position: absolute; left: 0; top: .7em; width: 10px; height: 2px;
+    border-radius: 1px; background: #f959ff;
 }
 
 /* ---------- faq ---------- */
@@ -117,32 +127,26 @@ main.sv .sv_faq summary::after {
 main.sv .sv_faq[open] summary::after { transform: translateY(-50%) rotate(45deg); }
 main.sv .sv_faq p { font-size: 16px; line-height: 1.6; color: #b3b3b3; padding: 0 0 20px; max-width: 820px; }
 
-/* ---------- final call: big centered text, no box ---------- */
-main.sv .sv_final { padding: 72px 0 24px; border-top: 1px solid rgba(255,255,255,.12); }
+/* ---------- final call: soft box (first design, flatter) ---------- */
+main.sv .sv_final {
+    margin-top: 40px; padding: 48px 32px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(249,89,255,.14), rgba(69,10,245,.14));
+    border: 1px solid rgba(249,89,255,.22);
+}
 main.sv .sv_final, main.sv .sv_final * { text-align: center; }
-main.sv .sv_final h2 { font-size: clamp(30px, 3.6vw, 48px); font-weight: 800; letter-spacing: -0.02em; color: #fff; }
-main.sv .sv_final > p { font-size: 18px; color: #d6c6e8; margin: 14px auto 30px; max-width: 620px; line-height: 1.5; }
-main.sv .sv_final .sv_mail { font-size: 15px; color: #b3b3b3; margin: 22px auto 0; }
+main.sv .sv_final h2 { font-size: clamp(28px, 3.2vw, 40px); font-weight: 800; letter-spacing: -0.02em; color: #fff; }
+main.sv .sv_final > p { font-size: 18px; color: #d6c6e8; margin: 12px auto 28px; max-width: 620px; line-height: 1.5; }
+main.sv .sv_final .sv_mail { font-size: 15px; color: #b3b3b3; margin: 20px auto 0; }
 main.sv .sv_final .sv_mail a { color: #fff; }
 
 /* ---------- smaller screens ---------- */
 @media (max-width: 1100px) {
-    main.sv .sv_steps { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 36px; }
-    main.sv .sv_steps::before { display: none; }
+    main.sv .sv_steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 768px) {
     html body main.sv { padding: 28px 18px 40px; }
     main.sv .sv_hero { padding: 8px 0 40px; }
     main.sv .sv_block { padding: 40px 0; }
     main.sv .sv_btn { width: 100%; }
-    main.sv .sv_roles, main.sv .sv_plans { grid-template-columns: 1fr; gap: 0; }
-    main.sv .sv_role { padding: 28px 0 0; border-left: 0; }
-    main.sv .sv_role:first-child { padding-top: 0; }
-    main.sv .sv_num { font-size: 44px; }
-    main.sv .sv_plan { margin-top: 28px; }
-    main.sv .sv_plan:first-child { margin-top: 0; }
-    /* steps go down the page, with the line on the left */
-    main.sv .sv_steps { grid-template-columns: 1fr; row-gap: 28px; }
-    main.sv .sv_steps::before { display: block; left: 17px; right: auto; top: 18px; bottom: 18px; width: 1px; height: auto; }
-    main.sv .sv_steps li { padding: 4px 0 0 56px; }
+    main.sv .sv_roles, main.sv .sv_plans, main.sv .sv_steps { grid-template-columns: 1fr; }
 }
