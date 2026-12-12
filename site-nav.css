@@ -182,7 +182,7 @@ html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.nav_item.is-current .nav_title { color: #ff7ad9; }   /* Lodge pink, not Spotify green */
+.nav_item.is-current .nav_title { color: #f959ff; }   /* Lodge pink, not Spotify green */
 
 .nav_sub {
     color: #b3b3b3;
