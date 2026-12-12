@@ -1,0 +1,164 @@
+/* ===== Servicios page: the offer =====
+ * Colors and font from the Lodge guide: Morado Logia background,
+ * Rosa Lodge #F959FF for highlights, Grafito cards, Figtree text,
+ * green only for WhatsApp.
+ */
+html body main.sv {
+    background: linear-gradient(180deg, rgb(93, 46, 124) 0%, #000 900px);
+    padding: 48px 56px 64px;
+    color: #fff;
+}
+main.sv * { margin: 0; font-size: inherit; text-align: left; }
+main.sv .sv_final, main.sv .sv_final * { text-align: center; }
+main.sv section { width: 100%; max-width: 1080px; margin: 0 auto; }
+main.sv a { color: inherit; }
+
+/* hero */
+main.sv .sv_hero { padding: 24px 0 56px; }
+main.sv .sv_eyebrow {
+    font-size: 14px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+    color: #f959ff; margin-bottom: 16px;
+}
+main.sv .sv_title {
+    font-size: clamp(36px, 5vw, 64px); line-height: 1.05; font-weight: 800;
+    letter-spacing: -0.02em; max-width: 820px; color: #fff;
+}
+main.sv .sv_lead {
+    font-size: clamp(17px, 1.6vw, 21px); line-height: 1.5; color: #d6c6e8;
+    max-width: 720px; margin-top: 20px;
+}
+main.sv .sv_ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+main.sv .sv_btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 52px; padding: 0 28px; border-radius: 26px;
+    font-size: 17px; font-weight: 700; text-decoration: none;
+    transition: transform .15s, background-color .15s;
+}
+main.sv .sv_btn:hover { transform: translateY(-1px); }
+main.sv .sv_btn_wa { background: #25d366; color: #0b2e17; }
+main.sv .sv_btn_wa:hover { background: #2ee874; }
+main.sv .sv_btn_ghost { background: rgba(255,255,255,.12); color: #fff; }
+main.sv .sv_btn_ghost:hover { background: rgba(255,255,255,.22); }
+main.sv .sv_proof {
+    list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px 28px;
+    margin-top: 36px; font-size: 15px; color: #d6c6e8;
+}
+main.sv .sv_proof li { position: relative; padding-left: 16px; }
+main.sv .sv_proof li::before {
+    content: ""; position: absolute; left: 0; top: .55em; width: 6px; height: 6px;
+    border-radius: 50%; background: #f959ff;
+}
+main.sv .sv_proof b { color: #fff; }
+
+/* blocks */
+main.sv .sv_block { padding: 40px 0; border-top: 1px solid rgba(255,255,255,.08); }
+main.sv .sv_h2 { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; font-weight: 800; color: #fff; }
+main.sv .sv_sub { font-size: 17px; color: #b3b3b3; margin-top: 8px; }
+main.sv .sv_text { font-size: 17px; line-height: 1.6; color: #d9d9d9; margin-top: 16px; max-width: 900px; }
+main.sv .sv_links { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-top: 16px; font-size: 16px; font-weight: 600; }
+main.sv .sv_links a { color: #f959ff; text-decoration: none; }
+main.sv .sv_links a:hover { text-decoration: underline; }
+
+main.sv .sv_cards { display: grid; gap: 16px; margin-top: 24px; }
+main.sv .sv_cards3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+main.sv .sv_cards4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+main.sv .sv_card, main.sv .sv_mini, main.sv .sv_plan {
+    background: #121212; border: 1px solid #1f1f1f; border-radius: 14px; padding: 24px;
+    transition: background-color .15s;
+}
+main.sv .sv_card:hover, main.sv .sv_mini:hover, main.sv .sv_plan:hover { background: #1a1a1a; }
+main.sv .sv_card h3, main.sv .sv_plan h3 { font-size: 20px; font-weight: 700; color: #fff; margin-top: 16px; }
+main.sv .sv_plan h3 { margin-top: 0; }
+main.sv .sv_card p { font-size: 16px; line-height: 1.55; color: #b3b3b3; margin-top: 8px; }
+
+main.sv .sv_icon {
+    width: 48px; height: 48px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,.5);
+}
+main.sv .sv_icon svg { width: 26px; height: 26px; fill: #fff; }
+main.sv .sv_icon_a { background: linear-gradient(135deg, #f959ff, #450af5); }
+main.sv .sv_icon_b { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
+main.sv .sv_icon_c { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
+
+main.sv .sv_mini b { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+main.sv .sv_mini span { display: block; font-size: 15px; line-height: 1.5; color: #b3b3b3; margin-top: 6px; }
+
+/* steps */
+main.sv .sv_steps {
+    list-style: none; padding: 0; margin-top: 24px; counter-reset: step;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px;
+}
+main.sv .sv_steps li {
+    counter-increment: step; position: relative;
+    background: #121212; border: 1px solid #1f1f1f; border-radius: 14px; padding: 24px 24px 24px 76px;
+}
+main.sv .sv_steps li::before {
+    content: counter(step); position: absolute; left: 24px; top: 22px;
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: #f959ff; color: #000; font-weight: 800; font-size: 17px;
+}
+main.sv .sv_steps b { display: block; font-size: 18px; font-weight: 700; color: #fff; }
+main.sv .sv_steps span { display: block; font-size: 15px; line-height: 1.5; color: #b3b3b3; margin-top: 6px; }
+
+/* plans */
+main.sv .sv_plan { position: relative; display: flex; flex-direction: column; }
+main.sv .sv_plan_hl { border-color: #f959ff; box-shadow: 0 0 0 1px #f959ff inset; }
+main.sv .sv_price { font-size: 15px; color: #f959ff; font-weight: 600; margin-top: 6px; }
+main.sv .sv_plan ul { list-style: none; padding: 0; margin-top: 18px; display: grid; gap: 10px; }
+main.sv .sv_plan li, main.sv .sv_checks li {
+    position: relative; padding-left: 28px; font-size: 15px; line-height: 1.45; color: #d9d9d9;
+}
+main.sv .sv_plan li::before, main.sv .sv_checks li::before {
+    content: ""; position: absolute; left: 0; top: .15em; width: 18px; height: 18px; border-radius: 50%;
+    background: rgba(249, 89, 255, .18)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f959ff' d='M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6L20.1 8.4 18.7 7z'/%3E%3C/svg%3E")
+        center / 14px no-repeat;
+}
+
+/* checks */
+main.sv .sv_checks {
+    list-style: none; padding: 0; margin-top: 24px;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 32px;
+}
+main.sv .sv_checks li { font-size: 17px; }
+
+/* faq */
+main.sv .sv_faq { border-bottom: 1px solid rgba(255,255,255,.1); }
+main.sv .sv_faq:first-of-type { margin-top: 16px; }
+main.sv .sv_faq summary {
+    cursor: pointer; list-style: none; padding: 18px 40px 18px 0; position: relative;
+    font-size: 18px; font-weight: 700; color: #fff;
+}
+main.sv .sv_faq summary::-webkit-details-marker { display: none; }
+main.sv .sv_faq summary::after {
+    content: "+"; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+    font-size: 26px; font-weight: 400; color: #f959ff; transition: transform .2s;
+}
+main.sv .sv_faq[open] summary::after { transform: translateY(-50%) rotate(45deg); }
+main.sv .sv_faq p { font-size: 16px; line-height: 1.6; color: #b3b3b3; padding: 0 0 18px; max-width: 820px; }
+
+/* final call */
+main.sv .sv_final {
+    margin-top: 40px; padding: 48px 32px; border-radius: 20px; text-align: center;
+    background: linear-gradient(135deg, rgba(249,89,255,.22), rgba(69,10,245,.22));
+    border: 1px solid rgba(249,89,255,.3);
+}
+main.sv .sv_final h2 { font-size: clamp(26px, 3vw, 38px); font-weight: 800; color: #fff; }
+main.sv .sv_final > p { font-size: 18px; color: #d6c6e8; margin: 12px auto 28px; max-width: 620px; line-height: 1.5; }
+main.sv .sv_final .sv_mail { font-size: 15px; color: #b3b3b3; margin: 20px auto 0; }
+main.sv .sv_final .sv_mail a { color: #fff; }
+
+/* smaller screens */
+@media (max-width: 1100px) {
+    main.sv .sv_cards4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    main.sv .sv_steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+    html body main.sv { padding: 28px 18px 40px; }
+    main.sv .sv_hero { padding: 8px 0 36px; }
+    main.sv .sv_cards3, main.sv .sv_cards4, main.sv .sv_steps, main.sv .sv_checks { grid-template-columns: 1fr; }
+    main.sv .sv_btn { width: 100%; }
+    main.sv .sv_block { padding: 32px 0; }
+}

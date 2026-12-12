@@ -186,6 +186,10 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             wa.rel = "noopener";
             wa.setAttribute("aria-label", "Escríbele a Lodge por WhatsApp");
             wa.innerHTML = '<img src="index_14_icons/wp2.png" alt="" width="60" height="60">';
+            // count every click in Google Analytics, with the page it came from
+            wa.addEventListener("click", function () {
+                if (typeof gtag === "function") gtag("event", "whatsapp_click", { page: current, button: "flotante" });
+            });
             document.body.appendChild(wa);
         }
 
