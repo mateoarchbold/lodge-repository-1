@@ -717,3 +717,17 @@ html, body, .section_content { overflow-anchor: none; }
     /* one video: songs play on their own card, so no size switch */
     .yt_size { display: none !important; }
 }
+
+/* phone (change 53): the second LODGE, smaller and hollow so it doesn't repeat the logo */
+@media (max-width: 768px) {
+    .home .home_hero h1 {
+        margin: 2px 0 6px;
+        font-size: 58px;
+        line-height: 1;
+        color: transparent;
+        -webkit-text-stroke: 1.5px #fff;
+        letter-spacing: .02em;
+    }
+    .home .home_phone_title { margin-top: 0; font-size: 28px; line-height: 34px; }
+    .home_hero { padding-bottom: 8px; }
+}
