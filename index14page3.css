@@ -1137,11 +1137,11 @@ html, body, .section_content { overflow-anchor: none; }
 .yt_card_switch button[aria-pressed="true"] { background: #fff; color: #000; }
 
 /* ===== page top shared with the other pages (change 61, see .lh in site-nav.css) ===== */
-.section_content:not(.pl_page) .lh { margin: -12px -32px 0; }
+.section_content:not(.pl_page) .lh { margin: 0; }
 .section_content .lh .sw_stats, .section_content .lh .sw_badges { margin: 0; }
 .section_content .sw_intro { padding-top: 0; }
 .section_content .sw_intro .sw_h { margin-top: 28px; }
 @media (max-width: 768px) {
-    .section_content:not(.pl_page) .lh { margin: -16px -12px 0; }
+    .section_content:not(.pl_page) .lh { margin: 0; }
     .section_content .sw_intro .sw_h { margin-top: 18px; }
 }

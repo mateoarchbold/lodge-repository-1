@@ -448,4 +448,6 @@ on divided screen to see both visual studio and web*/
 }
 
 /* ===== page top shared with the other pages (change 62, see .lh in site-nav.css) ===== */
-.section_content .lh { margin: -32px -32px 24px; }
+/* line the top up with the Songwriter page (this page has 32px padding, that one 12px top / 12px sides on phones) */
+html body main.section_content .lh { margin: -20px 0 24px; }
+@media (max-width: 768px) { html body main.section_content .lh { margin: -16px -20px 24px; } }
