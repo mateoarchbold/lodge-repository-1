@@ -1,4 +1,4 @@
-/* Playlist page (change 56): every song Lodge wrote or produced for other artists,
+/* Playlist page (changes 56 and 58, laid out like Spotify): every song Lodge wrote or produced for other artists,
    played one after another in a small YouTube player, like a music app.
    The player stays visible (YouTube does not allow hidden players), and the next
    song loads inside the same player so it keeps playing on its own. */
@@ -16,9 +16,11 @@
     var fill = document.getElementById("pl_fill");
     var tNow = document.getElementById("pl_t_now");
     var tEnd = document.getElementById("pl_t_end");
-    var mini = document.getElementById("pl_mini");
-    var miniTitle = document.getElementById("pl_mini_title");
-    var side = document.getElementById("pl_side");
+    var dockTitle = document.getElementById("pl_dock_title");
+    var dockImg = document.getElementById("pl_dock_img");
+    var vol = document.getElementById("pl_vol");
+    var muteBtn = document.getElementById("pl_mute");
+    var volume = 100, muted = false;
     if (!list || !screen) return;
 
     var order = SONGS.map(function (_, i) { return i; });
@@ -30,18 +32,6 @@
     var frame = null;
     var endedFor = -1;      // stop one "ended" message from skipping two songs
     var sawPlay = false;    // only count "ended" once the new song really played
-    var sideVisible = true;
-    function paintMini() {
-        if (!mini) return;
-        var on = started && !sideVisible;
-        if (on) {
-            // sit just above the footer when the footer is on screen
-            var f = document.querySelector(".section_footer");
-            var top = f ? f.getBoundingClientRect().top : innerHeight;
-            mini.style.bottom = Math.max(12, innerHeight - top + 10) + "px";
-        }
-        mini.classList.toggle("pl_mini_on", on);
-    }
     var origin = location.origin && location.origin !== "null" ? location.origin : "";
 
     function thumb(id) { return "https://img.youtube.com/vi/" + id + "/mqdefault.jpg"; }
@@ -92,7 +82,8 @@
         rows[i].setAttribute("aria-current", "true");
         titleEl.textContent = SONGS[i][1];
         numEl.textContent = (i + 1) + " / " + SONGS.length;
-        if (miniTitle) miniTitle.textContent = SONGS[i][1];
+        if (dockTitle) dockTitle.textContent = SONGS[i][1];
+        if (dockImg) dockImg.src = thumb(SONGS[i][0]);
         cur = 0; dur = 0; paint();
     }
 
@@ -111,6 +102,8 @@
             frame.setAttribute("allowfullscreen", "");
             frame.addEventListener("load", function () {
                 frame.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*");
+                if (volume !== 100) send("setVolume", [volume]);
+                if (muted) send("mute");
             });
             frame.src = src(id);
             screen.appendChild(frame);
@@ -120,7 +113,6 @@
         started = true;
         state = 1;
         document.body.classList.add("pl_started");
-        paintMini();
         paintPlay();
         track(user ? "playlist_play" : "playlist_next", { song: SONGS[i][1] });
     }
@@ -218,13 +210,24 @@
         document.querySelectorAll("[data-pl=shuffle]").forEach(function (x) { x.setAttribute("aria-pressed", on ? "true" : "false"); });
     }
 
-    // the small bar at the bottom shows up when the player scrolls out of view
-    if (mini && side && "IntersectionObserver" in window) {
-        new IntersectionObserver(function (en) {
-            sideVisible = en[0].isIntersecting;
-            paintMini();
-        }, { threshold: 0.05 }).observe(side);
+    // volume (like the slider on the right of Spotify's bar)
+    function paintVol() {
+        if (vol) { vol.value = muted ? 0 : volume; vol.style.setProperty("--v", (muted ? 0 : volume) + "%"); }
+        if (muteBtn) { muteBtn.classList.toggle("pl_is_muted", muted || volume === 0); muteBtn.setAttribute("aria-label", muted ? "Activar sonido" : "Silenciar"); }
     }
+    if (vol) vol.addEventListener("input", function () {
+        volume = +vol.value;
+        if (muted && volume > 0) { muted = false; send("unMute"); }
+        send("setVolume", [volume]);
+        paintVol();
+    });
+    if (muteBtn) muteBtn.addEventListener("click", function () {
+        muted = !muted;
+        send(muted ? "mute" : "unMute");
+        if (!muted && volume === 0) { volume = 60; send("setVolume", [volume]); }
+        paintVol();
+    });
+    paintVol();
 
     var hire = document.getElementById("pl_hire");
     if (hire) {

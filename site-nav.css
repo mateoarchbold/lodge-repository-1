@@ -456,3 +456,21 @@ html {
 .lodge_font, .lodge_font * {
     font-family: "SiteNavMenu", "SiteNavText", sans-serif !important;
 }
+
+/* LODGE logo in the same font as the Home title (change 58) */
+@font-face {
+    font-family: "LodgeTitle";
+    src: url("index_14_fonts/Unbounded-Black-latin.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+}
+html body .site_logo {
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif;
+    font-weight: 900;
+    font-size: 2.3rem;
+    letter-spacing: -.02em;
+    padding-left: 14px;
+}
+@media (max-width: 768px) {
+    html body .site_logo { font-size: 1.8rem; padding-left: 12px; }
+}

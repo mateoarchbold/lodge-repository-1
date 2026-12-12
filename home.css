@@ -786,10 +786,10 @@ html, body, .section_content { overflow-anchor: none; }
     border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .home_island svg { display: block; width: 100%; height: auto; max-height: 300px; }
-.home_island_land { fill: #d6c6e8; stroke: #fff; stroke-width: 1; }
+.home_island_land { fill: #d6c6e8; stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
 .home_island_cay { fill: #d6c6e8; }
 .home_island_pin { fill: #f959ff; stroke: #fff; stroke-width: 1.5; }
-.home_island_pulse { fill: none; stroke: #f959ff; stroke-width: 1.5; transform-origin: 74px 64px; animation: home_pulse 2.4s ease-out infinite; }
+.home_island_pulse { fill: none; stroke: #f959ff; stroke-width: 1.5; transform-origin: 65px 42px; animation: home_pulse 2.4s ease-out infinite; }
 @keyframes home_pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .home_island_pulse { animation: none; } }
 .home_island figcaption { display: flex; flex-direction: column; gap: 3px; margin-top: 14px; text-align: left; }
@@ -807,3 +807,5 @@ html, body, .section_content { overflow-anchor: none; }
     .home_island figcaption { margin-top: 0; }
     .home .home_bio_text p:not(.home_eyebrow) { font-size: 15px; line-height: 24px; }
 }
+.home_island .home_flag { width: 54px; height: 36px; max-height: none; margin-bottom: 8px; border-radius: 3px; box-shadow: 0 2px 10px rgba(0,0,0,.4); }
+@media (max-width: 768px) { .home_island .home_flag { width: 42px; height: 28px; } }

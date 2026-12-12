@@ -61,4 +61,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 54 | 2026-12-12 | f770753 | Solo celular, Songwriter YouTube: sin la sección 01 02 03, título y texto más pequeños, etiquetas cortas (Warner Chappell / Netflix) en una fila, sin líneas repetidas; las canciones empiezan en la primera pantalla, como un reel |
 | 55 | 2026-12-12 | 57dba8d | Songwriter: sin pasos 1-2-3 en escritorio, título 'compuesto o producido', selector Pequeño/Teatro también sobre la canción que suena |
 | 56 | 2026-12-12 | 1a05bbc | Playlist propia (117 canciones, suenan una tras otra, aleatorio, barra abajo en celular) en lugar del reproductor de Spotify; bio + mapa de San Andrés al final del Home; título LODGE del Home en la fuente Unbounded (la 12) |
-| 57 | 2026-12-12 | (este) | Songwriter y Playlist: título 'compuesto y/o producido' |
+| 57 | 2026-12-12 | 2e84446 | Songwriter y Playlist: título 'compuesto y/o producido' |
+| 58 | 2026-12-12 | (este) | Playlist estilo Spotify (título grande LODGE con foto, canciones al centro, video a la derecha, reproductor horizontal abajo con volumen); logo LODGE de arriba en la fuente Unbounded en todas las páginas; mapa de San Andrés con la forma real de la isla + bandera |
