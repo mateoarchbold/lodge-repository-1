@@ -49,7 +49,15 @@
         box.setAttribute("aria-label", "Reproductor de video");
         box.innerHTML =
             '<div class="yt_player_box">' +
-            '  <button type="button" class="yt_player_close" aria-label="Cerrar">&times;</button>' +
+            '  <div class="yt_player_top">' +
+            '    <span class="yt_player_mini_title"></span>' +
+            '    <button type="button" class="yt_player_min" aria-label="Minimizar" title="Minimizar: sigue escuchando mientras navegas">' +
+            '      <svg class="ic_min" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V5c0-1.1-.9-2-2-2H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 0H3V5h18v14z"/></svg>' +
+            '      <svg class="ic_max" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
+            '    </button>' +
+            '    <button type="button" class="yt_player_mini_next" aria-label="Siguiente" title="Siguiente">&rsaquo;</button>' +
+            '    <button type="button" class="yt_player_close" aria-label="Cerrar">&times;</button>' +
+            '  </div>' +
             '  <div class="yt_player_frame"></div>' +
             '  <div class="yt_player_info">' +
             '    <h3 class="yt_player_title"></h3>' +
@@ -74,6 +82,10 @@
         var ytLink = box.querySelector(".yt_player_yt");
         var closeBtn = box.querySelector(".yt_player_close");
         var nextBtn = box.querySelector(".yt_player_next");
+        var minBtn = box.querySelector(".yt_player_min");
+        var miniTitle = box.querySelector(".yt_player_mini_title");
+        var miniNext = box.querySelector(".yt_player_mini_next");
+        var mini = false, skipPop = false;
         var currentCell = null, lastFocus = null, pushed = false;
 
         function embedUrl(href) {
@@ -102,14 +114,38 @@
             f.allowFullscreen = true;
             frame.appendChild(f);
             titleEl.textContent = title;
+            miniTitle.textContent = title;
             ytLink.href = a.href;
             hire.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(hireMsg.replace("{title}", title));
             if (typeof gtag === "function") gtag("event", "play_video", { video_title: title });
             return true;
         }
 
+        /* mini player: small window in the corner, the page can be used while it plays */
+        function setMini(on) {
+            if (box.hidden || on === mini) return;
+            mini = on;
+            box.classList.toggle("yt_player_mini", on);
+            document.documentElement.classList.toggle("yt_player_open", !on);
+            document.documentElement.classList.toggle("yt_player_has_mini", on);
+            minBtn.setAttribute("aria-label", on ? "Agrandar" : "Minimizar");
+            minBtn.title = on ? "Agrandar" : "Minimizar: sigue escuchando mientras navegas";
+            if (on) {
+                box.removeAttribute("aria-modal");
+                if (pushed) { pushed = false; skipPop = true; history.back(); }
+                if (lastFocus && lastFocus.focus) lastFocus.focus();
+            } else {
+                box.setAttribute("aria-modal", "true");
+                history.pushState({ ytPlayer: 1 }, "");
+                pushed = true;
+                minBtn.focus();
+            }
+            if (typeof gtag === "function") gtag("event", on ? "player_mini" : "player_big");
+        }
+
         function open(cell) {
             if (!play(cell)) return false;
+            if (mini) { setMini(false); return true; }
             if (box.hidden) {
                 lastFocus = document.activeElement;
                 box.hidden = false;
@@ -125,6 +161,12 @@
             if (box.hidden) return;
             box.hidden = true;
             frame.innerHTML = "";           // stops the video
+            if (mini) {
+                mini = false;
+                box.classList.remove("yt_player_mini");
+                document.documentElement.classList.remove("yt_player_has_mini");
+                box.setAttribute("aria-modal", "true");
+            }
             document.documentElement.classList.remove("yt_player_open");
             if (pushed && !fromHistory) { pushed = false; history.back(); }
             pushed = false;
@@ -157,10 +199,12 @@
             if (typeof gtag === "function") gtag("event", "whatsapp_click", { page: location.pathname, button: "reproductor" });
         });
         closeBtn.addEventListener("click", function () { close(false); });
-        box.addEventListener("click", function (e) { if (e.target === box) close(false); });
+        box.addEventListener("click", function (e) { if (e.target === box) setMini(true); });   // click outside = keep playing small
+        minBtn.addEventListener("click", function () { setMini(!mini); });
+        miniNext.addEventListener("click", function () { var c = nextCell(); if (c) play(c); });
         nextBtn.addEventListener("click", function () { var c = nextCell(); if (c) play(c); });
         document.addEventListener("keydown", function (e) {
-            if (box.hidden) return;
+            if (box.hidden || mini) return;
             if (e.key === "Escape") close(false);
             if (e.key === "Tab") {           // keep the keyboard inside the player
                 var f = box.querySelectorAll("button, a[href]");
@@ -169,7 +213,10 @@
                 else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
             }
         });
-        window.addEventListener("popstate", function () { if (!box.hidden) close(true); });
+        window.addEventListener("popstate", function () {
+            if (skipPop) { skipPop = false; return; }
+            if (!box.hidden && !mini) { pushed = false; setMini(true); }    // Back button: shrink instead of stopping the music
+        });
 
         /* ---------- fade in while scrolling ---------- */
         var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -751,3 +751,99 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
     #youtube_grid.yt_fade .video_cell { transition: none; }
     .yt_player { animation: none; }
 }
+
+/* ===== player buttons on top + mini player =====
+   Minimizar (or clicking outside the video, or Back) shrinks the player into a
+   small window in the corner; the music keeps playing while people use the page. */
+.yt_player_top {
+    position: absolute;
+    top: -48px;
+    right: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.yt_player_top .yt_player_close { position: static; }
+.yt_player_min,
+.yt_player_mini_next {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+}
+.yt_player_min:hover,
+.yt_player_mini_next:hover { background: rgba(255, 255, 255, 0.3); }
+.yt_player_min .ic_max,
+.yt_player_mini .yt_player_min .ic_min,
+.yt_player_mini_title,
+.yt_player_mini_next { display: none; }
+.yt_player_mini .yt_player_min .ic_max { display: block; }
+
+.yt_player.yt_player_mini {
+    inset: auto 20px 150px auto;      /* above the WhatsApp button */
+    padding: 0;
+    background: none;
+    pointer-events: none;
+    animation: none;
+}
+.yt_player_mini .yt_player_box {
+    width: 360px;
+    min-width: 0;
+    pointer-events: auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #121212;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    animation: yt_mini_in 0.2s ease;
+}
+@keyframes yt_mini_in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.yt_player_mini .yt_player_frame { border-radius: 0; }
+.yt_player_mini .yt_player_info { display: none; }
+.yt_player_mini .yt_player_top {
+    position: static;
+    gap: 2px;
+    padding: 6px 6px 6px 12px;
+}
+.yt_player_mini .yt_player_mini_title {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
+.yt_player_mini .yt_player_mini_next { display: inline-flex; }
+.yt_player_mini .yt_player_top button {
+    width: 34px;
+    height: 34px;
+    background: none;
+    font-size: 22px;
+    line-height: 34px;
+}
+.yt_player_mini .yt_player_top button:hover { background: rgba(255, 255, 255, 0.12); }
+/* the title bar goes under the video */
+.yt_player_mini .yt_player_box { display: flex; flex-direction: column-reverse; }
+
+@media (max-width: 768px) {
+    .yt_player_top { top: -48px; right: 8px; }
+    .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
+    .yt_player_mini .yt_player_box { width: 100%; flex-direction: row-reverse; align-items: center; }
+    .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
+    .yt_player_mini .yt_player_top { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
+    html.yt_player_has_mini #site-whatsapp { display: none; }   /* phones: the mini bar takes the bottom */
+}
+@media (prefers-reduced-motion: reduce) {
+    .yt_player_mini .yt_player_box { animation: none; }
+}
