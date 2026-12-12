@@ -60,7 +60,7 @@ main.sv .sv_role:first-child { padding-left: 0; border-left: 0; }
 main.sv .sv_num {
     display: block; font-size: 60px; line-height: 1; letter-spacing: 0.02em;
     font-family: "SiteNavTitle", sans-serif !important;   /* Rights, the LODGE logo font */
-    color: transparent; -webkit-text-stroke: 1.5px #f959ff;
+    color: #f959ff;   /* filled pink */
 }
 main.sv .sv_role h3 { font-size: 22px; font-weight: 700; color: #fff; margin-top: 20px; }
 main.sv .sv_role p { font-size: 16px; line-height: 1.6; color: #b3b3b3; margin-top: 10px; }
