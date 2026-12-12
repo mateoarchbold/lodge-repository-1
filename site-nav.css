@@ -156,15 +156,15 @@ html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .nav_art svg { display: block; fill: #fff; }
-.nav_art_home    { background: linear-gradient(135deg, #ff6ec7, #7a5cff); }
-.nav_art_youtube { background: linear-gradient(135deg, #ff5a5f, #b3122e); }
+.nav_art_home    { background: linear-gradient(135deg, #f959ff, #450af5); }
+.nav_art_youtube { background: linear-gradient(135deg, #ff4e45, #b3000c); }
 .nav_art_netflix { background: linear-gradient(135deg, #2b2b2b, #000); }
-.nav_art_netflix svg { fill: #ff3b5c; }
-.nav_art_spotify { background: linear-gradient(135deg, #3ee8b5, #0e7f7a); }
-.nav_art_beats   { background: linear-gradient(135deg, #ffcf5a, #f08a24); }
-.nav_art_mic     { background: linear-gradient(135deg, #7f8cff, #4b2fd1); }
-.nav_art_logia   { background: linear-gradient(135deg, #5ad1ff, #1c6fd1); }
-.nav_art_nabu    { background: linear-gradient(135deg, #e9f76b, #7fb83a); }
+.nav_art_netflix svg { fill: #e50914; }
+.nav_art_spotify { background: linear-gradient(135deg, #1ed760, #0a6630); }
+.nav_art_beats   { background: linear-gradient(135deg, #ffb340, #e2531a); }
+.nav_art_mic     { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
+.nav_art_logia   { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
+.nav_art_nabu    { background: linear-gradient(135deg, #ffd23f, #c58a00); }
 
 .nav_txt {
     display: flex;
