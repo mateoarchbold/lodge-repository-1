@@ -1078,3 +1078,35 @@ html, body, .section_content { overflow-anchor: none; }
 @media (max-width: 768px) {
     .yt_size { display: none !important; }
 }
+
+/* ===== phone (change 54): short introduction, the songs start after one screen (like a reel) ===== */
+@media (max-width: 768px) {
+    .sw_steps { display: none; }
+    .sw_intro { padding: 8px 6px 0; }
+    .section_content .sw_eyebrow { margin-bottom: 8px; font-size: 11px; }
+    .section_content .sw_intro h1 { font-size: 24px; line-height: 30px; }
+    .section_content .sw_lead { margin-top: 10px; font-size: 15px; line-height: 22px; }
+    .section_content .sw_stats { margin-top: 14px; }
+    .section_content .sw_stats .yt_stats { gap: 2px 16px; }
+    .section_content .sw_stats .yt_stats b { font-size: 20px; }
+    .section_content .sw_stats .yt_stats span { font-size: 13px; }
+    .section_content .sw_badges { margin-top: 10px; gap: 6px; }
+    .section_content .sw_badges span,
+    .section_content .sw_badges a { padding: 4px 10px; font-size: 12px; }
+    .section_content .sw_h { margin-top: 22px; font-size: 20px; line-height: 26px; }
+    .section_content .sw_hint { margin: 2px 0 6px; font-size: 13px; }
+}
+@media (max-width: 768px) {
+    .section_content .sw_hint { display: none; }
+    .section_content .sw_stats .yt_stats span:nth-child(3) { display: none; }   /* the eyebrow already says it */
+    .section_content .sw_badges { flex-wrap: nowrap; }
+    .section_content .sw_badges span,
+    .section_content .sw_badges a { white-space: nowrap; }
+    .section_content .sw_lead { font-size: 14px; line-height: 21px; }
+    .section_content .sw_h { margin: 18px 0 10px; }
+}
+@media (max-width: 768px) {
+    .section_content .sw_badges .sw_long { display: none; }
+    .section_content .sw_badges span.sw_long { padding: 0; border: 0; }
+}
+.section_content .sw_badges span.sw_long { padding: 0; border: 0; font-size: inherit; }
