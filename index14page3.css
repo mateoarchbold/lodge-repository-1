@@ -615,16 +615,10 @@ on divided screen to see both visual studio and web*/
     color: #fff;
 }
 
-/* ===== zoom + play icon on hover ===== */
+/* ===== play icon on hover (no zoom, like YouTube and Spotify) ===== */
 .video_cell a {
     overflow: hidden;           /* keeps the zoomed picture inside the rounded box */
     border-radius: 12px;
-}
-.video_cell img {
-    transition: transform 0.35s ease;
-}
-.video_cell:hover img {
-    transform: scale(1.05);
 }
 .video_cell .yt_play_icon {
     position: absolute;
@@ -640,7 +634,6 @@ on divided screen to see both visual studio and web*/
 }
 .video_cell:hover .yt_play_icon { opacity: 1; }
 @media (hover: none) {
-    .video_cell:hover img { transform: none; }
     .video_cell .yt_play_icon { display: none; }
 }
 
@@ -755,6 +748,6 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .video_cell img, #youtube_grid.yt_fade .video_cell { transition: none; }
+    #youtube_grid.yt_fade .video_cell { transition: none; }
     .yt_player { animation: none; }
 }
