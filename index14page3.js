@@ -95,6 +95,9 @@
            Switching moves the player and the video goes on from the same second. */
         var size = "theater";
         try { size = localStorage.getItem("lodge_player_size") || "theater"; } catch (e) {}
+        // phones: always on the card, so the same video never shows twice
+        var phone = window.matchMedia ? window.matchMedia("(max-width: 768px)") : { matches: false };
+        function curSize() { return phone.matches ? "small" : size; }
         function markSize() {
             Array.prototype.forEach.call(box.querySelectorAll(".yt_size button"), function (b) {
                 b.setAttribute("aria-pressed", b.getAttribute("data-size") === size ? "true" : "false");
@@ -168,7 +171,7 @@
         function mount(t) {
             setFloat(false);
             if (place && place !== stage) place.classList.remove("yt_host");
-            place = size === "small" ? currentCell : stage;
+            place = curSize() === "small" ? currentCell : stage;
             if (box.parentNode !== place) place.appendChild(box);
             stage.hidden = place !== stage;
             if (place !== stage) place.classList.add("yt_host", "in");   // "in": no fade-in movement

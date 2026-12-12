@@ -15,10 +15,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14newpage1.css?v=2">
-    <link rel="stylesheet" href="home.css?v=7">
+    <link rel="stylesheet" href="home.css?v=8">
     <link rel="stylesheet" href="site-nav.css">
     <script src="site-nav.js" defer></script>
-    <script src="index14page3.js?v=10" defer></script>
+    <script src="index14page3.js?v=11" defer></script>
     <meta name="description" content="Lodge (Mateo Archbold): artista, compositor y productor de San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix. Videos, beats y servicios.">
     <link rel="icon" type="image/svg+xml" href="lodge-favicon.svg">
     <link rel="apple-touch-icon" href="lodge-icon-180.png">
@@ -59,9 +59,11 @@
         <!-- 1. the artist + latest song -->
         <section class="home_hero">
             <div class="home_hero_text">
-                <p class="home_eyebrow">Artista · Compositor · Productor — San Andrés Islas, Colombia</p>
-                <h1>Lodge</h1>
-                <p class="home_lead">Canciones del Caribe para el mundo. Firmado por Warner Chappell, con música en series de Netflix y más de 110 canciones como compositor y productor.</p>
+                <p class="home_eyebrow"><span class="only_desk">Artista · Compositor · Productor — San Andrés Islas, Colombia</span><span class="only_phone">Artista · Compositor · Productor</span></p>
+                <h1 class="only_desk">Lodge</h1>
+                <!-- phone: the logo is already at the top, so no second big LODGE; one clear line instead -->
+                <p class="home_phone_title only_phone">Su música como artista.</p>
+                <p class="home_lead"><span class="only_desk">Canciones del Caribe para el mundo. Firmado por Warner Chappell, con música en series de Netflix y más de 110 canciones como compositor y productor.</span><span class="only_phone">Desde San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix.</span></p>
                 <div class="home_latest">
                     <span class="home_latest_tag">Nuevo</span>
                     <span class="home_latest_name">my love</span>
@@ -77,7 +79,7 @@
         </section>
 
         <!-- 2. three doors -->
-        <nav class="home_doors" aria-label="¿Qué quieres hacer?">
+        <nav class="home_doors only_desk" aria-label="¿Qué quieres hacer?">
             <a class="home_door" href="#musica">
                 <span class="home_door_k">01</span>
                 <span class="home_door_t">Escucha la música de Lodge</span>
@@ -150,8 +152,16 @@
             </div>
         </section>
 
-        <!-- 4. proof -->
-        <section class="home_proof">
+        <!-- phone only: short links to his work for other artists (shown after the songs) -->
+        <nav class="home_more only_phone" aria-label="Más de Lodge">
+            <p class="home_more_k">Su trabajo para otros artistas</p>
+            <a href="index14page3.html"><b>Compositor y productor</b><span>110+ canciones con 45+ artistas</span></a>
+            <a href="index14page4.html"><b>Netflix</b><span>Sus canciones en series</span></a>
+            <a href="index14_page6.html"><b>Haz tu canción con él</b><span>De la idea al máster final</span></a>
+        </nav>
+
+        <!-- 4. proof (computer only: on phones the top already says it) -->
+        <section class="home_proof only_desk">
             <div><b>Warner Chappell</b><span>Compositor firmado</span></div>
             <div><b>Netflix</b><span>Música en sus series</span></div>
             <div><b>110+</b><span>Canciones como compositor y productor</span></div>

@@ -1073,3 +1073,8 @@ html, body, .section_content { overflow-anchor: none; }
     .sw_mouse { display: none; }
     .sw_touch { display: inline; }
 }
+
+/* phone: songs play on their own card (one video only), so no size switch */
+@media (max-width: 768px) {
+    .yt_size { display: none !important; }
+}

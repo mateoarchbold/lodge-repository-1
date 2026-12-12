@@ -670,3 +670,50 @@ html, body, .section_content { overflow-anchor: none; }
 }
 .yt_player_head .yt_size button:hover { background: none; color: #fff; }
 .yt_player_head .yt_size button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* ===== phone only (change 52): one LODGE, clear and brief, one video ===== */
+@media (min-width: 769px) { .only_phone { display: none !important; } }
+@media (max-width: 768px) {
+    .only_desk { display: none !important; }
+    .home .home_phone_title {
+        margin: 4px 0 0;
+        font-size: 34px;
+        line-height: 40px;
+        font-weight: 700;
+        color: #fff;
+    }
+    .home .home_lead { margin-top: 12px; }
+    .home .home_latest { margin-top: 22px; }
+    .home .home_music { padding-top: 28px; }
+    .home_more { margin: 40px 20px 0; flex-shrink: 0; }
+    .home .home_more_k {
+        margin: 0 0 6px;
+        font-size: 12px;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #d6c6e8;
+    }
+    .home .home_more a {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 16px 28px 16px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        text-decoration: none;
+        position: relative;
+    }
+    .home .home_more a:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    .home .home_more a::after {
+        content: "\203A";
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 26px;
+        color: #f959ff;
+    }
+    .home .home_more b { font-size: 17px; color: #fff; }
+    .home .home_more span { font-size: 14px; color: #b3b3b3; }
+    /* one video: songs play on their own card, so no size switch */
+    .yt_size { display: none !important; }
+}
