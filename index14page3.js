@@ -43,12 +43,13 @@
         /* ---------- player on the page ----------
            One player with three sizes, like YouTube:
              "card" - plays inside the video's own card in the grid
-             "big"  - large, in the middle of the screen
+             "big"  - large inside the page, across the whole grid (like YouTube's theater mode); the page still scrolls
              "mini" - small window in the corner (a bar on phones), the page can be used meanwhile
-           The player always lives inside the card of the song that plays; "big" and "mini" are
-           only position: fixed on top of it, so changing size never restarts the video. */
+           The player always lives inside the card of the song that plays; "big" only widens that card
+           and "mini" is position: fixed on top of it, so changing size never restarts the video. */
         var ICON = {
             big: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>',
+            small: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M5 16h3v3h2v-5H5v2zm3-8H5v2h5V5H8v3zm6 11h2v-3h3v-2h-5v5zm2-11V5h-2v5h5V8h-3z"/></svg>',
             mini: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V5c0-1.1-.9-2-2-2H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 0H3V5h18v14z"/></svg>'
         };
         var box = document.createElement("div");
@@ -61,6 +62,7 @@
             '  <div class="yt_player_top">' +
             '    <span class="yt_player_mini_title"></span>' +
             '    <button type="button" class="yt_btn_big" aria-label="Agrandar" title="Agrandar">' + ICON.big + '</button>' +
+            '    <button type="button" class="yt_btn_small" aria-label="Más pequeño" title="Más pequeño">' + ICON.small + '</button>' +
             '    <button type="button" class="yt_btn_mini" aria-label="Mini" title="Mini: sigue escuchando mientras navegas">' + ICON.mini + '</button>' +
             '    <button type="button" class="yt_player_mini_next" aria-label="Siguiente" title="Siguiente">&rsaquo;</button>' +
             '    <button type="button" class="yt_player_close" aria-label="Cerrar" title="Cerrar">&times;</button>' +
@@ -85,11 +87,12 @@
         var closeBtn = box.querySelector(".yt_player_close");
         var bigBtn = box.querySelector(".yt_btn_big");
         var miniBtn = box.querySelector(".yt_btn_mini");
+        var smallBtn = box.querySelector(".yt_btn_small");
         // a page can set its own button text and message: data-hire-label / data-hire-msg on #youtube_grid ({title} = song)
         var hireLabel = grid.getAttribute("data-hire-label") || "¿Quieres una canción así? Escríbele a Lodge";
         var hireMsg = grid.getAttribute("data-hire-msg") || "Hola Lodge, vi «{title}» en lalogia.pro y quiero una canción así.";
         hire.querySelector("span").textContent = hireLabel;
-        var currentCell = null, lastFocus = null, pushed = false, skipPop = false, mode = "";
+        var currentCell = null, mode = "";
 
         function embedUrl(href, extra) {
             var u;
@@ -109,10 +112,11 @@
             if (!src) return false;
             var title = titles[cells.indexOf(cell)] || "";
             stopPreview();
-            if (currentCell && currentCell !== cell) currentCell.classList.remove("yt_host", "yt_host_float");
+            if (currentCell && currentCell !== cell) currentCell.classList.remove("yt_host", "yt_host_float", "yt_host_wide");
             currentCell = cell;
             cell.classList.add("yt_host", "in");    // "in": no fade-in movement, so "fixed" sizes stay on screen
-            cell.classList.toggle("yt_host_float", mode === "big" || mode === "mini");
+            cell.classList.toggle("yt_host_float", mode === "mini");
+            cell.classList.toggle("yt_host_wide", mode === "big");
             frame.innerHTML = "";
             cell.appendChild(box);                  // move first, then load the video (moving reloads it)
             var f = document.createElement("iframe");
@@ -136,29 +140,36 @@
             mode = m;
             box.classList.toggle("yt_player_card", m === "card");
             box.classList.toggle("yt_player_mini", m === "mini");
-            box.classList.toggle("yt_player_bigmode", m === "big");
-            document.documentElement.classList.toggle("yt_player_open", m === "big");
+            box.classList.toggle("yt_player_wide", m === "big");
             document.documentElement.classList.toggle("yt_player_has_mini", m === "mini");
-            if (m === "big") {
-                box.setAttribute("role", "dialog");
-                box.setAttribute("aria-modal", "true");
-                if (!pushed) { history.pushState({ ytPlayer: 1 }, ""); pushed = true; }
-                lastFocus = lastFocus || document.activeElement;
-                closeBtn.focus();
-            } else {
-                box.removeAttribute("role");
-                box.removeAttribute("aria-modal");
-                if (pushed) { pushed = false; skipPop = true; history.back(); }
-                if (was === "big" && lastFocus && lastFocus.focus) lastFocus.focus();
-                lastFocus = null;
+            document.documentElement.classList.toggle("yt_player_has_big", m === "big");
+            if (currentCell) {
+                currentCell.classList.toggle("yt_host_float", m === "mini");
+                currentCell.classList.toggle("yt_host_wide", m === "big");
+                // big: bring the video into view (it can move to its own row)
+                if (m === "big") reveal(currentCell);
             }
-            if (currentCell) currentCell.classList.toggle("yt_host_float", m === "big" || m === "mini");
             if (was && (m === "mini" || m === "big") && typeof gtag === "function") gtag("event", "player_" + m);
+        }
+
+        // scroll only the box that holds the videos (not the whole page) so the big video is in view
+        function reveal(el) {
+            var sc = el.parentNode;
+            while (sc && sc.nodeType === 1) {
+                var oy = getComputedStyle(sc).overflowY;
+                if ((oy === "auto" || oy === "scroll") && sc.scrollHeight > sc.clientHeight + 1) break;
+                sc = sc.parentNode;
+            }
+            var r = el.getBoundingClientRect();
+            if (sc && sc.nodeType === 1 && sc !== document.documentElement) {
+                sc.scrollBy({ top: r.top - sc.getBoundingClientRect().top - 16, behavior: "smooth" });
+            } else {
+                window.scrollBy({ top: r.top - 16, behavior: "smooth" });
+            }
         }
 
         function open(cell, m) {
             if (!play(cell)) return false;
-            if (m === "big") lastFocus = document.activeElement;
             setMode(m || "card");
             return true;
         }
@@ -168,7 +179,7 @@
             setMode("");
             box.hidden = true;
             frame.innerHTML = "";           // stops the video
-            if (currentCell) currentCell.classList.remove("yt_host", "yt_host_float");
+            if (currentCell) currentCell.classList.remove("yt_host", "yt_host_float", "yt_host_wide");
             currentCell = null;
         }
 
@@ -180,7 +191,10 @@
             }
             return null;
         }
-        function playNext() { var c = nextCell(); if (c) play(c); }
+        function playNext() {
+            var c = nextCell();
+            if (c && play(c) && mode === "big") reveal(c);
+        }
 
         grid.addEventListener("click", function (e) {
             if (e.target.closest(".yt_player")) return;      // the player's own links (WhatsApp, YouTube) work as links
@@ -202,26 +216,12 @@
         hire.addEventListener("click", function () {
             if (typeof gtag === "function") gtag("event", "whatsapp_click", { page: location.pathname, button: "reproductor" });
         });
-        bigBtn.addEventListener("click", function () { lastFocus = null; setMode("big"); });
+        bigBtn.addEventListener("click", function () { setMode("big"); });
+        smallBtn.addEventListener("click", function () { setMode("card"); });
         miniBtn.addEventListener("click", function () { setMode("mini"); });
         closeBtn.addEventListener("click", close);
-        box.addEventListener("click", function (e) { if (e.target === box && mode === "big") setMode("mini"); });   // click outside = keep playing small
         box.querySelector(".yt_player_next").addEventListener("click", playNext);
         box.querySelector(".yt_player_mini_next").addEventListener("click", playNext);
-        document.addEventListener("keydown", function (e) {
-            if (box.hidden || mode !== "big") return;
-            if (e.key === "Escape") setMode("mini");
-            if (e.key === "Tab") {           // keep the keyboard inside the player
-                var f = Array.prototype.filter.call(box.querySelectorAll("button, a[href]"), function (x) { return x.offsetParent; });
-                var first = f[0], last = f[f.length - 1];
-                if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-                else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-            }
-        });
-        window.addEventListener("popstate", function () {
-            if (skipPop) { skipPop = false; return; }
-            if (!box.hidden && mode === "big") { pushed = false; setMode("mini"); }   // Back button: shrink instead of stopping the music
-        });
 
         /* ---------- preview on hover (computers only), like YouTube ----------
            Resting the mouse on a video for a moment plays it without sound inside the thumbnail. */

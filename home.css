@@ -522,18 +522,37 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 .yt_player_card .yt_player_top { padding: 4px 0 0; }
 .yt_player_card .yt_player_mini_title { color: #d6c6e8; font-weight: 400; font-size: 14px; }
 
-/* big */
-.yt_player_bigmode .yt_player_top {
-    position: absolute;
-    top: -46px;
-    right: 0;
-    gap: 8px;
+/* big: inside the page, across the whole grid, as large as fits on the screen (like YouTube's theater mode) */
+#youtube_grid { grid-auto-flow: row dense; }        /* the cards around the big video fill the gaps */
+.yt_btn_small { display: none !important; }
+html.yt_player_has_big #site-whatsapp { display: none; }   /* the big player has its own WhatsApp button */
+.video_cell.yt_host_wide { grid-column: 1 / -1; scroll-margin: 20px; }
+.video_cell.yt_host_wide::before { display: none; }
+.video_cell.yt_host_wide > a,
+.video_cell.yt_host_wide > h2 { display: none; }
+.yt_player.yt_player_wide {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
 }
-.yt_player_bigmode .yt_player_top button { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.15); }
-.yt_player_bigmode .yt_player_top button:hover { background: rgba(255, 255, 255, 0.3); }
-.yt_player_bigmode .yt_btn_big,
-.yt_player_bigmode .yt_player_mini_title,
-.yt_player_bigmode .yt_player_mini_next { display: none; }
+.yt_player_wide .yt_player_box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: min(100%, (100vh - 270px) * 16 / 9);
+    min-width: min(320px, 100%);
+    margin: 0 auto;
+}
+.yt_player_wide .yt_player_frame { grid-column: 1 / -1; }
+.yt_player_wide .yt_player_info { grid-column: 1; grid-row: 2; }
+.yt_player_wide .yt_player_top { grid-column: 2; grid-row: 2; align-self: start; padding-top: 12px; gap: 6px; }
+.yt_player_wide .yt_player_top button { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.12); }
+.yt_player_wide .yt_player_top button:hover { background: rgba(255, 255, 255, 0.25); }
+.yt_player_wide .yt_btn_small { display: inline-flex !important; }
+.yt_player_wide .yt_btn_big,
+.yt_player_wide .yt_player_mini_title,
+.yt_player_wide .yt_player_mini_next { display: none; }
 
 /* mini */
 .yt_player.yt_player_mini {
@@ -581,7 +600,10 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 .video_cell.yt_previewing .yt_play_icon { opacity: 0 !important; }
 
 @media (max-width: 768px) {
-    .yt_player_bigmode .yt_player_top { top: -48px; right: 8px; }
+    .yt_player_wide .yt_player_box { width: 100%; }
+    .yt_player_wide .yt_player_info { grid-column: 1 / -1; grid-row: 3; padding: 4px 0 0; }
+    .yt_player_wide .yt_player_top { grid-column: 1 / -1; grid-row: 2; justify-content: flex-end; padding-top: 10px; }
+    .yt_player_wide .yt_player_frame { border-radius: 12px; }
     .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
     .yt_player_mini .yt_player_box { width: 100%; display: flex; flex-direction: row; align-items: center; }
     .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
