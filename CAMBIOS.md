@@ -60,4 +60,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 53 | 2026-12-12 | 52fcd61 | Solo celular: vuelve el segundo LODGE en la foto, más pequeño y en contorno (hueco) para que no se sienta repetido; se quitó «Nuevo · my love» y sus botones, así después del texto viene directo la lista de canciones |
 | 54 | 2026-12-12 | f770753 | Solo celular, Songwriter YouTube: sin la sección 01 02 03, título y texto más pequeños, etiquetas cortas (Warner Chappell / Netflix) en una fila, sin líneas repetidas; las canciones empiezan en la primera pantalla, como un reel |
 | 55 | 2026-12-12 | 57dba8d | Songwriter: sin pasos 1-2-3 en escritorio, título 'compuesto o producido', selector Pequeño/Teatro también sobre la canción que suena |
-| 56 | 2026-12-12 | (este) | Playlist propia (117 canciones, suenan una tras otra, aleatorio, barra abajo en celular) en lugar del reproductor de Spotify; bio + mapa de San Andrés al final del Home; título LODGE del Home en la fuente Unbounded (la 12) |
+| 56 | 2026-12-12 | 1a05bbc | Playlist propia (117 canciones, suenan una tras otra, aleatorio, barra abajo en celular) en lugar del reproductor de Spotify; bio + mapa de San Andrés al final del Home; título LODGE del Home en la fuente Unbounded (la 12) |
+| 57 | 2026-12-12 | (este) | Songwriter y Playlist: título 'compuesto y/o producido' |
