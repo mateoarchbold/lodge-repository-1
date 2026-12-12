@@ -13,15 +13,16 @@
  *   <script src="site-nav.js" defer></script>
  */
 var NAV_LINKS = [
-    { href: "index.html",                   label: "Home" },
-    { href: "index14page3.html",            label: "Songwriter/Producer Youtube" },
-    { href: "index14page4.html",            label: "Netflix" },
-    { href: "index14page2.html",            label: "Songwriter/Producer Spotify" },
-    { href: "index14page5.html",            label: "Beats" },
-    { href: "index14_page6.html",           label: "Servicios/Contacto" },
- /* { href: "index14page7.html",            label: "Clothing" }, */
-    { href: "index14page8.html",            label: "Tu Logia" },
-    { href: "index15budgetingapphtml.html", label: "Nabu" }
+    // title = big white text, sub = small grey text under it, art = colored square with an icon
+    { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home" },
+    { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube" },
+    { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix" },
+    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Spotify \u2022 Playlist",       art: "spotify" },
+    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats" },
+    { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic" },
+ /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
+    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia" },
+    { href: "index15budgetingapphtml.html", title: "Nabu",                sub: "App \u2022 Finanzas",           art: "nabu" }
 ];
 
 // The search bar appears in the top bar only on this page (the
@@ -39,11 +40,31 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
 
     var current = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
+    // white icons drawn inside each colored square
+    var ART = {
+        home:    '<path d="M12 3 2.5 11h2.8v9h5.2v-6h3v6h5.2v-9h2.8z"/>',
+        youtube: '<path d="M8 5.5v13l11-6.5z"/>',
+        netflix: '<path d="M6 3h3.6l4.8 11.5V3H18v18h-3.5L9.6 9.3V21H6z"/>',
+        spotify: '<path d="M4 9.2c5.2-1.6 11-1.1 15.6 1.4l-1 1.8c-4.1-2.2-9.2-2.6-14-1.2zm1 4c4.2-1.2 8.8-.8 12.5 1.2l-.9 1.6c-3.2-1.7-7.2-2.1-11-1zm1 3.8c3.2-.8 6.5-.4 9.3 1.1l-.8 1.4c-2.4-1.3-5.3-1.6-8.1-1z"/>',
+        beats:   '<path d="M3 10h2v4H3zm4-4h2v12H7zm4 2h2v8h-2zm4-5h2v18h-2zm4 6h2v6h-2z"/>',
+        mic:     '<path d="M12 2.5a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0V6A3.5 3.5 0 0 0 12 2.5zM6 11h1.6a4.4 4.4 0 0 0 8.8 0H18a6 6 0 0 1-5.2 5.9V20H16v1.5H8V20h3.2v-3.1A6 6 0 0 1 6 11z"/>',
+        logia:   '<path d="M12 2 3 7v2h18V7zM5 10h2.5v8H5zm5.75 0h2.5v8h-2.5zM16.5 10H19v8h-2.5zM3 19h18v2.5H3z"/>',
+        nabu:    '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H18v3h1.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A2.5 2.5 0 0 1 4 17.5zM6.5 6a.5.5 0 0 0 0 1H16V6zM15 12a1.5 1.5 0 1 0 0 3h4v-3z"/>'
+    };
+
     function links(itemClass) {
         return NAV_LINKS.map(function (l) {
             var here = l.href.toLowerCase() === current;
-            return '<li class="' + itemClass + (here ? ' is-current' : '') + '">' +
-                   '<a href="' + l.href + '"' + (here ? ' aria-current="page"' : '') + '>' + l.label + '</a></li>';
+            return '<li class="' + itemClass + ' nav_item' + (here ? ' is-current' : '') + '">' +
+                   '<a href="' + l.href + '"' + (here ? ' aria-current="page"' : '') + '>' +
+                       '<span class="nav_art nav_art_' + l.art + '" aria-hidden="true">' +
+                           '<svg viewBox="0 0 24 24" width="24" height="24">' + (ART[l.art] || '') + '</svg>' +
+                       '</span>' +
+                       '<span class="nav_txt">' +
+                           '<span class="nav_title">' + l.title + '</span>' +
+                           '<span class="nav_sub">' + l.sub + '</span>' +
+                       '</span>' +
+                   '</a></li>';
         }).join("");
     }
 
@@ -150,6 +171,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                 '</div>' +
                 '<div popover id="pop_sidebar">' +
                     '<button type="button" popovertarget="pop_sidebar" popovertargetaction="hide" class="burger_btn" aria-label="Close menu">' + BURGER_SVG + '</button>' +
+                    '<p class="nav_heading">Men\u00fa</p>' +
                     '<nav id="bur_ul_nav"><ul id="bur_ul">' + links("bur_nav_list") + '</ul></nav>' +
                 '</div>';
         }
@@ -169,7 +191,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         if (sidebar) {
             sidebar.className = "section section_sidebar";
             sidebar.innerHTML =
-                '<div id="sidebar_div_nav"><nav id="sidebar_nav"><ul id="sidebar_nav_ul">' +
+                '<div id="sidebar_div_nav"><p class="nav_heading">Men\u00fa</p><nav id="sidebar_nav" aria-label="Men\u00fa"><ul id="sidebar_nav_ul">' +
                 links("nav_list") +
                 '</ul></nav></div>';
         }

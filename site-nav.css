@@ -59,106 +59,168 @@
     padding-top: 5px;
 }
 
-/* ---------- burger (popup) menu ---------- */
+/* ---------- menu, in the style of Spotify's "Tu biblioteca" ----------
+ * Dark rounded panel, each page is a row with a colored square icon,
+ * a white title and a grey line under it. The page you are on has
+ * its title in Spotify green. Font: Figtree (free, closest to Spotify's).
+ */
+@font-face {
+    font-family: "SiteNavMenu";
+    src: url("index_14_fonts/Figtree-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+    font-family: "SiteNavMenu";
+    src: url("index_14_fonts/Figtree-latin-ext.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+
+/* side menu (computers) */
+html body .section_sidebar {
+    background: #121212;
+    border-radius: 8px;
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #555 transparent;
+}
+
+html body #sidebar_nav, html body #bur_ul_nav,
+html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
+    background: none;       /* some pages' own CSS painted a light box here */
+    color: #fff;
+    padding: 0;
+    margin: 0;
+}
+
+#sidebar_nav_ul, #bur_ul {
+    list-style: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+#site-sidebar .nav_heading,
+#pop_sidebar .nav_heading {
+    margin: 8px 8px 12px;
+    padding: 0;
+    color: #fff;
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+}
+
+.nav_item {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.nav_item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    min-height: 0;
+    margin: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #fff;
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
+    transition: background-color 0.15s;
+}
+
+.nav_item a:hover { background: #1f1f1f; }
+.nav_item a:active { background: #000; }
+.nav_item.is-current a { background: #2a2a2a; }
+.nav_item a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+/* the colored square (like a playlist cover) */
+.nav_art {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.nav_art svg { display: block; fill: #fff; }
+.nav_art_home    { background: linear-gradient(135deg, #f959ff, #450af5); }
+.nav_art_youtube { background: linear-gradient(135deg, #ff4e45, #b3000c); }
+.nav_art_netflix { background: linear-gradient(135deg, #2b2b2b, #000); }
+.nav_art_netflix svg { fill: #e50914; }
+.nav_art_spotify { background: linear-gradient(135deg, #1ed760, #0a6630); }
+.nav_art_beats   { background: linear-gradient(135deg, #ffb340, #e2531a); }
+.nav_art_mic     { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
+.nav_art_logia   { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
+.nav_art_nabu    { background: linear-gradient(135deg, #ffd23f, #c58a00); }
+
+.nav_txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nav_title {
+    color: #fff;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.nav_item.is-current .nav_title { color: #1ed760; }
+
+.nav_sub {
+    color: #b3b3b3;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* burger (popup) menu: same look, slides over the page from the left */
 #pop_sidebar {
-    background-color: rgb(249, 89, 255);
-    color: rgb(255, 255, 255);
-    width: 33%;
+    background: #121212;
+    color: #fff;
+    width: 320px;
+    max-width: 85vw;
     height: 100vh;
     position: fixed;
     inset: 0 auto 0 0; /* stick to the left edge */
     margin: 0;
-    padding: 0.5rem;
+    padding: 8px;
     box-sizing: border-box;
     border: none;
-    font-family: "SiteNavText", sans-serif;
-    font-weight: bolder;
-    font-size: 1rem;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.6);
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
     line-height: normal;
     overflow-y: auto;
 }
+#pop_sidebar::backdrop { background: rgba(0, 0, 0, 0.6); }
 
 #pop_sidebar .burger_btn {
     background: transparent;
 }
 
 #pop_sidebar .burguer_icon {
-    color: rgb(255, 255, 255);
-}
-
-#bur_ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
-
-.bur_nav_list {
-    padding: 0;
-    margin: 25px;
-    min-height: 2.5rem;
-}
-
-.bur_nav_list a {
-    display: block;
-    text-decoration: none;
-    color: inherit;
-    white-space: normal;
-    word-break: break-word;
-}
-
-.bur_nav_list:hover {
-    background-color: rgb(255, 255, 255);
-    color: #000000;
-}
-
-/* ---------- side menu (desktop, on pages that have one) ---------- */
-.section_sidebar {
-    background-color: rgb(0, 0, 0);
-    max-height: 100vh;
-    overflow: auto;
-}
-
-#sidebar_nav {
-    padding: 0;
-    margin: 0;
-}
-
-#sidebar_nav_ul {
-    list-style: none;
-    border: solid 1px black;
-    padding: 0;
-    margin: 0;
-}
-
-.nav_list {
-    margin: 0;
-    border: none;
-    background-color: rgb(0, 0, 0);
-    color: #ffffff;
-    padding: 4px 0 0 6px;
-    font-size: 1rem;
-}
-
-.nav_list a {
-    text-decoration: none;
-    display: block;
-    padding-bottom: 0.5rem;
-    margin: 0;
-    min-height: 3.5rem;
-    white-space: normal;
-    word-break: break-word;
-    overflow-wrap: break-word;
-    color: #ffffff;
-    font-family: "SiteNavText", sans-serif;
-}
-
-.nav_list:hover {
-    background-color: rgb(249, 89, 255);
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6);
-}
-
-.nav_list:hover a {
-    color: black;
+    color: #fff;
 }
 
 /* ---------- search bar in the top bar (like YouTube) ---------- */
@@ -332,10 +394,6 @@
         display: none;
     }
 
-    #pop_sidebar {
-        width: 50vw;
-        min-width: 150px;
-    }
 }
 
 /* ---------- same frame on every page ----------
@@ -345,7 +403,7 @@
  * the page's own CSS.
  */
 :root {
-    --nav-sidebar-width: 220px; /* width of the side menu */
+    --nav-sidebar-width: 270px; /* width of the side menu */
     --nav-gap: 10px;            /* space between header, menu and content */
 }
 
