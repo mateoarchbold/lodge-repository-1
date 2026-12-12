@@ -98,8 +98,18 @@
         // phones: always on the card, so the same video never shows twice
         var phone = window.matchMedia ? window.matchMedia("(max-width: 768px)") : { matches: false };
         function curSize() { return phone.matches ? "small" : size; }
+        // the same switch also sits on the playing song's card while it plays in Teatro, so you can change it there
+        var cardSwitch = document.createElement("div");
+        cardSwitch.className = "yt_size yt_card_switch";
+        cardSwitch.setAttribute("role", "group");
+        cardSwitch.setAttribute("aria-label", "Tamaño del video");
+        cardSwitch.innerHTML = '<button type="button" data-size="small">Pequeño</button><button type="button" data-size="theater">Teatro</button>';
+        cardSwitch.addEventListener("click", function (e) {
+            var b = e.target.closest("button[data-size]");
+            if (b) { e.preventDefault(); setSize(b.getAttribute("data-size")); }
+        });
         function markSize() {
-            Array.prototype.forEach.call(box.querySelectorAll(".yt_size button"), function (b) {
+            Array.prototype.forEach.call(document.querySelectorAll(".yt_size button"), function (b) {
                 b.setAttribute("aria-pressed", b.getAttribute("data-size") === size ? "true" : "false");
             });
         }
@@ -176,6 +186,8 @@
             stage.hidden = place !== stage;
             if (place !== stage) place.classList.add("yt_host", "in");   // "in": no fade-in movement
             box.classList.toggle("yt_player_card", place !== stage);
+            if (place === stage) { currentCell.appendChild(cardSwitch); markSize(); }
+            else if (cardSwitch.parentNode) cardSwitch.parentNode.removeChild(cardSwitch);
             frame.innerHTML = "";
             var f = document.createElement("iframe");
             f.src = curSrc + (t >= 1 ? "&start=" + Math.floor(t) : "");
@@ -220,6 +232,7 @@
             stage.hidden = true;
             document.documentElement.classList.remove("yt_playing");
             currentCell.classList.remove("yt_now", "yt_host");
+            if (cardSwitch.parentNode) cardSwitch.parentNode.removeChild(cardSwitch);
             currentCell = null;
             watch(null);
         }
