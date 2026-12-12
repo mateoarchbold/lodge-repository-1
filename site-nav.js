@@ -13,15 +13,16 @@
  *   <script src="site-nav.js" defer></script>
  */
 var NAV_LINKS = [
-    // title = big white text, sub = small grey text under it, art = colored square with an icon
-    { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home" },
-    { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube" },
-    { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix" },
-    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify" },
-    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats" },
-    { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic" },
+    // title = big white text, sub = small grey text under it, art = colored square with an icon,
+    // short = the tiny word under the icon when the menu is narrow (medium screens, like YouTube)
+    { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home", short: "Home" },
+    { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
+    { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix", short: "Netflix" },
+    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
+    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" },
+    { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
-    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia" }
+    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" }
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:
     { href: "index15budgetingapphtml.html", title: "Nabu",                sub: "App \u2022 Finanzas",           art: "nabu" } */
 ];
@@ -59,7 +60,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         return NAV_LINKS.map(function (l) {
             var here = l.href.toLowerCase() === current;
             return '<li class="' + itemClass + ' nav_item' + (here ? ' is-current' : '') + '">' +
-                   '<a href="' + l.href + '"' + (here ? ' aria-current="page"' : '') + '>' +
+                   '<a href="' + l.href + '" title="' + l.title + '"' + (here ? ' aria-current="page"' : '') + '>' +
                        '<span class="nav_art nav_art_' + l.art + '" aria-hidden="true">' +
                            '<svg viewBox="0 0 24 24" width="24" height="24">' + (ART[l.art] || '') + '</svg>' +
                        '</span>' +
@@ -67,6 +68,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                            '<span class="nav_title">' + l.title + '</span>' +
                            '<span class="nav_sub">' + l.sub + '</span>' +
                        '</span>' +
+                       '<span class="nav_short" aria-hidden="true">' + (l.short || l.title) + '</span>' +
                    '</a></li>';
         }).join("");
     }

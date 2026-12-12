@@ -69,4 +69,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 62 | 2026-12-12 | ed27e7d | Portada igual en Canciones (YouTube), Playlist y Netflix: collage de portadas de canciones (sin cara), etiqueta 'Lodge · ...', palabra gigante (CANCIONES / PLAYLIST / NETFLIX) del mismo tamaño y en el mismo sitio |
 | 63 | 2026-12-12 | efbea4e | Portadas de Canciones, Playlist y Netflix más pequeñas y limpias, sin imágenes de fondo (Home sigue siendo la grande); Playlist: 'Esta es la sección para solo escuchar y vibrar'; Netflix: TEMPTATION y 1,2,3 (Raza) ahora como videos de YouTube |
 | 64 | 2026-12-12 | f9186e7 | Home: sin la sección 01 02 03 y portada más baja (se ven canciones en la primera pantalla); Canciones/Playlist/Netflix: vuelven las portadas de canciones de fondo, en tarjeta pequeña y oscurecidas |
-| 65 | 2026-12-12 | (este) | Home: portada otra vez como antes (grande), solo sin la sección 01 02 03; portadas de Canciones/Playlist/Netflix de borde a borde |
+| 65 | 2026-12-12 | 6521bd4 | Home: portada otra vez como antes (grande), solo sin la sección 01 02 03; portadas de Canciones/Playlist/Netflix de borde a borde |
+| 66 | 2026-12-12 | (este) | Menú lateral angosto estilo YouTube (solo íconos + palabra corta) en pantallas medianas (769–1312px), en todas las páginas; en pantallas grandes sigue completo |

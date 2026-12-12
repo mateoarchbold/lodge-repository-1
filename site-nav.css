@@ -529,3 +529,29 @@ html body .section_content .lh_row { display: flex; flex-wrap: wrap; align-items
     html body .section_content .lh_sub { margin-top: 10px; font-size: 14px; line-height: 20px; }
     html body .section_content .lh_row { margin-top: 12px; }
 }
+
+/* ===== narrow side menu on medium screens (change 66) =====
+   Like YouTube: between 769px and 1312px wide the side menu turns into a thin
+   rail with just each section's icon and a tiny word under it, so the page
+   gets the space. On big screens it stays full; on phones it's the burger menu. */
+.nav_short { display: none; }
+@media (min-width: 769px) and (max-width: 1312px) {
+    :root { --nav-sidebar-width: 92px; }
+    html body #site-sidebar.section_sidebar,
+    html body .section_sidebar { padding: 6px 4px; }
+    #site-sidebar .nav_heading,
+    #site-sidebar .nav_txt { display: none; }
+    #site-sidebar .nav_item a {
+        flex-direction: column; justify-content: center; gap: 6px;
+        padding: 10px 2px 8px; text-align: center;
+    }
+    #site-sidebar .nav_art { flex: 0 0 auto; width: 40px; height: 40px; }
+    #site-sidebar .nav_art svg { width: 22px; height: 22px; }
+    #site-sidebar .nav_short {
+        display: block; max-width: 100%;
+        font-size: 11px; line-height: 14px; font-weight: 600; color: #e8e8e8;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    #site-sidebar .nav_item.is-current .nav_short { color: #f959ff; }
+    #site-sidebar #sidebar_nav_ul { display: flex; flex-direction: column; gap: 2px; }
+}
