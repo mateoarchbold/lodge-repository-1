@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="index14newpage2.css">
+    <link rel="stylesheet" href="index14page3.css?v=21">
+    <link rel="stylesheet" href="playlist.css?v=1">
     <link rel="stylesheet" href="site-nav.css">
     <script src="site-nav.js" defer></script>
+    <script src="playlist.js?v=1" defer></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SP1STYWSV1"></script>
     <script>
@@ -14,85 +16,75 @@
       gtag('js', new Date());
       gtag('config', 'G-SP1STYWSV1');
     </script>
-    <meta name="description" content="Playlist de Spotify con las canciones que Lodge ha compuesto y producido para artistas como Lalo Ebratt, Brokix, Jowell & Randy y más.">
+    <meta name="description" content="Playlist con las canciones que Lodge ha compuesto o producido para artistas como Lalo Ebratt, Brokix, Jowell &amp; Randy y más. Suenan una tras otra, aquí mismo.">
     <link rel="icon" type="image/svg+xml" href="lodge-favicon.svg">
     <link rel="apple-touch-icon" href="lodge-icon-180.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="Lodge">
-    <meta property="og:title" content="Lodge | Compositor y Productor en Spotify">
-    <meta property="og:description" content="Playlist de Spotify con las canciones que Lodge ha compuesto y producido para artistas como Lalo Ebratt, Brokix, Jowell & Randy y más.">
+    <meta property="og:title" content="Lodge | Playlist: compositor y productor">
+    <meta property="og:description" content="Playlist con las canciones que Lodge ha compuesto o producido para artistas como Lalo Ebratt, Brokix, Jowell &amp; Randy y más. Suenan una tras otra, aquí mismo.">
     <meta property="og:url" content="https://lalogia.pro/index14page2.html">
     <meta property="og:image" content="https://lalogia.pro/lodge-share.jpg">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <title>Lodge | Compositor y Productor en Spotify</title>
+    <title>Lodge | Playlist: compositor y productor</title>
 </head>
-
 
 <body>
 <div id="fullscreen">
-     <header id="site-header"></header>
-
-    
-
+    <header id="site-header"></header>
 
     <main class="section section_content"><!-- content -->
 
-        <h1>Lodge - Songwriter/Producer Spotify
-            <img loading="lazy" src="index_14_icons/spotify.png" alt="Spotify" width="24" height="24" />
+    <!-- change 56: a real playlist that plays here, one song after another -->
+    <section class="sw_intro lodge_font pl_intro">
+        <p class="sw_eyebrow">Playlist · Compositor · Productor</p>
+        <h1>Escucha lo que Lodge ha compuesto o producido para otros artistas.</h1>
+        <p class="sw_lead"><b id="pl_count">117</b> canciones, una tras otra, sin salir de aquí. Dale a reproducir y déjala sonar.</p>
+        <div class="pl_top_btns">
+            <button type="button" class="pl_btn pl_btn_main" data-pl="all"><span class="pl_i_play" aria-hidden="true"></span>Reproducir todo</button>
+            <button type="button" class="pl_btn" data-pl="shuffle" aria-pressed="false"><span class="pl_i_shuffle" aria-hidden="true"></span>Aleatorio</button>
+            <a class="pl_btn pl_btn_spotify" href="https://open.spotify.com/playlist/232E193pty487DDFKdu75L" target="_blank" rel="noopener"><span class="sw_long">También en </span>Spotify &rsaquo;</a>
+        </div>
+    </section>
 
-        </h1>
-        
+    <div class="pl_wrap">
+        <aside class="pl_side lodge_font" id="pl_side">
+            <div class="pl_screen" id="pl_screen"></div>
+            <div class="pl_info">
+                <p class="pl_kicker">Sonando · <span id="pl_num"></span></p>
+                <p class="pl_title" id="pl_title"></p>
+            </div>
+            <div class="pl_prog">
+                <span id="pl_t_now">0:00</span>
+                <div class="pl_bar" id="pl_bar" role="presentation"><div class="pl_fill" id="pl_fill"></div></div>
+                <span id="pl_t_end">0:00</span>
+            </div>
+            <div class="pl_ctrls">
+                <button type="button" class="pl_c pl_c_small" data-pl="shuffle" aria-pressed="false" aria-label="Aleatorio"><span class="pl_i_shuffle"></span></button>
+                <button type="button" class="pl_c" data-pl="prev" aria-label="Anterior"><span class="pl_i_prev"></span></button>
+                <button type="button" class="pl_c pl_c_main" data-pl="toggle" aria-label="Reproducir"><span class="pl_i_play"></span><span class="pl_i_pause"></span></button>
+                <button type="button" class="pl_c" data-pl="next" aria-label="Siguiente"><span class="pl_i_next"></span></button>
+            </div>
+            <a class="pl_hire" id="pl_hire" target="_blank" rel="noopener">¿Quieres una canción así? Escríbele a Mateo &rsaquo;</a>
+        </aside>
 
-        <div id="iframe_spotify"><!-- video -->
+        <ol class="pl_list lodge_font" id="pl_list" aria-label="Canciones"></ol>
+    </div>
 
-       <iframe style="border-radius:12px" 
-        src="https://open.spotify.com/embed/playlist/232E193pty487DDFKdu75L?utm_source=generator" 
-        width="100%" 
-        height="100%" 
-        frameborder="0" 
-        allowfullscreen="" 
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" 
-        loading="lazy">
-        </iframe>
-        </div> 
+    <!-- bar at the bottom while the player is scrolled away -->
+    <div class="pl_mini lodge_font" id="pl_mini">
+        <p id="pl_mini_title"></p>
+        <button type="button" class="pl_c" data-pl="prev" aria-label="Anterior"><span class="pl_i_prev"></span></button>
+        <button type="button" class="pl_c pl_c_main" data-pl="toggle" aria-label="Reproducir"><span class="pl_i_play"></span><span class="pl_i_pause"></span></button>
+        <button type="button" class="pl_c" data-pl="next" aria-label="Siguiente"><span class="pl_i_next"></span></button>
+    </div>
 
     </main>
     <div id="site-sidebar"></div>
 
-
-
-    <div class="section section_extra">
-        <div id="extra_text">
-           
-            
-
-            <p><b>Lodge</b>, nombre artístico de Mateo Archbold, es un compositor, productor musical e intérprete nacido en San Andrés Islas, Colombia, con una trayectoria sólida en la industria musical. Con experiencia en composición, producción, mezcla y masterización, su enfoque artístico combina identidad caribeña, versatilidad de géneros y sensibilidad comercial. Actualmente está firmado como compositor por <span style="font-weight: bold; font-size: larger;">Warner Chappell.</span></p>
-
-<p>Ha trabajado con artistas como Lalo Ebratt, Brokix, Martina La Peligrosa, Lomy, Cabas y Delfina Dib , Tostao, Montano, Ferrillo y Jeronimo Cantillo, participando en canciones que luego integraron colaboraciones con artistas como Jowell y Randy, Hamilton, Rayo y Toby, entre otros. También ha trabajado con productores destacados como Los Rudeboys, Ily Wonder, David Nova, Venom, Mansang The Prod, Soundbwoy, Once, Runa, Phillip Morris, Nelson, Vinazco entre muchos otros</p>
-
-<p>Su voz y composición hacen parte de producciones para series originales de Netflix como <i>Romina Poderosa</i> —donde interpreta una canción que ha superado el millón de reproducciones—, así como en <i>Perfil Falso</i> y <i>Veneno</i>, consolidando su presencia tanto en la música como en la televisión internacional.</p>
-
-<p>En cuanto a géneros, Lodge se destaca principalmente en el terreno urbano, con propuestas que van desde el afrobeat, reguetón y dancehall, hasta baladas, música tropical, EDM, house, salsa y merengue, demostrando una capacidad creativa adaptable y auténtica. Desde hace un año ha iniciado su proyecto personal como artista bajo el nombre Lodge, presentando sus propias canciones y consolidando su identidad como intérprete. Su misión artística es crear música con propósito, identidad y emoción real, manteniéndose fiel a sus raíces sin dejar de explorar nuevas sonoridades.</p>
-
-
-
-        </div>
-        </div>
     <footer class="section section_footer">© 2026 Lodge | Todos los derechos reservados</footer>
-
-
 </div>
-
-
-
-
-
-
-
-
-
-    
 </body>
 </html>

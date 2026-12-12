@@ -44,12 +44,20 @@
     text-transform: uppercase;
     color: #d6c6e8;
 }
+@font-face {
+    font-family: "LodgeTitle";
+    src: url("index_14_fonts/Unbounded-Black-latin.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+}
 .home .home_hero h1 {
     margin: 0;
-    font-family: "SiteNavTitle", sans-serif !important;
-    font-size: clamp(72px, 11vw, 150px);
-    line-height: .9;
-    font-weight: 400;
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif !important;
+    font-size: clamp(56px, 8.4vw, 124px);
+    line-height: .95;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    text-transform: uppercase;
     color: #fff;
 }
 .home .home_lead {
@@ -722,11 +730,10 @@ html, body, .section_content { overflow-anchor: none; }
 @media (max-width: 768px) {
     .home .home_hero h1 {
         margin: 2px 0 6px;
-        font-size: 58px;
+        font-size: 40px;
         line-height: 1;
-        color: transparent;
-        -webkit-text-stroke: 1.5px #fff;
-        letter-spacing: .02em;
+        color: #f959ff;
+        letter-spacing: 0;
     }
     .home .home_phone_title { margin-top: 0; font-size: 28px; line-height: 34px; }
     .home_hero { padding-bottom: 8px; }
@@ -756,3 +763,47 @@ html, body, .section_content { overflow-anchor: none; }
 }
 .yt_card_switch button:hover { color: #fff; }
 .yt_card_switch button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* ===== bio + San Andrés map, end of Home (change 56) ===== */
+.home_bio {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 48px;
+    align-items: start;
+    margin: 56px 48px 40px;
+    padding-top: 48px;
+    padding-right: 80px;           /* room for the floating WhatsApp button */
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    flex-shrink: 0;
+}
+.home_island {
+    position: sticky;
+    top: 20px;
+    margin: 0;
+    padding: 18px 18px 20px;
+    border-radius: 16px;
+    background: radial-gradient(120% 90% at 50% 30%, #12304a 0%, #0b1a2a 60%, #081220 100%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.home_island svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.home_island_land { fill: #d6c6e8; stroke: #fff; stroke-width: 1; }
+.home_island_cay { fill: #d6c6e8; }
+.home_island_pin { fill: #f959ff; stroke: #fff; stroke-width: 1.5; }
+.home_island_pulse { fill: none; stroke: #f959ff; stroke-width: 1.5; transform-origin: 74px 64px; animation: home_pulse 2.4s ease-out infinite; }
+@keyframes home_pulse { from { transform: scale(.5); opacity: 1; } to { transform: scale(2.2); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .home_island_pulse { animation: none; } }
+.home_island figcaption { display: flex; flex-direction: column; gap: 3px; margin-top: 14px; text-align: left; }
+.home .home_island figcaption b { font-family: "LodgeTitle", sans-serif; font-weight: 900; font-size: 18px; letter-spacing: -.01em; text-transform: uppercase; color: #fff; }
+.home .home_island figcaption span { font-size: 15px; color: #d6c6e8; }
+.home .home_island figcaption small { font-size: 12px; letter-spacing: .08em; color: #b3b3b3; }
+.home_bio_text * { text-align: left; }
+.home .home_bio .home_bio_text h2 { margin: 0 0 18px; padding: 0; font-size: clamp(24px, 2.4vw, 34px); line-height: 1.2; font-weight: 700; color: #fff; }
+.home .home_bio_text p:not(.home_eyebrow) { margin: 0 0 16px; max-width: 760px; font-size: 16px; line-height: 26px; color: #d6c6e8; }
+.home .home_bio_text b { color: #fff; }
+@media (max-width: 768px) {
+    .home_bio { grid-template-columns: 1fr; gap: 24px; margin: 40px 20px 24px; padding-top: 32px; padding-right: 0; }
+    .home_island { position: static; display: flex; align-items: center; gap: 18px; padding: 14px 18px; }
+    .home_island svg { width: 64px; flex: none; }
+    .home_island figcaption { margin-top: 0; }
+    .home .home_bio_text p:not(.home_eyebrow) { font-size: 15px; line-height: 24px; }
+}

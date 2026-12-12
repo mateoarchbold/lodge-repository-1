@@ -17,7 +17,7 @@ var NAV_LINKS = [
     { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home" },
     { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube" },
     { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix" },
-    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Spotify \u2022 Playlist",       art: "spotify" },
+    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify" },
     { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats" },
     { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
