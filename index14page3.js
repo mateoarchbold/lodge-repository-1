@@ -60,6 +60,10 @@
             '    <div class="yt_player_head">' +
             '      <span class="yt_player_now">Sonando</span>' +
             '      <h3 class="yt_player_title"></h3>' +
+            '      <div class="yt_size" role="group" aria-label="Tamaño del video">' +
+            '        <button type="button" data-size="small">Pequeño</button>' +
+            '        <button type="button" data-size="theater">Teatro</button>' +
+            '      </div>' +
             '      <button type="button" class="yt_player_up" aria-label="Volver al reproductor" title="Volver al reproductor"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 8l-6 6 1.4 1.4L12 10.8l4.6 4.6L18 14z"/></svg></button>' +
             '      <button type="button" class="yt_player_mini_next" aria-label="Siguiente" title="Siguiente">&rsaquo;</button>' +
             '      <button type="button" class="yt_player_close" aria-label="Cerrar" title="Cerrar">&times;</button>' +
@@ -84,6 +88,32 @@
         var hireMsg = grid.getAttribute("data-hire-msg") || "Hola Lodge, vi «{title}» en lalogia.pro y quiero una canción así.";
         hire.querySelector("span").textContent = hireLabel;
         var currentCell = null, floating = false;
+
+        // size of the player: "small" (video with the info beside it) or "theater" (big); remembered for next time
+        var size = "theater";
+        try { size = localStorage.getItem("lodge_player_size") || "theater"; } catch (e) {}
+        function setSize(sz, user) {
+            size = sz === "small" ? "small" : "theater";
+            // keep the player where it is on screen when its height changes (the browser would keep the songs below in place instead)
+            var top0 = stage.hidden ? null : stage.getBoundingClientRect().top;
+            box.classList.toggle("yt_size_small", size === "small");
+            if (top0 !== null && !floating) {
+                var sc = scroller(stage), d = stage.getBoundingClientRect().top - top0;
+                if (d) { if (sc && sc !== document.documentElement) sc.scrollTop += d; else window.scrollBy(0, d); }
+            }
+            Array.prototype.forEach.call(box.querySelectorAll(".yt_size button"), function (b) {
+                b.setAttribute("aria-pressed", b.getAttribute("data-size") === size ? "true" : "false");
+            });
+            if (user) {
+                try { localStorage.setItem("lodge_player_size", size); } catch (e) {}
+                if (typeof gtag === "function") gtag("event", "player_size", { size: size });
+            }
+        }
+        setSize(size, false);
+        box.querySelector(".yt_size").addEventListener("click", function (e) {
+            var b = e.target.closest("button[data-size]");
+            if (b) setSize(b.getAttribute("data-size"), true);
+        });
 
         function embedUrl(href, extra) {
             var u;
