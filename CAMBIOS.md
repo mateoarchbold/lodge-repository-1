@@ -1,0 +1,42 @@
+# Cambios de lalogia.pro
+
+Lista numerada de los cambios hechos en el sitio de música, del más viejo al más nuevo.
+Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al cambio 26" o "deshaz el cambio 30").
+
+| # | Fecha | Commit | Cambio |
+|---|---|---|---|
+| 1 | 2026-12-11 | ee5f51c | One shared nav bar for the music site |
+| 2 | 2026-12-11 | 8f5dc89 | Nav bar exactly the same size and position on every page |
+| 3 | 2026-12-11 | 5605d19 | Rename Toolkit to Nabu in the nav; version the nav files so browsers load the new copy |
+| 4 | 2026-12-11 | 20524df | Site fixes: titles, descriptions, share previews, analytics, favicon, WhatsApp everywhere |
+| 5 | 2026-12-11 | 4614a60 | YouTube page: grid with YouTube's sizes (16:9 thumbs, 16px titles, 16/40px gaps) |
+| 6 | 2026-12-11 | 81996a2 | YouTube page: big thumbnails like YouTube (3 per row on a normal screen), bigger titles |
+| 7 | 2026-12-11 | 1ef67ff | YouTube page: compact title bar so the videos start at the same height as on YouTube |
+| 8 | 2026-12-11 | adf90dd | YouTube page: grey rounded box behind the video under the mouse, whole card clickable |
+| 9 | 2026-12-11 | 668d4dd | Nav: YouTube page second, right after Home |
+| 10 | 2026-12-11 | 6ca9285 | Nav: Netflix third, after the YouTube page |
+| 11 | 2026-12-11 | caa0fff | All pages load the very same nav files (no version numbers) |
+| 12 | 2026-12-11 | fcb69f0 | Home: add latest release 'Lodge - my love' after the first video; restore full-quality La Temporada video |
+| 13 | 2026-12-11 | 22c75e2 | YouTube page: YouTube-style search bar that filters videos by song or artist |
+| 14 | 2026-12-11 | 2fb2896 | Search bar in the top bar on every page (like YouTube); YouTube-style hover on the home videos |
+| 15 | 2026-12-11 | 0a3df04 | Top bar: search exactly centered, LODGE link only as wide as the word |
+| 16 | 2026-12-11 | 063b3c6 | Search bar only on the Songwriter/Producer YouTube page |
+| 17 | 2026-12-11 | d2540f6 | YouTube page: add 6 new songs (TAMARINDO and 5 with ENZO x Alejandro Saavedra) at the top |
+| 18 | 2026-12-11 | 40bb298 | YouTube page: use the exact links for the new songs |
+| 19 | 2026-12-11 | 1a8a53b | YouTube page: new songs next to the same artists, 2 Bonfante songs, sharper thumbnails |
+| 20 | 2026-12-11 | 8343cfc | YouTube page: add a Ferrillo and a Daga One song next to their other songs |
+| 21 | 2026-12-11 | b1ad48e | YouTube page: put Ferrillo's name on TREMENDO FLOW |
+| 22 | 2026-12-11 | a73f55c | YouTube page: videos play on the page, WhatsApp hire button in the player, artist buttons, numbers line, hover play icon and fade-in |
+| 23 | 2026-12-11 | bd19a04 | YouTube page: remove the artist buttons |
+| 24 | 2026-12-11 | 1760058 | YouTube page: El party es hoy, Mala Costumbre and Tape open their own video instead of a playlist |
+| 25 | 2026-12-11 | b0b03d5 | Music site: all page text in third person (Lodge instead of I/me), plus accent and spelling fixes in the changed lines |
+| 26 | 2026-12-12 | a01a19f | Menu in Spotify library style: dark rounded panel, colored icon squares, title + grey subtitle, current page in green, Figtree font |
+| 27 | 2026-12-12 | d595101 | YouTube page: no zoom on hover, keep the grey box and play icon |
+| 28 | 2026-12-12 | d799ea3 | Menu: preview of a new Lodge-colored look (open any page with ?menu=nuevo), and a lodge_font class to use the menu font anywhere |
+| 29 | 2026-12-12 | da9f4d1 | Menu: own rainbow palette (shifted away from Spotify's colors), current page in Lodge pink, remove the pink-only preview |
+| 30 | 2026-12-12 | 99d5e82 | Home: welcome text in the menu font |
+| 31 | 2026-12-12 | 02b225e | Menu: take Nabu out of the music site menu (Nabu pages untouched) |
+| 32 | 2026-12-12 | d82a460 | Menu: back to the first (Spotify-like) icon colors; current page stays in Lodge pink |
+| 33 | 2026-12-12 | ee131fc | menu - the page you're on uses the same brand pink as the menu button (#F959FF) |
+| 34 | 2026-12-12 | ca13071 | Netflix page - rounded videos and the grey hover box, like the Songwriter page |
+| 35 | 2026-12-12 | (este) | Esta lista de cambios |
