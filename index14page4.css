@@ -408,3 +408,41 @@ on divided screen to see both visual studio and web*/
 
 
 
+
+
+/* ===== same look as the Songwriter page =====
+ * Rounded videos (12px corners) and a soft grey box behind each
+ * song or series block when the mouse is over it, like YouTube.
+ */
+.youtube {
+    border: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #111;
+}
+
+.div_3 {
+    position: relative;
+    isolation: isolate;
+}
+
+.div_3::before {
+    content: "";
+    position: absolute;
+    /* starts at the video, under the "Cancion" / "Serie" heading (2rem + 1.85rem) */
+    inset: calc(3.85rem - 10px) -10px -14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.div_3:hover::before {
+    opacity: 1;
+}
+
+@media (hover: none) {
+    .div_3::before { display: none; }   /* no grey box on phones */
+}
