@@ -62,7 +62,7 @@
 /* ---------- menu, in the style of Spotify's "Tu biblioteca" ----------
  * Dark rounded panel, each page is a row with a colored square icon,
  * a white title and a grey line under it. The page you are on has
- * its title in Spotify green. Font: Figtree (free, closest to Spotify's).
+ * its title in Lodge pink. Font: Figtree (free, closest to Spotify's).
  */
 @font-face {
     font-family: "SiteNavMenu";
@@ -149,22 +149,22 @@ html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
     flex: 0 0 48px;
     width: 48px;
     height: 48px;
-    border-radius: 4px;
+    border-radius: 8px;
     display: flex;
     align-items: center;
     justify-content: center;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
 }
 .nav_art svg { display: block; fill: #fff; }
-.nav_art_home    { background: linear-gradient(135deg, #f959ff, #450af5); }
-.nav_art_youtube { background: linear-gradient(135deg, #ff4e45, #b3000c); }
+.nav_art_home    { background: linear-gradient(135deg, #ff6ec7, #7a5cff); }
+.nav_art_youtube { background: linear-gradient(135deg, #ff5a5f, #b3122e); }
 .nav_art_netflix { background: linear-gradient(135deg, #2b2b2b, #000); }
-.nav_art_netflix svg { fill: #e50914; }
-.nav_art_spotify { background: linear-gradient(135deg, #1ed760, #0a6630); }
-.nav_art_beats   { background: linear-gradient(135deg, #ffb340, #e2531a); }
-.nav_art_mic     { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
-.nav_art_logia   { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
-.nav_art_nabu    { background: linear-gradient(135deg, #ffd23f, #c58a00); }
+.nav_art_netflix svg { fill: #ff3b5c; }
+.nav_art_spotify { background: linear-gradient(135deg, #3ee8b5, #0e7f7a); }
+.nav_art_beats   { background: linear-gradient(135deg, #ffcf5a, #f08a24); }
+.nav_art_mic     { background: linear-gradient(135deg, #7f8cff, #4b2fd1); }
+.nav_art_logia   { background: linear-gradient(135deg, #5ad1ff, #1c6fd1); }
+.nav_art_nabu    { background: linear-gradient(135deg, #e9f76b, #7fb83a); }
 
 .nav_txt {
     display: flex;
@@ -182,7 +182,7 @@ html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-.nav_item.is-current .nav_title { color: #1ed760; }
+.nav_item.is-current .nav_title { color: #ff7ad9; }   /* Lodge pink, not Spotify green */
 
 .nav_sub {
     color: #b3b3b3;
@@ -456,60 +456,3 @@ html {
 .lodge_font, .lodge_font * {
     font-family: "SiteNavMenu", "SiteNavText", sans-serif !important;
 }
-
-/* ---------- NEW menu look (preview: open a page with ?menu=nuevo) ----------
- * Same words and spacing, but Lodge's own colors instead of Spotify's:
- * one pink/purple family of icons instead of rainbow squares, rounded
- * icon tiles, a pink bar on the page you're on, a dark purple panel.
- */
-html.nav_alt body .section_sidebar,
-html.nav_alt #pop_sidebar {
-    background: linear-gradient(180deg, #1a1023 0%, #0d0a12 100%);
-    border: 1px solid rgba(249, 89, 255, 0.10);
-}
-html.nav_alt #site-sidebar .nav_heading,
-html.nav_alt #pop_sidebar .nav_heading {
-    font-size: 12px;
-    line-height: 20px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #9d8bb0;
-}
-html.nav_alt .nav_item a {
-    position: relative;
-    border-radius: 10px;
-}
-html.nav_alt .nav_item a:hover { background: rgba(249, 89, 255, 0.08); }
-html.nav_alt .nav_item.is-current a {
-    background: linear-gradient(90deg, rgba(249, 89, 255, 0.18), rgba(249, 89, 255, 0.02));
-}
-html.nav_alt .nav_item.is-current a::before {      /* pink bar on the left */
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 12px;
-    bottom: 12px;
-    width: 3px;
-    border-radius: 3px;
-    background: #f959ff;
-}
-html.nav_alt .nav_art,
-html.nav_alt .nav_art_netflix,
-html.nav_alt [class*="nav_art_"] {
-    background: rgba(249, 89, 255, 0.10);
-    border: 1px solid rgba(249, 89, 255, 0.22);
-    border-radius: 14px;
-    box-shadow: none;
-}
-html.nav_alt .nav_art svg,
-html.nav_alt .nav_art_netflix svg { fill: #f6a8ff; }
-html.nav_alt .nav_item.is-current .nav_art {
-    background: linear-gradient(135deg, #f959ff, #7b2ff7);
-    border-color: transparent;
-    box-shadow: 0 6px 18px rgba(249, 89, 255, 0.35);
-}
-html.nav_alt .nav_item.is-current .nav_art svg { fill: #fff; }
-html.nav_alt .nav_item.is-current .nav_title { color: #fff; }
-html.nav_alt .nav_item.is-current .nav_sub { color: #f6a8ff; }
-html.nav_alt .nav_sub { color: #a99bb8; }
