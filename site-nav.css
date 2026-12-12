@@ -483,8 +483,8 @@ html body .section_content .lh {
     position: relative; isolation: isolate; overflow: hidden;
     box-sizing: border-box; container-type: inline-size;
     display: flex; flex-direction: column; flex-shrink: 0;
-    padding: 30px 32px 28px; margin: 0 0 8px;
-    border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 30px 32px 28px; margin: 0 0 8px;   /* each page stretches it to its edges, see its own CSS */
+    border-radius: 10px 10px 0 0;
     background: #0d0812;
 }
 /* song covers behind the text: dimmed, tilted, fading out to the left (change 64) */
@@ -522,7 +522,7 @@ html body .section_content .lh_sub {
 html body .section_content .lh_sub b { font-size: inherit; color: #fff; }
 html body .section_content .lh_row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 0; }
 @media (max-width: 768px) {
-    html body .section_content .lh { padding: 18px 16px 18px; }
+    html body .section_content .lh { padding: 18px 16px 18px; border-radius: 0; }
     html body .section_content .lh_bg { left: 40%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     html body .section_content .lh_k { margin-bottom: 8px; font-size: 11px; }
     html body .section_content .lh_t { font-size: min(40px, calc(12.8cqi - 2px)); }

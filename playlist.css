@@ -19,9 +19,8 @@
 .pl_is_muted .pl_i_vol { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9.5v5a1 1 0 0 0 1 1h3l4.4 3.7a1 1 0 0 0 1.6-.8V5.6a1 1 0 0 0-1.6-.8L7 8.5H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M16 9l6 6M22 9l-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
 
 /* ---- page top: shared with the other pages, see .lh in site-nav.css ---- */
-/* line the top up with the Songwriter page (its content has 12px/32px padding) */
-html body .section_content.pl_page .lh { margin: 12px 32px 0; }
-@media (max-width: 768px) { html body .section_content.pl_page .lh { margin: 16px 12px 0; } }
+/* edge to edge (this page has no padding) */
+html body .section_content.pl_page .lh { margin: 0; }
 .section_content .pl_vibe {
     display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
     margin: 0; padding: 8px 16px; border-radius: 20px;
