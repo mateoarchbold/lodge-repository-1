@@ -40,6 +40,15 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
 
     var current = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
+    // Preview of the new menu look: open any page with ?menu=nuevo to see it
+    // (it stays on while you browse in that tab); ?menu=actual goes back.
+    // Visitors who don't use the link keep seeing the current menu.
+    try {
+        var look = new URLSearchParams(location.search).get("menu");
+        if (look) sessionStorage.setItem("lodge_menu", look);
+        if (sessionStorage.getItem("lodge_menu") === "nuevo") document.documentElement.classList.add("nav_alt");
+    } catch (e) {}
+
     // white icons drawn inside each colored square
     var ART = {
         home:    '<path d="M12 3 2.5 11h2.8v9h5.2v-6h3v6h5.2v-9h2.8z"/>',

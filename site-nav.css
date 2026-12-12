@@ -447,3 +447,69 @@ html {
         min-width: 0;
     }
 }
+
+
+/* ---------- the menu font, for any text on the site ----------
+ * Add class="lodge_font" to any text (a bio, "¿Quién es Lodge?", etc.)
+ * to write it in the same font as the menu (Figtree).
+ */
+.lodge_font, .lodge_font * {
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif !important;
+}
+
+/* ---------- NEW menu look (preview: open a page with ?menu=nuevo) ----------
+ * Same words and spacing, but Lodge's own colors instead of Spotify's:
+ * one pink/purple family of icons instead of rainbow squares, rounded
+ * icon tiles, a pink bar on the page you're on, a dark purple panel.
+ */
+html.nav_alt body .section_sidebar,
+html.nav_alt #pop_sidebar {
+    background: linear-gradient(180deg, #1a1023 0%, #0d0a12 100%);
+    border: 1px solid rgba(249, 89, 255, 0.10);
+}
+html.nav_alt #site-sidebar .nav_heading,
+html.nav_alt #pop_sidebar .nav_heading {
+    font-size: 12px;
+    line-height: 20px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9d8bb0;
+}
+html.nav_alt .nav_item a {
+    position: relative;
+    border-radius: 10px;
+}
+html.nav_alt .nav_item a:hover { background: rgba(249, 89, 255, 0.08); }
+html.nav_alt .nav_item.is-current a {
+    background: linear-gradient(90deg, rgba(249, 89, 255, 0.18), rgba(249, 89, 255, 0.02));
+}
+html.nav_alt .nav_item.is-current a::before {      /* pink bar on the left */
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    bottom: 12px;
+    width: 3px;
+    border-radius: 3px;
+    background: #f959ff;
+}
+html.nav_alt .nav_art,
+html.nav_alt .nav_art_netflix,
+html.nav_alt [class*="nav_art_"] {
+    background: rgba(249, 89, 255, 0.10);
+    border: 1px solid rgba(249, 89, 255, 0.22);
+    border-radius: 14px;
+    box-shadow: none;
+}
+html.nav_alt .nav_art svg,
+html.nav_alt .nav_art_netflix svg { fill: #f6a8ff; }
+html.nav_alt .nav_item.is-current .nav_art {
+    background: linear-gradient(135deg, #f959ff, #7b2ff7);
+    border-color: transparent;
+    box-shadow: 0 6px 18px rgba(249, 89, 255, 0.35);
+}
+html.nav_alt .nav_item.is-current .nav_art svg { fill: #fff; }
+html.nav_alt .nav_item.is-current .nav_title { color: #fff; }
+html.nav_alt .nav_item.is-current .nav_sub { color: #f6a8ff; }
+html.nav_alt .nav_sub { color: #a99bb8; }
