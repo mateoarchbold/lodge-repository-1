@@ -15,8 +15,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14newpage1.css?v=2">
+    <link rel="stylesheet" href="home.css?v=1">
     <link rel="stylesheet" href="site-nav.css">
     <script src="site-nav.js" defer></script>
+    <script src="index14page3.js?v=4" defer></script>
     <meta name="description" content="Lodge (Mateo Archbold): artista, compositor y productor de San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix. Videos, beats y servicios.">
     <link rel="icon" type="image/svg+xml" href="lodge-favicon.svg">
     <link rel="apple-touch-icon" href="lodge-icon-180.png">
@@ -52,152 +54,112 @@
 
 
 
-    <main class="section section_content"><!-- content -->
+    <main class="section section_content lodge_font home"><!-- content -->
 
-        <h1  >
-            Lodge - Artist
-           <!--  <img loading="lazy" src="index_14_icons/writing.png" alt="icon description" width="24" height="24" />
- -->
-
-
-        </h1>
-
-       
-
-
-
-
-
-
-
-
-
-
-        <div class="home_cell">
-        <div id="content_div_video"><!-- video -->
-            <video 
-            src="index_14_videos/La Temporada Ferillo Ft Lodge.mp4"
-            controls
-            preload="auto"
-            autoplay
-            muted
-            ></video>
-        </div>
-
-        <h2 title="La Temporada - Ferrillo Ft Lodge">La Temporada - Ferrillo Ft Lodge
-<!--               <img loading="lazy" src="index_14_icons/.png" alt="icon description" width="24" height="24" /> -->
-
-        </h2>
-        </div>
-
-        <!-- latest release -->
-        <div class="home_cell">
-            <div class="video_section">
-                <iframe loading="lazy" src="https://www.youtube.com/embed/ZMPyohx8kEk"
-                allowfullscreen
-                title="Lodge - my love (Video Lyric)"
-                ></iframe>
+        <!-- 1. the artist + latest song -->
+        <section class="home_hero">
+            <div class="home_hero_text">
+                <p class="home_eyebrow">Artista · Compositor · Productor — San Andrés Islas, Colombia</p>
+                <h1>Lodge</h1>
+                <p class="home_lead">Canciones del Caribe para el mundo. Firmado por Warner Chappell, con música en series de Netflix y más de 110 canciones como compositor y productor.</p>
+                <div class="home_latest">
+                    <span class="home_latest_tag">Nuevo</span>
+                    <span class="home_latest_name">my love</span>
+                </div>
+                <div class="home_hero_btns">
+                    <a class="home_btn home_btn_main" href="https://www.youtube.com/watch?v=ZMPyohx8kEk" data-play target="_blank" rel="noopener">
+                        <span class="home_btn_play" aria-hidden="true"></span>Escuchar my love
+                    </a>
+                    <a class="home_btn" href="#musica">Toda la música</a>
+                </div>
+                <!-- FOLLOW BUTTONS: when we have the links (Instagram, Spotify, YouTube, TikTok), they go here -->
             </div>
-            <h2>Lodge - my love (Video Lyric)</h2>
-            </div>
+        </section>
 
-         <div class="home_cell">
-            <div class="video_section">
-                <iframe src="https://www.youtube.com/embed/Hx5BJYD1j0E" 
-                allowfullscreen
-                title="Lodge Ft Fifty - Brunette (Video Lyric)"
-                loading="lazy"
-                ></iframe>
-            </div>
-            <h2>Lodge Ft Fifty - Brunette (Video Lyric)</h2>
+        <!-- 2. three doors -->
+        <nav class="home_doors" aria-label="¿Qué quieres hacer?">
+            <a class="home_door" href="#musica">
+                <span class="home_door_k">01</span>
+                <span class="home_door_t">Escucha la música de Lodge</span>
+                <span class="home_door_s">Sus canciones y videos, aquí mismo.</span>
+            </a>
+            <a class="home_door" href="index14_page6.html">
+                <span class="home_door_k">02</span>
+                <span class="home_door_t">Haz tu canción con nosotros</span>
+                <span class="home_door_s">De la idea al máster final, según tu presupuesto.</span>
+            </a>
+            <a class="home_door" href="index14page8.html">
+                <span class="home_door_k">03</span>
+                <span class="home_door_t">Quiero una web así</span>
+                <span class="home_door_s">Tu Logia: tu música, tu página.</span>
+            </a>
+        </nav>
+
+        <!-- 3. his songs, they play here on the page -->
+        <section id="musica" class="home_music">
+            <h2 class="home_h">Música</h2>
+            <div id="youtube_grid" data-hire-label="Haz tu canción con nosotros" data-hire-msg="Hola, escuché «{title}» en lalogia.pro y quiero hacer mi canción con ustedes.">
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=ZMPyohx8kEk" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/ZMPyohx8kEk/maxresdefault.jpg" alt="Lodge - my love (Video Lyric)">
+                </a>
+                <h2 title="Lodge - my love (Video Lyric)">Lodge - my love (Video Lyric)</h2>
             </div>
 
-
-            <div class="home_cell">
-            <div class="video_section">
-                <iframe src="https://www.youtube.com/embed/Li5LAk3VDBs" 
-                allowfullscreen
-                title="Lodge - Caribeña"
-                loading="lazy"
-                ></iframe>
-            </div>
-            <h2>Lodge - Caribeña</h2>
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=Hx5BJYD1j0E" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/Hx5BJYD1j0E/maxresdefault.jpg" alt="Lodge Ft Fifty - Brunette (Video Lyric)">
+                </a>
+                <h2 title="Lodge Ft Fifty - Brunette (Video Lyric)">Lodge Ft Fifty - Brunette (Video Lyric)</h2>
             </div>
 
-    
-        <div id="youtube_grid">
-
-            <div class="home_cell">
-            <div class="video_section">
-                <iframe src="https://www.youtube.com/embed/Ro19khibL7s" 
-                allowfullscreen
-                title="Lodge Ft David Nova - Afro Sad"
-                loading="lazy"
-                ></iframe>
-            </div>
-            <h2>Lodge Ft David Nova - Afro Sad</h2>
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=Li5LAk3VDBs" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/Li5LAk3VDBs/maxresdefault.jpg" alt="Lodge - Caribeña">
+                </a>
+                <h2 title="Lodge - Caribeña">Lodge - Caribeña</h2>
             </div>
 
-
-
-            <div class="home_cell">
-            <div class="video_section">
-                <iframe src="https://www.youtube.com/embed/QG4853A7kjQ" frameborder="0"
-                allowfullscreen
-                title="Lodge - El Efecto"
-                loading="lazy"></iframe>
-            </div>
-            <h2>Lodge - El Efecto</h2>
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=Ro19khibL7s" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/Ro19khibL7s/maxresdefault.jpg" alt="Lodge Ft David Nova - Afro Sad">
+                </a>
+                <h2 title="Lodge Ft David Nova - Afro Sad">Lodge Ft David Nova - Afro Sad</h2>
             </div>
 
-
-            <div class="home_cell">
-            <div class="video_section">
-                <iframe src="https://www.youtube.com/embed/9FooSes6wTs" frameborder="0"
-                allowfullscreen
-                title="Lodge - Wynwood"
-                loading="lazy"></iframe>
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=QG4853A7kjQ" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/QG4853A7kjQ/maxresdefault.jpg" alt="Lodge - El Efecto">
+                </a>
+                <h2 title="Lodge - El Efecto">Lodge - El Efecto</h2>
             </div>
-            <h2>Lodge - Wynwood</h2>
+
+            <div class="video_cell">
+                <a href="https://www.youtube.com/watch?v=9FooSes6wTs" target="_blank" rel="noopener">
+                <img loading="lazy" src="https://img.youtube.com/vi/9FooSes6wTs/maxresdefault.jpg" alt="Lodge - Wynwood">
+                </a>
+                <h2 title="Lodge - Wynwood">Lodge - Wynwood</h2>
             </div>
-           
-        </div>
+            </div>
 
-        
+            <div class="home_feature">
+                <video src="index_14_videos/La Temporada Ferillo Ft Lodge.mp4" poster="index_14_imagenes/la-temporada-poster.jpg" controls preload="none" playsinline></video>
+                <h2 title="La Temporada - Ferrillo Ft Lodge">La Temporada - Ferrillo Ft Lodge</h2>
+            </div>
+        </section>
 
-       
-    
-    
-
-
-
-
-
-
+        <!-- 4. proof -->
+        <section class="home_proof">
+            <div><b>Warner Chappell</b><span>Compositor firmado</span></div>
+            <div><b>Netflix</b><span>Música en sus series</span></div>
+            <div><b>110+</b><span>Canciones como compositor y productor</span></div>
+            <a class="home_proof_link" href="index14page3.html">Ver su trabajo como compositor &rsaquo;</a>
+        </section>
 
     </main>
 
-
-
-    
     <div id="site-sidebar"></div>
-    
 
-
-
-    <div class="section section_extra">
-        <div id="extra_text" class="lodge_font">
-
-
-            <p>Bienvenido a la primera página web de este estilo, un lugar que reúne toda la discografía de un artista, un portafolio de composición y producción, un display de beats disponibles, y próximamente más.</p>
-            <p>En esta sección encontrarás toda la música de Lodge.</p>
-           
-            
-
-
-
-        </div>
-        </div>
     <footer class="section section_footer">© 2026 Lodge | Todos los derechos reservados</footer>
 
 

@@ -56,7 +56,7 @@
             '    <div class="yt_player_actions">' +
             '      <a class="yt_player_hire" target="_blank" rel="noopener">' +
             '        <svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.5-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.9 1 3.9.8a3.3 3.3 0 0 0 2.2-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.5z"/></svg>' +
-            '        <span>¿Quieres una canción así? Escríbele a Lodge</span>' +
+            '        <span></span>' +
             '      </a>' +
             '      <button type="button" class="yt_player_next">Siguiente &rsaquo;</button>' +
             '      <a class="yt_player_yt" target="_blank" rel="noopener">Ver en YouTube</a>' +
@@ -67,6 +67,10 @@
         var frame = box.querySelector(".yt_player_frame");
         var titleEl = box.querySelector(".yt_player_title");
         var hire = box.querySelector(".yt_player_hire");
+        // a page can set its own button text and message: data-hire-label / data-hire-msg on #youtube_grid ({title} = song)
+        var hireLabel = grid.getAttribute("data-hire-label") || "¿Quieres una canción así? Escríbele a Lodge";
+        var hireMsg = grid.getAttribute("data-hire-msg") || "Hola Lodge, vi «{title}» en lalogia.pro y quiero una canción así.";
+        hire.querySelector("span").textContent = hireLabel;
         var ytLink = box.querySelector(".yt_player_yt");
         var closeBtn = box.querySelector(".yt_player_close");
         var nextBtn = box.querySelector(".yt_player_next");
@@ -99,8 +103,7 @@
             frame.appendChild(f);
             titleEl.textContent = title;
             ytLink.href = a.href;
-            hire.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(
-                "Hola Lodge, vi «" + title + "» en lalogia.pro y quiero una canción así.");
+            hire.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(hireMsg.replace("{title}", title));
             if (typeof gtag === "function") gtag("event", "play_video", { video_title: title });
             return true;
         }
@@ -142,6 +145,16 @@
             if (!a) return;
             if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;  // new tab still works
             if (open(a.closest(".video_cell"))) e.preventDefault();
+        });
+        // buttons outside the grid (like Home's "Escuchar") open the song with the same link
+        document.addEventListener("click", function (e) {
+            var b = e.target.closest("a[data-play]");
+            if (!b || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            var c = cells.filter(function (x) { var a = x.querySelector("a"); return a && a.href === b.href; })[0];
+            if (c && open(c)) e.preventDefault();
+        });
+        hire.addEventListener("click", function () {
+            if (typeof gtag === "function") gtag("event", "whatsapp_click", { page: location.pathname, button: "reproductor" });
         });
         closeBtn.addEventListener("click", function () { close(false); });
         box.addEventListener("click", function (e) { if (e.target === box) close(false); });

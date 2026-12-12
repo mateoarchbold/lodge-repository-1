@@ -45,4 +45,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 38 | 2026-12-12 | 2d1f62e | Servicios: vuelve el diseño del cambio 36 (tarjetas, íconos, pasos en cajas) con toques sutiles (más plano, esquinas más pequeñas, sin sombras, rayitas rosadas en los planes), con el contenido del cambio 37 |
 | 39 | 2026-12-12 | edd1fef | Servicios: vuelven del cambio 37 los tres roles sin cajas (números 01 02 03, ahora con la fuente del logo, Rights) y la línea de pasos de Cómo funciona; planes y cierre siguen en tarjetas |
 | 40 | 2026-12-12 | b96cf5b | Servicios: números 01 02 03 rellenos en rosa (antes solo contorno) |
-| 41 | 2026-12-12 | (este) | Servicios: números 01 02 03 otra vez con contorno (huecos), como en el cambio 39 |
+| 41 | 2026-12-12 | e6467cb | Servicios: números 01 02 03 otra vez con contorno (huecos), como en el cambio 39 |
+| 42 | 2026-12-12 | (este) | Home nueva: arriba Lodge con foto y su último tema «my love» (botón Escuchar que lo abre aquí mismo), tres puertas (música / haz tu canción → Servicios / quiero una web así → Tu Logia), sus canciones en cuadrícula con el reproductor de la página, La Temporada como video destacado (ya no se descarga solo) y la línea Warner Chappell · Netflix · 110+. Se quitó el panel de la derecha con la foto y el texto de bienvenida |
