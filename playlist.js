@@ -56,6 +56,7 @@
         list.appendChild(li);
         return b;
     });
+    document.dispatchEvent(new Event("site:items"));   // tells the search bar the songs are here
     var count = document.getElementById("pl_count");
     if (count) count.textContent = SONGS.length;
 

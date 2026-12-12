@@ -21,24 +21,32 @@
 /* ---- big title (Spotify's banner) ---- */
 .pl_hero {
     display: flex; flex-direction: column; justify-content: flex-end;
-    min-height: 340px; padding: 24px 32px 28px;
+    min-height: 460px; padding: 24px 40px 36px;
     border-radius: 10px 10px 0 0;
     background:
-        linear-gradient(to top, rgba(0,0,0,.65) 0%, rgba(0,0,0,0) 45%),
-        linear-gradient(to right, rgba(40,16,58,.95) 0%, rgba(40,16,58,.55) 45%, rgba(0,0,0,0) 75%),
-        url("index_14_imagenes/lodge-hero.jpg") right 25% / cover no-repeat;
+        linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,0) 50%),
+        linear-gradient(to right, rgba(0,0,0,.7) 0%, rgba(0,0,0,.25) 45%, rgba(0,0,0,0) 70%),
+        url("index_14_imagenes/lodge-banner.jpg") center 45% / cover no-repeat;
 }
 .pl_hero * { text-align: left; }
 .section_content .pl_hero_k { margin: 0 0 6px; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #d6c6e8; }
 .section_content .pl_hero_t {
     margin: 0; padding: 0;
     font-family: "LodgeTitle", "SiteNavTitle", sans-serif !important;
-    font-weight: 900; font-size: clamp(64px, 9vw, 132px); line-height: .95;
+    font-weight: 900; font-size: clamp(80px, 12vw, 190px); line-height: .9;
     letter-spacing: -.02em; text-transform: uppercase; color: #fff;
     text-shadow: 0 4px 30px rgba(0,0,0,.35);
 }
 .section_content .pl_hero_sub { margin: 14px 0 0; max-width: 720px; font-size: 16px; line-height: 22px; color: #fff; }
 .section_content .pl_hero_sub b { font-size: inherit; }
+.section_content .pl_vibe {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    margin: 16px 0 0; padding: 8px 16px; border-radius: 20px;
+    background: rgba(249, 89, 255, 0.16); border: 1px solid rgba(249, 89, 255, 0.5);
+    backdrop-filter: blur(6px); font-size: 15px; line-height: 20px; color: #fff;
+}
+.pl_vibe_dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #f959ff; box-shadow: 0 0 0 0 rgba(249,89,255,.7); animation: pl_dot 1.8s ease-out infinite; }
+@keyframes pl_dot { to { box-shadow: 0 0 0 10px rgba(249,89,255,0); } }
 
 /* ---- play / shuffle / Spotify row ---- */
 .pl_actions { display: flex; align-items: center; gap: 18px; padding: 24px 32px 8px; }
@@ -181,8 +189,10 @@
 
 /* ---- phones ---- */
 @media (max-width: 768px) {
-    .pl_hero { min-height: 220px; padding: 18px 16px 18px; background-position: 70% 20%; }
-    .section_content .pl_hero_t { font-size: 56px; }
+    .pl_hero { min-height: 300px; padding: 18px 16px 18px; background-position: 62% 40%; }
+    .section_content .pl_hero_t { font-size: 64px; }
+    .section_content .pl_vibe { margin-top: 12px; padding: 8px 12px; font-size: 13px; line-height: 18px; border-radius: 14px; align-items: flex-start; }
+    .pl_vibe_dot { margin-top: 5px; }
     .section_content .pl_hero_sub { margin-top: 8px; font-size: 14px; line-height: 20px; }
     .pl_actions { gap: 12px; padding: 14px 16px 4px; }
     .section_content .pl_big { width: 50px; height: 50px; }
@@ -205,4 +215,4 @@
     .pl_bar::after, .pl_fill { height: 2px; border-radius: 0; }
     .pl_dock_vol { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .pl_eq i { animation: none; height: 10px; } }
+@media (prefers-reduced-motion: reduce) { .pl_eq i { animation: none; height: 10px; } .pl_vibe_dot { animation: none; } }

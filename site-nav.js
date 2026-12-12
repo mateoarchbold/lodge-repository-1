@@ -26,9 +26,10 @@ var NAV_LINKS = [
     { href: "index15budgetingapphtml.html", title: "Nabu",                sub: "App \u2022 Finanzas",           art: "nabu" } */
 ];
 
-// The search bar appears in the top bar only on this page (the
-// Songwriter/Producer YouTube page) and filters its videos.
-var SEARCH_PAGE = "index14page3.html";
+// The search bar appears in the top bar on the Songwriter/Producer YouTube page
+// (filters its videos) and on the Playlist page (filters its songs).
+var SEARCH_PAGE = "index14page3.html";      // where the search goes from other pages
+var SEARCH_PAGES = ["index14page3.html", "index14page2.html"];
 
 // WhatsApp button shown on every page (bottom right). Change the number here.
 var WHATSAPP_URL = "https://wa.me/573183621565";
@@ -98,26 +99,33 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         var input = document.getElementById("site_search_input");
         var clear = document.getElementById("site_search_clear");
         var mic = document.getElementById("site_search_mic");
-        var cells = Array.prototype.slice.call(document.querySelectorAll("#youtube_grid .video_cell"));
-        var onSearchPage = current === SEARCH_PAGE && cells.length > 0;
-        var none = null, texts = [];
+        // the YouTube page filters its video cards, the Playlist page its songs
+        // (the playlist builds its rows after this runs, so they are read when searching)
+        var grid = document.getElementById("youtube_grid") || document.getElementById("pl_list");
+        var onSearchPage = SEARCH_PAGES.indexOf(current) !== -1 && !!grid;
+        var none = null, cells = [], texts = [];
+        if (grid && grid.id === "pl_list") input.placeholder = "Buscar en la playlist";
+
+        function readItems() {
+            cells = Array.prototype.slice.call(grid.querySelectorAll(grid.id === "pl_list" ? "li" : ".video_cell"));
+            texts = cells.map(function (c) {
+                var h = c.querySelector("h2, .pl_name");
+                return " " + words(h ? h.textContent : c.textContent);
+            });
+        }
 
         if (onSearchPage) {
             none = document.createElement("p");
             none.className = "site_no_results";
             none.hidden = true;
-            var grid = document.getElementById("youtube_grid");
             grid.parentNode.insertBefore(none, grid);
-            texts = cells.map(function (c) {
-                var h = c.querySelector("h2");
-                return " " + words(h ? h.textContent : c.textContent);
-            });
         }
 
         // only the videos whose title has every word typed stay visible
         function filter() {
             clear.hidden = !input.value;
             if (!onSearchPage) return;
+            if (cells.length !== grid.children.length) readItems();
             var typed = words(input.value).split(" ").filter(Boolean);
             var shown = 0;
             cells.forEach(function (c, i) {
@@ -140,7 +148,12 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         });
 
         var q = new URLSearchParams(location.search).get("q");
-        if (q && onSearchPage) { input.value = q; filter(); }
+        if (q && onSearchPage) {
+            input.value = q;
+            filter();
+            // the playlist adds its songs a moment later: filter again then
+            document.addEventListener("site:items", filter);
+        }
 
         var Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (Rec) {
@@ -163,7 +176,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
     function build() {
         var header = document.getElementById("site-header");
         if (header) {
-            var withSearch = current === SEARCH_PAGE;   // search bar only on the YouTube page
+            var withSearch = SEARCH_PAGES.indexOf(current) !== -1;   // YouTube page and Playlist page
             header.className = "section section_header site_header" + (withSearch ? " has_search" : "");
             header.innerHTML =
                 '<a class="site_logo" href="index.html">LODGE</a>' +

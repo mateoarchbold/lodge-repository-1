@@ -786,6 +786,7 @@ html, body, .section_content { overflow-anchor: none; }
     border: 1px solid rgba(255, 255, 255, 0.10);
 }
 .home_island svg { display: block; width: 100%; height: auto; max-height: 300px; }
+.home_island .home_island_map { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
 .home_island_land { fill: #d6c6e8; stroke: #fff; stroke-width: 1; stroke-linejoin: round; }
 .home_island_cay { fill: #d6c6e8; }
 .home_island_pin { fill: #f959ff; stroke: #fff; stroke-width: 1.5; }
@@ -804,6 +805,9 @@ html, body, .section_content { overflow-anchor: none; }
     .home_bio { grid-template-columns: 1fr; gap: 24px; margin: 40px 20px 24px; padding-top: 32px; padding-right: 0; }
     .home_island { position: static; display: flex; align-items: center; gap: 18px; padding: 14px 18px; }
     .home_island svg { width: 64px; flex: none; }
+    .home_island { align-items: flex-start; }
+    .home_island .home_island_map { width: 46%; flex: none; }
+    .home_island .home_flag { width: 42px; }
     .home_island figcaption { margin-top: 0; }
     .home .home_bio_text p:not(.home_eyebrow) { font-size: 15px; line-height: 24px; }
 }
