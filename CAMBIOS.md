@@ -63,4 +63,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 56 | 2026-12-12 | 1a05bbc | Playlist propia (117 canciones, suenan una tras otra, aleatorio, barra abajo en celular) en lugar del reproductor de Spotify; bio + mapa de San Andrés al final del Home; título LODGE del Home en la fuente Unbounded (la 12) |
 | 57 | 2026-12-12 | 2e84446 | Songwriter y Playlist: título 'compuesto y/o producido' |
 | 58 | 2026-12-12 | 4690e4a | Playlist estilo Spotify (título grande LODGE con foto, canciones al centro, video a la derecha, reproductor horizontal abajo con volumen); logo LODGE de arriba en la fuente Unbounded en todas las páginas; mapa de San Andrés con la forma real de la isla + bandera |
-| 59 | 2026-12-12 | (este) | Playlist: portada más grande con foto nueva a color (estudio), frase '¿Solo quieres vibrar?', buscador arriba que filtra la playlist; logo LODGE más grande; Home: el mapa ilustrado real de San Andrés |
+| 59 | 2026-12-12 | 91e3935 | Playlist: portada más grande con foto nueva a color (estudio), frase '¿Solo quieres vibrar?', buscador arriba que filtra la playlist; logo LODGE más grande; Home: el mapa ilustrado real de San Andrés |
+| 60 | 2026-12-12 | (este) | Home: 'Ver su trabajo como compositor / productor'; lista de Créditos (78 artistas y productores) en la bio |
