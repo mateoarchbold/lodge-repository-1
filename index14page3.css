@@ -966,3 +966,110 @@ html, body, .section_content { overflow-anchor: none; }
 }
 .yt_player_head .yt_size button:hover { background: none; color: #fff; }
 .yt_player_head .yt_size button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* ===== introduction (change 51) =====
+   who Lodge is on this page, the numbers, how to use it, then all the songs */
+.sw_intro { padding: 28px 0 8px; max-width: 1100px; }
+.sw_intro * { text-align: left; }
+.section_content .sw_eyebrow {
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #d6c6e8;
+}
+.section_content .sw_intro h1 {
+    display: block;
+    margin: 0;
+    max-width: 900px;
+    font-size: clamp(30px, 3.6vw, 48px);
+    line-height: 1.12;
+    font-weight: 700;
+    color: #fff;
+}
+.section_content .sw_lead {
+    margin: 18px 0 0;
+    max-width: 720px;
+    font-size: 18px;
+    line-height: 28px;
+    color: #d6c6e8;
+}
+.section_content .sw_stats { margin: 26px 0 0; }
+.section_content .sw_stats .yt_stats { margin: 0; gap: 6px 24px; }
+.section_content .sw_stats .yt_stats span { font-size: 15px; }
+.section_content .sw_stats .yt_stats b { font-size: 24px; }
+.section_content .sw_badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 14px 0 0;
+}
+.section_content .sw_badges span,
+.section_content .sw_badges a {
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: none;
+}
+.section_content .sw_badges a:hover { border-color: #f959ff; color: #f959ff; }
+
+.sw_steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sw_steps li { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.sw_steps li:first-child { border-left: 0; }
+.sw_steps li,
+.sw_steps li a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 22px 24px;
+    color: inherit;
+    text-decoration: none;
+}
+.sw_steps li:first-child { padding-left: 0; }
+.sw_steps li:has(a) { padding: 0; }
+.sw_steps li a:hover { background: rgba(255, 255, 255, 0.05); }
+.section_content .sw_num {
+    font-family: "SiteNavTitle", sans-serif !important;
+    font-size: 34px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px #f959ff;
+}
+.section_content .sw_steps b { margin-top: 8px; font-size: 18px; color: #fff; }
+.section_content .sw_steps li a b::after { content: " \203A"; color: #f959ff; }
+.section_content .sw_steps span:not(.sw_num) { font-size: 14px; line-height: 20px; color: #d6c6e8; }
+
+.section_content .sw_h {
+    margin: 44px 0 0;
+    padding: 0;
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 700;
+    color: #fff;
+}
+.section_content .sw_hint { margin: 6px 0 20px; font-size: 14px; color: #d6c6e8; }
+
+@media (max-width: 768px) {
+    .sw_intro { padding: 12px 8px 0; }
+    .section_content .sw_lead { font-size: 16px; line-height: 24px; }
+    .sw_steps { grid-template-columns: 1fr; }
+    .sw_steps li { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .sw_steps li:first-child { border-top: 0; }
+    .sw_steps li, .sw_steps li a { padding: 18px 0; }
+    .section_content .sw_h { margin-top: 32px; }
+}
+.sw_touch { display: none; }
+@media (hover: none) {
+    .sw_mouse { display: none; }
+    .sw_touch { display: inline; }
+}
