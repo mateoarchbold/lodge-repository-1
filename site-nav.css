@@ -476,15 +476,32 @@ html body .site_logo {
 }
 
 /* ===== the top of each page (changes 61-63) =====
-   Home has the big photo top. Every other page has this same smaller, clean top:
+   Home has the big photo top. Every other page has this same smaller top:
    a small "Lodge · ..." label, one big word that says what the page is,
-   one line about it, then that page's extras. No background picture. */
+   one line about it, then that page's extras, over dimmed song covers on the right. */
 html body .section_content .lh {
-    position: relative; box-sizing: border-box; container-type: inline-size;
+    position: relative; isolation: isolate; overflow: hidden;
+    box-sizing: border-box; container-type: inline-size;
     display: flex; flex-direction: column; flex-shrink: 0;
-    padding: 28px 0 26px; margin: 0 0 8px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    background: none;
+    padding: 30px 32px 28px; margin: 0 0 8px;
+    border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #0d0812;
+}
+/* song covers behind the text: dimmed, tilted, fading out to the left (change 64) */
+html body .section_content .lh_bg {
+    position: absolute; z-index: -2; top: -60%; bottom: -60%; left: 30%; right: -10%;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-content: center;
+    transform: rotate(-8deg);
+}
+html body .section_content .lh_bg img {
+    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    border-radius: 6px; filter: grayscale(.2) brightness(.7);
+}
+html body .section_content .lh::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        linear-gradient(to right, #0d0812 0%, #0d0812 32%, rgba(13,8,18,.78) 52%, rgba(13,8,18,.2) 100%),
+        linear-gradient(to top, rgba(13,8,18,.6), rgba(13,8,18,0) 60%);
 }
 html body .section_content .lh * { text-align: left; }
 html body .section_content .lh_k {
@@ -505,7 +522,8 @@ html body .section_content .lh_sub {
 html body .section_content .lh_sub b { font-size: inherit; color: #fff; }
 html body .section_content .lh_row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 0; }
 @media (max-width: 768px) {
-    html body .section_content .lh { padding: 16px 0 18px; }
+    html body .section_content .lh { padding: 18px 16px 18px; }
+    html body .section_content .lh_bg { left: 40%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
     html body .section_content .lh_k { margin-bottom: 8px; font-size: 11px; }
     html body .section_content .lh_t { font-size: min(40px, calc(12.8cqi - 2px)); }
     html body .section_content .lh_sub { margin-top: 10px; font-size: 14px; line-height: 20px; }
