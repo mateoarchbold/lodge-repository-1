@@ -40,25 +40,31 @@
             a.appendChild(s);
         });
 
-        /* ---------- player on the page ---------- */
+        /* ---------- player on the page ----------
+           One player with three sizes, like YouTube:
+             "card" - plays inside the video's own card in the grid
+             "big"  - large, in the middle of the screen
+             "mini" - small window in the corner (a bar on phones), the page can be used meanwhile
+           The player always lives inside the card of the song that plays; "big" and "mini" are
+           only position: fixed on top of it, so changing size never restarts the video. */
+        var ICON = {
+            big: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>',
+            mini: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V5c0-1.1-.9-2-2-2H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 0H3V5h18v14z"/></svg>'
+        };
         var box = document.createElement("div");
         box.className = "yt_player";
         box.hidden = true;
-        box.setAttribute("role", "dialog");
-        box.setAttribute("aria-modal", "true");
         box.setAttribute("aria-label", "Reproductor de video");
         box.innerHTML =
             '<div class="yt_player_box">' +
+            '  <div class="yt_player_frame"></div>' +
             '  <div class="yt_player_top">' +
             '    <span class="yt_player_mini_title"></span>' +
-            '    <button type="button" class="yt_player_min" aria-label="Minimizar" title="Minimizar: sigue escuchando mientras navegas">' +
-            '      <svg class="ic_min" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M19 11h-8v6h8v-6zm4 8V5c0-1.1-.9-2-2-2H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2zm-2 0H3V5h18v14z"/></svg>' +
-            '      <svg class="ic_max" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>' +
-            '    </button>' +
+            '    <button type="button" class="yt_btn_big" aria-label="Agrandar" title="Agrandar">' + ICON.big + '</button>' +
+            '    <button type="button" class="yt_btn_mini" aria-label="Mini" title="Mini: sigue escuchando mientras navegas">' + ICON.mini + '</button>' +
             '    <button type="button" class="yt_player_mini_next" aria-label="Siguiente" title="Siguiente">&rsaquo;</button>' +
-            '    <button type="button" class="yt_player_close" aria-label="Cerrar">&times;</button>' +
+            '    <button type="button" class="yt_player_close" aria-label="Cerrar" title="Cerrar">&times;</button>' +
             '  </div>' +
-            '  <div class="yt_player_frame"></div>' +
             '  <div class="yt_player_info">' +
             '    <h3 class="yt_player_title"></h3>' +
             '    <div class="yt_player_actions">' +
@@ -71,30 +77,27 @@
             '    </div>' +
             '  </div>' +
             '</div>';
-        document.body.appendChild(box);
         var frame = box.querySelector(".yt_player_frame");
         var titleEl = box.querySelector(".yt_player_title");
+        var miniTitle = box.querySelector(".yt_player_mini_title");
         var hire = box.querySelector(".yt_player_hire");
+        var ytLink = box.querySelector(".yt_player_yt");
+        var closeBtn = box.querySelector(".yt_player_close");
+        var bigBtn = box.querySelector(".yt_btn_big");
+        var miniBtn = box.querySelector(".yt_btn_mini");
         // a page can set its own button text and message: data-hire-label / data-hire-msg on #youtube_grid ({title} = song)
         var hireLabel = grid.getAttribute("data-hire-label") || "¿Quieres una canción así? Escríbele a Lodge";
         var hireMsg = grid.getAttribute("data-hire-msg") || "Hola Lodge, vi «{title}» en lalogia.pro y quiero una canción así.";
         hire.querySelector("span").textContent = hireLabel;
-        var ytLink = box.querySelector(".yt_player_yt");
-        var closeBtn = box.querySelector(".yt_player_close");
-        var nextBtn = box.querySelector(".yt_player_next");
-        var minBtn = box.querySelector(".yt_player_min");
-        var miniTitle = box.querySelector(".yt_player_mini_title");
-        var miniNext = box.querySelector(".yt_player_mini_next");
-        var mini = false, skipPop = false;
-        var currentCell = null, lastFocus = null, pushed = false;
+        var currentCell = null, lastFocus = null, pushed = false, skipPop = false, mode = "";
 
-        function embedUrl(href) {
+        function embedUrl(href, extra) {
             var u;
             try { u = new URL(href); } catch (e) { return null; }
             var v = u.searchParams.get("v");
             var list = u.searchParams.get("list");
             var base = "https://www.youtube-nocookie.com/embed/";
-            var opts = "autoplay=1&rel=0&playsinline=1&modestbranding=1";
+            var opts = "autoplay=1&rel=0&playsinline=1&modestbranding=1" + (extra || "");
             if (v) return base + encodeURIComponent(v) + "?" + opts;
             if (list) return base + "videoseries?list=" + encodeURIComponent(list) + "&" + opts;
             return null;
@@ -105,8 +108,13 @@
             var src = a && embedUrl(a.href);
             if (!src) return false;
             var title = titles[cells.indexOf(cell)] || "";
+            stopPreview();
+            if (currentCell && currentCell !== cell) currentCell.classList.remove("yt_host", "yt_host_float");
             currentCell = cell;
+            cell.classList.add("yt_host", "in");    // "in": no fade-in movement, so "fixed" sizes stay on screen
+            cell.classList.toggle("yt_host_float", mode === "big" || mode === "mini");
             frame.innerHTML = "";
+            cell.appendChild(box);                  // move first, then load the video (moving reloads it)
             var f = document.createElement("iframe");
             f.src = src;
             f.title = title;
@@ -117,60 +125,51 @@
             miniTitle.textContent = title;
             ytLink.href = a.href;
             hire.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(hireMsg.replace("{title}", title));
+            box.hidden = false;
             if (typeof gtag === "function") gtag("event", "play_video", { video_title: title });
             return true;
         }
 
-        /* mini player: small window in the corner, the page can be used while it plays */
-        function setMini(on) {
-            if (box.hidden || on === mini) return;
-            mini = on;
-            box.classList.toggle("yt_player_mini", on);
-            document.documentElement.classList.toggle("yt_player_open", !on);
-            document.documentElement.classList.toggle("yt_player_has_mini", on);
-            minBtn.setAttribute("aria-label", on ? "Agrandar" : "Minimizar");
-            minBtn.title = on ? "Agrandar" : "Minimizar: sigue escuchando mientras navegas";
-            if (on) {
+        function setMode(m) {
+            if (m === mode) return;
+            var was = mode;
+            mode = m;
+            box.classList.toggle("yt_player_card", m === "card");
+            box.classList.toggle("yt_player_mini", m === "mini");
+            box.classList.toggle("yt_player_bigmode", m === "big");
+            document.documentElement.classList.toggle("yt_player_open", m === "big");
+            document.documentElement.classList.toggle("yt_player_has_mini", m === "mini");
+            if (m === "big") {
+                box.setAttribute("role", "dialog");
+                box.setAttribute("aria-modal", "true");
+                if (!pushed) { history.pushState({ ytPlayer: 1 }, ""); pushed = true; }
+                lastFocus = lastFocus || document.activeElement;
+                closeBtn.focus();
+            } else {
+                box.removeAttribute("role");
                 box.removeAttribute("aria-modal");
                 if (pushed) { pushed = false; skipPop = true; history.back(); }
-                if (lastFocus && lastFocus.focus) lastFocus.focus();
-            } else {
-                box.setAttribute("aria-modal", "true");
-                history.pushState({ ytPlayer: 1 }, "");
-                pushed = true;
-                minBtn.focus();
+                if (was === "big" && lastFocus && lastFocus.focus) lastFocus.focus();
+                lastFocus = null;
             }
-            if (typeof gtag === "function") gtag("event", on ? "player_mini" : "player_big");
+            if (currentCell) currentCell.classList.toggle("yt_host_float", m === "big" || m === "mini");
+            if (was && (m === "mini" || m === "big") && typeof gtag === "function") gtag("event", "player_" + m);
         }
 
-        function open(cell) {
+        function open(cell, m) {
             if (!play(cell)) return false;
-            if (mini) { setMini(false); return true; }
-            if (box.hidden) {
-                lastFocus = document.activeElement;
-                box.hidden = false;
-                document.documentElement.classList.add("yt_player_open");
-                history.pushState({ ytPlayer: 1 }, "");
-                pushed = true;
-                closeBtn.focus();
-            }
+            if (m === "big") lastFocus = document.activeElement;
+            setMode(m || "card");
             return true;
         }
 
-        function close(fromHistory) {
+        function close() {
             if (box.hidden) return;
+            setMode("");
             box.hidden = true;
             frame.innerHTML = "";           // stops the video
-            if (mini) {
-                mini = false;
-                box.classList.remove("yt_player_mini");
-                document.documentElement.classList.remove("yt_player_has_mini");
-                box.setAttribute("aria-modal", "true");
-            }
-            document.documentElement.classList.remove("yt_player_open");
-            if (pushed && !fromHistory) { pushed = false; history.back(); }
-            pushed = false;
-            if (lastFocus && lastFocus.focus) lastFocus.focus();
+            if (currentCell) currentCell.classList.remove("yt_host", "yt_host_float");
+            currentCell = null;
         }
 
         function nextCell() {
@@ -181,33 +180,39 @@
             }
             return null;
         }
+        function playNext() { var c = nextCell(); if (c) play(c); }
 
         grid.addEventListener("click", function (e) {
-            var a = e.target.closest(".video_cell a");
+            if (e.target.closest(".yt_player")) return;      // the player's own links (WhatsApp, YouTube) work as links
+            var a = e.target.closest(".video_cell > a");
             if (!a) return;
             if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;  // new tab still works
-            if (open(a.closest(".video_cell"))) e.preventDefault();
+            var cell = a.closest(".video_cell");
+            if (cell === currentCell && !box.hidden) { e.preventDefault(); return; }
+            // a song already playing big or in the corner: the new one keeps that size
+            if (open(cell, mode === "big" || mode === "mini" ? mode : "card")) e.preventDefault();
         });
-        // buttons outside the grid (like Home's "Escuchar") open the song with the same link
+        // buttons outside the grid (like Home's "Escuchar") open the song big, with the same link
         document.addEventListener("click", function (e) {
             var b = e.target.closest("a[data-play]");
             if (!b || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
             var c = cells.filter(function (x) { var a = x.querySelector("a"); return a && a.href === b.href; })[0];
-            if (c && open(c)) e.preventDefault();
+            if (c && open(c, "big")) e.preventDefault();
         });
         hire.addEventListener("click", function () {
             if (typeof gtag === "function") gtag("event", "whatsapp_click", { page: location.pathname, button: "reproductor" });
         });
-        closeBtn.addEventListener("click", function () { close(false); });
-        box.addEventListener("click", function (e) { if (e.target === box) setMini(true); });   // click outside = keep playing small
-        minBtn.addEventListener("click", function () { setMini(!mini); });
-        miniNext.addEventListener("click", function () { var c = nextCell(); if (c) play(c); });
-        nextBtn.addEventListener("click", function () { var c = nextCell(); if (c) play(c); });
+        bigBtn.addEventListener("click", function () { lastFocus = null; setMode("big"); });
+        miniBtn.addEventListener("click", function () { setMode("mini"); });
+        closeBtn.addEventListener("click", close);
+        box.addEventListener("click", function (e) { if (e.target === box && mode === "big") setMode("mini"); });   // click outside = keep playing small
+        box.querySelector(".yt_player_next").addEventListener("click", playNext);
+        box.querySelector(".yt_player_mini_next").addEventListener("click", playNext);
         document.addEventListener("keydown", function (e) {
-            if (box.hidden || mini) return;
-            if (e.key === "Escape") close(false);
+            if (box.hidden || mode !== "big") return;
+            if (e.key === "Escape") setMode("mini");
             if (e.key === "Tab") {           // keep the keyboard inside the player
-                var f = box.querySelectorAll("button, a[href]");
+                var f = Array.prototype.filter.call(box.querySelectorAll("button, a[href]"), function (x) { return x.offsetParent; });
                 var first = f[0], last = f[f.length - 1];
                 if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
                 else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
@@ -215,8 +220,42 @@
         });
         window.addEventListener("popstate", function () {
             if (skipPop) { skipPop = false; return; }
-            if (!box.hidden && !mini) { pushed = false; setMini(true); }    // Back button: shrink instead of stopping the music
+            if (!box.hidden && mode === "big") { pushed = false; setMode("mini"); }   // Back button: shrink instead of stopping the music
         });
+
+        /* ---------- preview on hover (computers only), like YouTube ----------
+           Resting the mouse on a video for a moment plays it without sound inside the thumbnail. */
+        var preview = null, previewTimer = null;
+        function stopPreview() {
+            clearTimeout(previewTimer);
+            if (preview) { preview.parentNode.classList.remove("yt_previewing"); preview.remove(); preview = null; }
+        }
+        if (window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+            cells.forEach(function (cell) {
+                cell.addEventListener("mouseenter", function () {
+                    stopPreview();
+                    if (cell === currentCell && !box.hidden) return;
+                    previewTimer = setTimeout(function () {
+                        var a = cell.querySelector("a");
+                        var src = a && embedUrl(a.href, "&mute=1&controls=0&disablekb=1&fs=0&iv_load_policy=3");
+                        if (!src) return;
+                        preview = document.createElement("div");
+                        preview.className = "yt_preview";
+                        var f = document.createElement("iframe");
+                        f.src = src;
+                        f.title = "";
+                        f.tabIndex = -1;
+                        f.setAttribute("aria-hidden", "true");
+                        f.allow = "autoplay; encrypted-media";
+                        f.addEventListener("load", function () { setTimeout(function () { if (preview) preview.classList.add("on"); }, 500); });
+                        preview.appendChild(f);
+                        cell.appendChild(preview);
+                        cell.classList.add("yt_previewing");
+                    }, 700);
+                });
+                cell.addEventListener("mouseleave", stopPreview);
+            });
+        }
 
         /* ---------- fade in while scrolling ---------- */
         var still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

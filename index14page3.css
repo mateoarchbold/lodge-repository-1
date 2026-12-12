@@ -752,44 +752,90 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
     .yt_player { animation: none; }
 }
 
-/* ===== player buttons on top + mini player =====
-   Minimizar (or clicking outside the video, or Back) shrinks the player into a
-   small window in the corner; the music keeps playing while people use the page. */
+/* ===== player: plays in its card, big, or mini (like YouTube) =====
+   The player sits inside the card of the song that plays.
+   card: covers the thumbnail, with a small bar of buttons where the title was
+   big:  large in the middle of the screen (the base .yt_player rules above)
+   mini: small window in the corner (a bar at the bottom on phones) */
+.video_cell.yt_host .yt_play_icon { display: none; }
+.video_cell.yt_host > h2 { visibility: hidden; }          /* the player's bar shows the title */
+.video_cell.yt_host_float { z-index: 10000; }             /* big / mini go above everything */
+.video_cell.yt_host_float > h2 { visibility: visible; }
+/* the grid's link styles must not touch the player's own links */
+.video_cell .yt_player a { overflow: visible; }
+.video_cell .yt_player a::after { content: none; }
+
+/* the bar with the title and the buttons */
 .yt_player_top {
-    position: absolute;
-    top: -48px;
-    right: 0;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 2px;
 }
-.yt_player_top .yt_player_close { position: static; }
-.yt_player_min,
-.yt_player_mini_next {
+.yt_player_top button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
+    background: none;
     color: #fff;
-    font-size: 26px;
+    font-size: 24px;
     line-height: 1;
     cursor: pointer;
+    font-family: inherit;
 }
-.yt_player_min:hover,
-.yt_player_mini_next:hover { background: rgba(255, 255, 255, 0.3); }
-.yt_player_min .ic_max,
-.yt_player_mini .yt_player_min .ic_min,
-.yt_player_mini_title,
-.yt_player_mini_next { display: none; }
-.yt_player_mini .yt_player_min .ic_max { display: block; }
+.yt_player_top button:hover { background: rgba(255, 255, 255, 0.14); }
+.yt_player_top .yt_player_close { position: static; width: 34px; height: 34px; font-size: 26px; line-height: 34px; background: none; }
+.yt_player_top .yt_player_close:hover { background: rgba(255, 255, 255, 0.14); }
+.yt_player_mini_title {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+}
 
+/* card */
+.yt_player.yt_player_card {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
+}
+.yt_player_card .yt_player_box { width: 100%; min-width: 0; }
+.yt_player_card .yt_player_info,
+.yt_player_card .yt_player_mini_next { display: none; }
+.yt_player_card .yt_player_top { padding: 4px 0 0; }
+.yt_player_card .yt_player_mini_title { color: #d6c6e8; font-weight: 400; font-size: 14px; }
+
+/* big */
+.yt_player_bigmode .yt_player_top {
+    position: absolute;
+    top: -46px;
+    right: 0;
+    gap: 8px;
+}
+.yt_player_bigmode .yt_player_top button { width: 40px; height: 40px; background: rgba(255, 255, 255, 0.15); }
+.yt_player_bigmode .yt_player_top button:hover { background: rgba(255, 255, 255, 0.3); }
+.yt_player_bigmode .yt_btn_big,
+.yt_player_bigmode .yt_player_mini_title,
+.yt_player_bigmode .yt_player_mini_next { display: none; }
+
+/* mini */
 .yt_player.yt_player_mini {
+    position: fixed;
     inset: auto 20px 150px auto;      /* above the WhatsApp button */
+    display: block;
     padding: 0;
     background: none;
     pointer-events: none;
@@ -807,39 +853,33 @@ html.yt_player_open #site-whatsapp { display: none; }   /* the player has its ow
 }
 @keyframes yt_mini_in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
 .yt_player_mini .yt_player_frame { border-radius: 0; }
-.yt_player_mini .yt_player_info { display: none; }
-.yt_player_mini .yt_player_top {
-    position: static;
-    gap: 2px;
-    padding: 6px 6px 6px 12px;
-}
-.yt_player_mini .yt_player_mini_title {
-    display: block;
-    flex: 1;
-    min-width: 0;
+.yt_player_mini .yt_player_info,
+.yt_player_mini .yt_btn_mini { display: none; }
+.yt_player_mini .yt_player_top { padding: 6px 6px 6px 12px; }
+
+/* preview on hover: the video plays without sound inside the thumbnail */
+.yt_preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    aspect-ratio: 16 / 9;
+    z-index: 1;
+    border-radius: 12px;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
+    background: #000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
 }
-.yt_player_mini .yt_player_mini_next { display: inline-flex; }
-.yt_player_mini .yt_player_top button {
-    width: 34px;
-    height: 34px;
-    background: none;
-    font-size: 22px;
-    line-height: 34px;
-}
-.yt_player_mini .yt_player_top button:hover { background: rgba(255, 255, 255, 0.12); }
-/* the title bar goes under the video */
-.yt_player_mini .yt_player_box { display: flex; flex-direction: column-reverse; }
+.yt_preview.on { opacity: 1; }
+.yt_preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video_cell.yt_previewing .yt_play_icon { opacity: 0 !important; }
 
 @media (max-width: 768px) {
-    .yt_player_top { top: -48px; right: 8px; }
+    .yt_player_bigmode .yt_player_top { top: -48px; right: 8px; }
     .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
-    .yt_player_mini .yt_player_box { width: 100%; flex-direction: row-reverse; align-items: center; }
+    .yt_player_mini .yt_player_box { width: 100%; display: flex; flex-direction: row; align-items: center; }
     .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
     .yt_player_mini .yt_player_top { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
     html.yt_player_has_mini #site-whatsapp { display: none; }   /* phones: the mini bar takes the bottom */
