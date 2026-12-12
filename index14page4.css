@@ -446,3 +446,6 @@ on divided screen to see both visual studio and web*/
 @media (hover: none) {
     .div_3::before { display: none; }   /* no grey box on phones */
 }
+
+/* ===== page top shared with the other pages (change 62, see .lh in site-nav.css) ===== */
+.section_content .lh { margin: -32px -32px 24px; }
