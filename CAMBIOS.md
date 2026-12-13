@@ -89,4 +89,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 82 | 2026-12-13 | fe62c58 | Social: sección "Sneak peeks" y botón a Instagram @mateoarchbold |
 | 83 | 2026-12-13 | 96f4c8b | Social: 2 sneak peeks y nueva sección "En vivo" con 2 shows (reels de Instagram) |
 | 84 | 2026-12-13 | 9d1ca04 | Social: reels de Instagram recortados para que solo se vea el video (sin nombre, likes ni parte blanca) |
-| 85 | 2026-12-13 | (este) | Social: nuevo show en "En vivo" (post de Instagram C_dlirTO2An, foto 2) |
+| 85 | 2026-12-13 | fb63930 | Social: nuevo show en "En vivo" (post de Instagram C_dlirTO2An, foto 2) |
+| 86 | 2026-12-13 | (este) | Social: recorte de Instagram medido en iPhone; se ve el video y "View more on Instagram", sin likes ni comentarios |

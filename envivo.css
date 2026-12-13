@@ -53,3 +53,10 @@ a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
 @media (max-width: 768px) { .ev_ig { height: auto; max-width: none; } }
 /* Change 85: Instagram posts (/p/) are 4:5, not tall like reels */
 .ev_ig.ev_ig_post { --ig-ratio: 4 / 5; }
+
+/* Change 86 (measured on a real iPhone): Instagram shows a reel in a 4:5 box (with black
+   bars at the sides), then the "View more on Instagram" row (~44px), then likes.
+   Show the video + "View more on Instagram" and cut right before the likes. */
+.ev_ig, .ev_ig.ev_ig_post { aspect-ratio: auto; height: auto; --ig-ratio: auto; --ig-more: 44px; }
+.ev_ig::before { content: ""; display: block; padding-top: calc(125% + var(--ig-more)); }
+@media (max-width: 768px) { .ev_ig { height: auto; } }
