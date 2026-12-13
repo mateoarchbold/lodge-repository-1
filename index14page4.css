@@ -451,34 +451,36 @@ on divided screen to see both visual studio and web*/
 /* line the top up with the Songwriter page (this page has 32px padding, that one 12px top / 12px sides on phones) */
 html body main.section_content .lh { margin: -32px -32px 24px; }   /* edge to edge (this page has 32px padding) */
 
-/* ===== one row per series, like Netflix's episode list (change 68) =====
-   Left: a big screen with the trailer picture (plays there when pressed).
-   Right: series name, what it's about, and Lodge's song(s) as buttons that
-   play in the same screen. */
-#nf_list { display: flex; flex-direction: column; gap: 20px; font-family: "SiteNavMenu", sans-serif; }
+
+/* ===== one section per series (changes 68-72) =====
+   Left, big: the SONG (what we promote). Right: series info, the song list,
+   and a small screen where the trailer loops with no sound (like Spotify's Canvas).
+   Each section is as tall as the screen, so only one series is in view at a time. */
+#nf_list { display: flex; flex-direction: column; gap: 24px; font-family: "SiteNavMenu", sans-serif; }
 .nf_show {
-    display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px;
-    padding: 20px; border-radius: 14px; background: rgba(0, 0, 0, .35);
+    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; align-items: center;
+    min-height: calc(100vh - 150px); box-sizing: border-box;
+    padding: 24px; border-radius: 14px; background: rgba(0, 0, 0, .35);
     border: 1px solid rgba(255, 255, 255, .06);
 }
-.nf_screen { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #000; align-self: start; }
-.nf_screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.nf_poster { all: unset; position: absolute; inset: 0; cursor: pointer; display: block; }
-.nf_poster img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s, filter .3s; filter: brightness(.85); }
-.nf_poster:hover img { transform: scale(1.03); filter: brightness(1); }
-.nf_poster_play {
-    position: absolute; left: 50%; top: 50%; width: 68px; height: 68px; margin: -34px 0 0 -34px;
-    border-radius: 50%; background: rgba(229, 9, 20, .92); box-shadow: 0 6px 20px rgba(0,0,0,.5);
+.nf_stage { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; box-shadow: 0 10px 40px rgba(0,0,0,.5); }
+.nf_stage iframe, .nf_scene iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.nf_cover { all: unset; position: absolute; inset: 0; cursor: pointer; display: block; }
+.nf_cover img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.8); transition: filter .3s, transform .3s; }
+.nf_cover:hover img { filter: brightness(1); transform: scale(1.02); }
+.nf_cover_play {
+    position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px;
+    border-radius: 50%; background: #f959ff; box-shadow: 0 8px 28px rgba(0,0,0,.5);
 }
-.nf_poster_play::after {
-    content: ""; position: absolute; left: 27px; top: 21px;
-    border-style: solid; border-width: 13px 0 13px 21px; border-color: transparent transparent transparent #fff;
+.nf_cover_play::after {
+    content: ""; position: absolute; left: 33px; top: 26px;
+    border-style: solid; border-width: 16px 0 16px 26px; border-color: transparent transparent transparent #121212;
 }
-.nf_poster_tag {
-    position: absolute; left: 12px; bottom: 12px; padding: 5px 10px; border-radius: 6px;
-    background: rgba(0,0,0,.7); color: #fff; font-size: 13px; font-weight: 600;
+.nf_cover_tag {
+    position: absolute; left: 14px; bottom: 14px; padding: 7px 12px; border-radius: 8px;
+    background: rgba(0,0,0,.72); color: #fff; font-size: 15px; font-weight: 600;
 }
-.nf_poster:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.nf_cover:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 
 .nf_info { display: flex; flex-direction: column; min-width: 0; color: #fff; }
 .nf_badge {
@@ -489,7 +491,7 @@ html body main.section_content .lh { margin: -32px -32px 24px; }   /* edge to ed
 html body .nf_name { margin: 0 0 8px; padding: 0; font-size: 30px; line-height: 1.1; font-weight: 800; color: #fff; }
 .nf_desc { margin: 0 0 16px; color: #d6c6e8; font-size: 15px; line-height: 22px; }
 .nf_songs_h { margin: 0 0 8px; color: #fff; font-size: 14px; font-weight: 700; }
-.nf_songs { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.nf_songs { list-style: none; margin: 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .nf_song {
     all: unset; box-sizing: border-box; width: 100%; cursor: pointer;
     display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 8px;
@@ -499,51 +501,51 @@ html body .nf_name { margin: 0 0 8px; padding: 0; font-size: 30px; line-height: 
 .nf_song:focus-visible { outline: 2px solid #fff; }
 .nf_song.is-playing { background: rgba(249, 89, 255, .18); }
 .nf_song.is-playing .nf_song_t { color: #f959ff; }
-.nf_song_img { position: relative; flex: 0 0 96px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; }
+.nf_song_img { position: relative; flex: 0 0 88px; aspect-ratio: 16 / 9; border-radius: 6px; overflow: hidden; }
 .nf_song_img img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .nf_song_play { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
 .nf_song_play::after {
-    content: ""; position: absolute; left: 50%; top: 50%; margin: -9px 0 0 -5px;
-    border-style: solid; border-width: 9px 0 9px 14px; border-color: transparent transparent transparent #fff;
+    content: ""; position: absolute; left: 50%; top: 50%; margin: -8px 0 0 -5px;
+    border-style: solid; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent #fff;
 }
 .nf_song_txt { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
 .nf_song_t { font-size: 17px; font-weight: 700; color: #fff; }
 .nf_song_a { font-size: 13px; color: #b3b3b3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nf_song_r { font-size: 12px; color: #f959ff; font-weight: 600; }
-.nf_credits { margin: 4px 8px 6px; color: #9a9a9a; font-size: 12px; line-height: 17px; }
+.nf_credits { margin: 2px 8px 2px; color: #9a9a9a; font-size: 12px; line-height: 17px; }
+.nf_credits summary { cursor: pointer; color: #b3b3b3; font-weight: 600; width: max-content; }
+.nf_credits summary:hover { color: #fff; }
+.nf_credits p { margin: 4px 0 0; }
 .nf_credits b { color: #c9c9c9; font-weight: 600; }
+
+/* the series: small silent trailer + text */
+.nf_scene_wrap { display: flex; gap: 14px; align-items: center; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.1); }
+.nf_scene { position: relative; flex: 0 0 52%; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
+.nf_scene img { width: 100%; height: 100%; object-fit: cover; display: block; filter: brightness(.7); }
+.nf_scene iframe.nf_loop { pointer-events: none; inset: auto; top: -12%; left: -12%; width: 124%; height: 124%; }
+.nf_scene_tag {
+    position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 4px; pointer-events: none;
+    background: rgba(0,0,0,.7); color: #fff; font-size: 11px; font-weight: 600;
+}
+.nf_scene_txt { min-width: 0; }
+.nf_scene_k { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: #fff; }
+.nf_scene_s { margin: 0 0 10px; font-size: 12px; line-height: 16px; color: #b3b3b3; }
 .nf_trailer_btn {
-    all: unset; align-self: flex-start; cursor: pointer; margin-top: auto;
-    padding: 9px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4);
-    color: #fff; font-size: 14px; font-weight: 600;
+    all: unset; cursor: pointer; padding: 7px 13px; border-radius: 999px; border: 1px solid rgba(255,255,255,.4);
+    color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap;
 }
 .nf_trailer_btn:hover { background: rgba(255,255,255,.1); border-color: #fff; }
 .nf_trailer_btn:focus-visible { outline: 2px solid #fff; }
 
-@media (max-width: 1000px) {
-    .nf_show { grid-template-columns: 1fr; gap: 16px; padding: 14px; }
+@media (max-width: 1100px) {
+    .nf_show { grid-template-columns: 1fr; gap: 18px; min-height: 0; padding: 16px; }
 }
 @media (max-width: 768px) {
-    #nf_list { gap: 14px; }
+    #nf_list { gap: 16px; }
     .nf_show { padding: 12px; border-radius: 12px; }
     html body .nf_name { font-size: 24px; }
     .nf_desc { font-size: 14px; line-height: 20px; }
-    .nf_song_img { flex-basis: 84px; }
+    .nf_cover_play { width: 64px; height: 64px; margin: -32px 0 0 -32px; }
+    .nf_cover_play::after { left: 25px; top: 19px; border-width: 13px 0 13px 21px; }
+    .nf_scene { flex-basis: 48%; }
 }
-
-/* ===== change 69: the trailer loops with no sound, the song plays under the songs ===== */
-.nf_poster { position: absolute; inset: 0; cursor: default; }
-.nf_poster img { filter: brightness(.8); }
-.nf_poster:hover img { transform: none; filter: brightness(.8); }
-.nf_screen iframe.nf_loop {
-    pointer-events: none;            /* it's scenery, not a player */
-    /* zoom a little so YouTube's title bar and logo fall outside the frame */
-    inset: auto; top: -12%; left: -12%; width: 124%; height: 124%;
-}
-.nf_screen .nf_poster_tag { z-index: 2; pointer-events: none; }
-.nf_player { margin: 0 0 14px; }
-.nf_player[hidden] { display: none; }
-.nf_player_h { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f959ff; }
-.nf_player_v { position: relative; max-width: 360px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
-.nf_player_v iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.nf_trailer_btn { margin-top: 0; }

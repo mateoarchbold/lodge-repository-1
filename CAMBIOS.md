@@ -75,4 +75,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 68 | 2026-12-13 | 2a14b05 | Netflix: una fila por serie (Perfil Falso destacada, Romina Poderosa con sus 2 canciones, Medusa); el tráiler es una imagen que se reproduce al tocarla y las canciones son botones que suenan en esa misma pantalla |
 | 69 | 2026-12-13 | 57d75e6 | Netflix estilo Canvas de Spotify: el tráiler de cada serie se repite solo y sin sonido; la canción suena con sonido en un reproductor pequeño debajo de las canciones; botón "Ver tráiler con sonido"; solo suena una cosa a la vez |
 | 70 | 2026-12-13 | 253ae4d | Playlist en el celular: primero la lista de canciones y el video ("Sonando ahora") abajo |
-| 71 | 2026-12-13 | (este) | Beats y Tu Logia quitados del menú por ahora (las páginas siguen existiendo; para volver a ponerlos, quitar las marcas de comentario en site-nav.js) |
+| 71 | 2026-12-13 | 29aba0a | Beats y Tu Logia quitados del menú por ahora (las páginas siguen existiendo; para volver a ponerlos, quitar las marcas de comentario en site-nav.js) |
+| 72 | 2026-12-13 | (este) | Netflix: la canción es la pantalla grande (izquierda); el tráiler sin sonido va pequeño a la derecha con "Tráiler con sonido"; cada serie ocupa toda la pantalla para ver una a la vez; créditos plegables |
