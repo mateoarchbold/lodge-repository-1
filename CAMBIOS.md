@@ -72,4 +72,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 65 | 2026-12-12 | 6521bd4 | Home: portada otra vez como antes (grande), solo sin la sección 01 02 03; portadas de Canciones/Playlist/Netflix de borde a borde |
 | 66 | 2026-12-12 | 7c8918a | Menú lateral angosto estilo YouTube (solo íconos + palabra corta) en pantallas medianas (769–1312px), en todas las páginas; en pantallas grandes sigue completo |
 | 67 | 2026-12-13 | 0ef48b0 | Botón arriba del menú lateral para achicarlo (solo íconos) o agrandarlo; recuerda la elección en todas las páginas |
-| 68 | 2026-12-13 | (este) | Netflix: una fila por serie (Perfil Falso destacada, Romina Poderosa con sus 2 canciones, Medusa); el tráiler es una imagen que se reproduce al tocarla y las canciones son botones que suenan en esa misma pantalla |
+| 68 | 2026-12-13 | 2a14b05 | Netflix: una fila por serie (Perfil Falso destacada, Romina Poderosa con sus 2 canciones, Medusa); el tráiler es una imagen que se reproduce al tocarla y las canciones son botones que suenan en esa misma pantalla |
+| 69 | 2026-12-13 | (este) | Netflix estilo Canvas de Spotify: el tráiler de cada serie se repite solo y sin sonido; la canción suena con sonido en un reproductor pequeño debajo de las canciones; botón "Ver tráiler con sonido"; solo suena una cosa a la vez |

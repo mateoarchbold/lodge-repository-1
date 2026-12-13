@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="index14page4.css?v=6">
+    <link rel="stylesheet" href="index14page4.css?v=7">
     <link rel="stylesheet" href="site-nav.css?v=10">
     <script src="site-nav.js?v=10" defer></script>
     <!-- Google tag (gtag.js) -->
@@ -54,17 +54,17 @@
 
 
 
-    <!-- One row per series (change 68): the trailer picture on the left plays in that spot;
-         the song buttons on the right play the song in the same spot. To add a series,
+    <!-- One row per series (changes 68-69), like Spotify's Canvas: on the left the series'
+         trailer loops by itself with no sound; the song buttons on the right play the song
+         with sound in a small player under them, while the trailer keeps moving. To add a series,
          copy one <article class="nf_show"> … </article> and change the YouTube IDs and texts. -->
     <section id="nf_list" aria-label="Series">
         <article class="nf_show">
             <div class="nf_screen" data-trailer="IvQ166TY9nU">
-                <button type="button" class="nf_poster" data-video="IvQ166TY9nU" data-label="Tráiler">
+                <div class="nf_poster">
                     <img loading="lazy" src="https://img.youtube.com/vi/IvQ166TY9nU/hqdefault.jpg" alt="Tráiler de Perfil Falso">
-                    <span class="nf_poster_play" aria-hidden="true"></span>
-                    <span class="nf_poster_tag">▶ Ver tráiler</span>
-                </button>
+                    <span class="nf_poster_tag" aria-hidden="true">Tráiler · sin sonido</span>
+                </div>
             </div>
             <div class="nf_info">
                 <p class="nf_badge">Destacada</p>
@@ -79,16 +79,16 @@
                 </button>
                 <p class="nf_credits"><b>Autores:</b> SoundBwoy, Calina, David Nova, Lodge (Abel Mateo Archbold Rodriguez) · <b>Productores:</b> SoundBwoy, David Nova · <b>Intérprete:</b> Calina</p></li>
                 </ul>
-                <button type="button" class="nf_trailer_btn" data-video="IvQ166TY9nU" data-label="Tráiler">Ver tráiler de la serie</button>
+                <div class="nf_player" hidden></div>
+                <button type="button" class="nf_trailer_btn" data-video="IvQ166TY9nU" data-label="Tráiler">▶ Ver tráiler con sonido</button>
             </div>
         </article>
         <article class="nf_show">
             <div class="nf_screen" data-trailer="W6UTNVvHb8I">
-                <button type="button" class="nf_poster" data-video="W6UTNVvHb8I" data-label="Tráiler">
+                <div class="nf_poster">
                     <img loading="lazy" src="https://img.youtube.com/vi/W6UTNVvHb8I/hqdefault.jpg" alt="Tráiler de Romina Poderosa">
-                    <span class="nf_poster_play" aria-hidden="true"></span>
-                    <span class="nf_poster_tag">▶ Ver tráiler</span>
-                </button>
+                    <span class="nf_poster_tag" aria-hidden="true">Tráiler · sin sonido</span>
+                </div>
             </div>
             <div class="nf_info">
                 <p class="nf_meta">Caracol TV · Netflix · Serie</p>
@@ -107,16 +107,16 @@
                 </button>
                 <p class="nf_credits"><b>Autores:</b> Santiago López Guevara, Abel Mateo Archbold Rodriguez · <b>Productores:</b> Santiago López Guevara, Santiago Uribe Espinosa · <b>Intérprete:</b> Abel Mateo Archbold Rodriguez</p></li>
                 </ul>
-                <button type="button" class="nf_trailer_btn" data-video="W6UTNVvHb8I" data-label="Tráiler">Ver tráiler de la serie</button>
+                <div class="nf_player" hidden></div>
+                <button type="button" class="nf_trailer_btn" data-video="W6UTNVvHb8I" data-label="Tráiler">▶ Ver tráiler con sonido</button>
             </div>
         </article>
         <article class="nf_show">
             <div class="nf_screen" data-trailer="GKWBZTxR0ds">
-                <button type="button" class="nf_poster" data-video="GKWBZTxR0ds" data-label="Tráiler">
+                <div class="nf_poster">
                     <img loading="lazy" src="https://img.youtube.com/vi/GKWBZTxR0ds/hqdefault.jpg" alt="Tráiler de Medusa">
-                    <span class="nf_poster_play" aria-hidden="true"></span>
-                    <span class="nf_poster_tag">▶ Ver tráiler</span>
-                </button>
+                    <span class="nf_poster_tag" aria-hidden="true">Tráiler · sin sonido</span>
+                </div>
             </div>
             <div class="nf_info">
                 <p class="nf_meta">Netflix · Serie original</p>
@@ -130,7 +130,8 @@
                 </button>
                 <p class="nf_credits"><b>Autores:</b> Santiago López Guevara, Calina, Abel Mateo Archbold Rodriguez · <b>Productores:</b> Santiago López Guevara, Santiago Uribe Espinosa · <b>Intérprete:</b> Calina</p></li>
                 </ul>
-                <button type="button" class="nf_trailer_btn" data-video="GKWBZTxR0ds" data-label="Tráiler">Ver tráiler de la serie</button>
+                <div class="nf_player" hidden></div>
+                <button type="button" class="nf_trailer_btn" data-video="GKWBZTxR0ds" data-label="Tráiler">▶ Ver tráiler con sonido</button>
             </div>
         </article>
     </section>
@@ -149,21 +150,72 @@
     </main>
     <div id="site-sidebar"></div>
     <script>
-    // Netflix page (change 68): play the trailer or a song in that series' own screen
+    // Netflix page (changes 68-69), like Spotify's Canvas:
+    // - each series' trailer loops on its screen with NO sound once you scroll to it
+    // - a song button plays that song WITH sound in the small player under the songs
+    // - "Ver tráiler con sonido" plays the real trailer (with sound) on the screen
+    // Only one thing makes sound at a time.
     (function () {
-        document.querySelectorAll(".nf_show").forEach(function (show) {
+        var YT = "https://www.youtube-nocookie.com/embed/";
+        function loop(id) {   // muted, looping, no buttons: just moving pictures
+            return '<iframe class="nf_loop" tabindex="-1" aria-hidden="true" src="' + YT + id +
+                '?autoplay=1&mute=1&loop=1&playlist=' + id + '&controls=0&disablekb=1&playsinline=1&rel=0&iv_load_policy=3" ' +
+                'allow="autoplay; encrypted-media"></iframe>';
+        }
+        function player(id, title) {
+            return '<iframe src="' + YT + id + '?autoplay=1&rel=0&playsinline=1" title="' + title +
+                '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        }
+        var shows = [].slice.call(document.querySelectorAll(".nf_show"));
+        function stopOthers(keep) {   // silence the other series
+            shows.forEach(function (sh) { if (sh !== keep && sh._sound) reset(sh); });
+        }
+        function reset(show) {          // back to: muted trailer loop, no song playing
+            var box = show.querySelector(".nf_player");
+            box.innerHTML = ""; box.hidden = true;
+            show.querySelectorAll(".nf_song").forEach(function (s) { s.classList.remove("is-playing"); });
+            if (show._sound === "trailer") startLoop(show);
+            show._sound = null;
+        }
+        function startLoop(show) {
             var screen = show.querySelector(".nf_screen");
+            screen.innerHTML = loop(screen.getAttribute("data-trailer")) +
+                '<span class="nf_poster_tag" aria-hidden="true">Tráiler · sin sonido</span>';
+            show._loop = true;
+        }
+        // start each loop only when its series comes into view (saves data)
+        if ("IntersectionObserver" in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (en.isIntersecting) { io.unobserve(en.target); if (!en.target._sound) startLoop(en.target); }
+                });
+            }, { rootMargin: "200px 0px" });
+            shows.forEach(function (sh) { io.observe(sh); });
+        } else {
+            shows.forEach(startLoop);
+        }
+        shows.forEach(function (show) {
             show.addEventListener("click", function (e) {
                 var btn = e.target.closest("[data-video]");
                 if (!btn || !show.contains(btn)) return;
                 var id = btn.getAttribute("data-video");
-                screen.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + id +
-                    '?autoplay=1&rel=0" title="' + btn.getAttribute("data-label") +
-                    '" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+                stopOthers(show);
+                var box = show.querySelector(".nf_player");
+                if (btn.classList.contains("nf_trailer_btn")) {   // the real trailer, with sound
+                    reset(show);
+                    show.querySelector(".nf_screen").innerHTML = player(id, "Tráiler");
+                    show._sound = "trailer";
+                    if (typeof gtag === "function") gtag("event", "netflix_trailer", { video: id });
+                    return;
+                }
+                if (show._sound === "trailer" || !show._loop) startLoop(show);
+                box.innerHTML = '<p class="nf_player_h">Sonando: ' + btn.getAttribute("data-label") + '</p>' + '<div class="nf_player_v">' + player(id, btn.getAttribute("data-label")) + '</div>';
+                box.hidden = false;
+                show._sound = "song";
                 show.querySelectorAll(".nf_song").forEach(function (s) {
-                    s.classList.toggle("is-playing", s.getAttribute("data-video") === id);
+                    s.classList.toggle("is-playing", s === btn);
                 });
-                if (window.innerWidth <= 768) screen.scrollIntoView({ behavior: "smooth", block: "center" });
+                if (window.innerWidth <= 768) box.scrollIntoView({ behavior: "smooth", block: "center" });
                 if (typeof gtag === "function") gtag("event", "netflix_play", { video: id });
             });
         });

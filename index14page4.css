@@ -530,3 +530,20 @@ html body .nf_name { margin: 0 0 8px; padding: 0; font-size: 30px; line-height: 
     .nf_desc { font-size: 14px; line-height: 20px; }
     .nf_song_img { flex-basis: 84px; }
 }
+
+/* ===== change 69: the trailer loops with no sound, the song plays under the songs ===== */
+.nf_poster { position: absolute; inset: 0; cursor: default; }
+.nf_poster img { filter: brightness(.8); }
+.nf_poster:hover img { transform: none; filter: brightness(.8); }
+.nf_screen iframe.nf_loop {
+    pointer-events: none;            /* it's scenery, not a player */
+    /* zoom a little so YouTube's title bar and logo fall outside the frame */
+    inset: auto; top: -12%; left: -12%; width: 124%; height: 124%;
+}
+.nf_screen .nf_poster_tag { z-index: 2; pointer-events: none; }
+.nf_player { margin: 0 0 14px; }
+.nf_player[hidden] { display: none; }
+.nf_player_h { margin: 0 0 6px; font-size: 13px; font-weight: 700; color: #f959ff; }
+.nf_player_v { position: relative; max-width: 360px; aspect-ratio: 16 / 9; border-radius: 8px; overflow: hidden; background: #000; }
+.nf_player_v iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.nf_trailer_btn { margin-top: 0; }
