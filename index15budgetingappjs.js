@@ -3608,7 +3608,7 @@ function renderVisualMatrix() {
 
 // --- KEYBOARD LISTENER FOR DELETE / SUPR KEY / COPY / PASTE ---
 document.addEventListener('keydown', (e) => {
-    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
+    const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName) || document.activeElement.isContentEditable;
 
     if ((e.key === 'Delete' || e.key === 'Supr') && !isTyping) {
         if (selectedBlockReference) {
@@ -3630,6 +3630,15 @@ document.addEventListener('keydown', (e) => {
         const data = getSelectedBlockData();
         if (data) {
             clipboardBlockData = data;
+            e.preventDefault();
+        }
+    }
+
+    if (!isTyping && ctrlOrCmd && e.key.toLowerCase() === 'x' && selectedBlockReference) { // #83 Cut
+        const data = getSelectedBlockData();
+        if (data) {
+            clipboardBlockData = data;
+            deleteBlock(selectedBlockReference.dateKey, selectedBlockReference.index);
             e.preventDefault();
         }
     }
@@ -3737,6 +3746,7 @@ function pasteBlockToCalendar(targetDate, startHour, startMinutes) {
         timeRange: `${String(startHour).padStart(2, '0')}:${String(startMinutes).padStart(2, '0')} to ${String(Math.floor(totalEndMins / 60)).padStart(2, '0')}:${String(totalEndMins % 60).padStart(2, '0')}`,
         type: clipboardBlockData.type || 'actual'
     };
+    if (clipboardBlockData.untimed) newBlock.untimed = true;
 
     if (!timeData[targetDate]) timeData[targetDate] = [];
     timeData[targetDate].push(newBlock);
@@ -3746,7 +3756,7 @@ function pasteBlockToCalendar(targetDate, startHour, startMinutes) {
 }
 
 function pasteBlockToBacklog() {
-    backlogItems.push({
+    backlogItems.unshift({ // #80 new items on top
         id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         category: clipboardBlockData.category,
         name: clipboardBlockData.name,
@@ -3895,6 +3905,21 @@ function toggleContextBlockPlane() {
     const { dateKey, index } = contextBlockInfo;
     toggleBlockPlane(dateKey, index);
     closeBlockContextMenu();
+}
+
+// #83 Cut: takes the activity off the calendar and keeps it ready to
+// paste (Ctrl+V on a computer). On touch screens there is no paste
+// key, so it works like Move: drag a finger to the new spot.
+function cutContextBlock() {
+    if (!contextBlockInfo) return;
+    const { dateKey, index } = contextBlockInfo;
+    const item = timeData[dateKey] && timeData[dateKey][index];
+    if (!item) { closeBlockContextMenu(); return; }
+    const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+    if (isTouch) { moveContextBlock(); return; }
+    clipboardBlockData = { category: item.category, name: item.name, hours: getBlockDurationHours(item), type: item.type || 'actual', untimed: isUntimed(item) || undefined };
+    closeBlockContextMenu();
+    deleteBlock(dateKey, index);
 }
 
 function deleteContextBlock() {
@@ -4197,7 +4222,7 @@ function submitQuickAddModal() {
             timeData[dateVal].push({ category, name, hours, timeRange, type: modalEntryType, ...(modalEntryUntimed ? { untimed: true } : {}) });
             saveData();
         } else {
-            backlogItems.push({
+            backlogItems.unshift({ // #80 new items on top
                 id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
                 category,
                 name,
@@ -4217,7 +4242,7 @@ function submitQuickAddModal() {
                 pushUndoSnapshot();
                 const [item] = timeData[dateKey].splice(index, 1);
                 if (timeData[dateKey].length === 0) delete timeData[dateKey];
-                backlogItems.push({
+                backlogItems.unshift({ // #80 new items on top
                     id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
                     category,
                     name,
@@ -4819,7 +4844,7 @@ function addBacklogItem() {
     const name = nameInput.value.trim();
     const hours = parseFloat(hoursInput.value) || 1;
 
-    backlogItems.push({
+    backlogItems.unshift({ // #80 new items on top
         id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         category,
         name,
@@ -4850,7 +4875,7 @@ function addBoardItem() {
     const category = catInput.value.trim() || 'general';
     const name = nameInput.value.trim();
 
-    backlogItems.push({
+    backlogItems.unshift({ // #80 new items on top
         id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         category,
         name,
@@ -4949,7 +4974,7 @@ function sendCalendarBlockToBacklog(sourceDate, index, targetStatus) {
     const [item] = timeData[sourceDate].splice(index, 1);
     if (timeData[sourceDate].length === 0) delete timeData[sourceDate];
 
-    backlogItems.push({
+    backlogItems.unshift({ // #80 new items on top
         id: 'bl_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         category: item.category,
         name: item.name,
@@ -6339,10 +6364,10 @@ function placeMediaAtCaret(note, mediaBlock, caret) {
         note.blocks.splice(idx, 0, mediaBlock); // at the very start: right before the text
         focusBlock = tb;
     } else {
-        const before = text.slice(0, pos).replace(/\n$/, '');
-        const after = text.slice(pos).replace(/^\n/, '');
-        tb.content = before;
-        focusBlock = { id: genBlockId(), type: 'text', content: after };
+        const parts = richSplitBlock(tb, pos); // #84 keeps formatting on both sides
+        richSetBlock(tb, parts.before);
+        focusBlock = { id: genBlockId(), type: 'text', content: '' };
+        richSetBlock(focusBlock, parts.after);
         note.blocks.splice(idx + 1, 0, mediaBlock, focusBlock);
     }
     lastFocusedBlockId = focusBlock.id;
@@ -6350,7 +6375,7 @@ function placeMediaAtCaret(note, mediaBlock, caret) {
     renderNoteBlocks(note);
     scheduleNoteSave(note);
     if (typeof renderNotesList === 'function') renderNotesList();
-    const ta = document.querySelector(`textarea[data-block-id="${focusBlock.id}"]`);
+    const ta = document.querySelector(`.note-text-block[data-block-id="${focusBlock.id}"]`);
     if (ta) { ta.focus({ preventScroll: true }); try { ta.setSelectionRange(focusPos, focusPos); } catch (_) {} }
     return true;
 }
@@ -6624,8 +6649,16 @@ function releaseNoteRecordingStreamForGood(force) {
 function updateNoteRecordingTimerLabel() {
     if (!noteRecordingStartTime) return;
     const secs = Math.floor((Date.now() - noteRecordingStartTime) / 1000);
-    setVoiceStatus(`Recording… ${formatAudioDuration(secs)}`);
+    // #85 voice notes can be up to 5 minutes long; it stops and saves by itself at 5:00
+    if (secs >= MAX_VOICE_NOTE_SECONDS) {
+        stopNoteRecordingIfActive();
+        setTimeout(() => { if (!noteRecordingIsActive) setVoiceStatus('Saved – voice notes can be up to 5 minutes.'); }, 2500);
+        return;
+    }
+    const left = MAX_VOICE_NOTE_SECONDS - secs;
+    setVoiceStatus(`Recording… ${formatAudioDuration(secs)} / ${formatAudioDuration(MAX_VOICE_NOTE_SECONDS)}` + (left <= 30 ? ` · ${left}s left` : ''));
 }
+var MAX_VOICE_NOTE_SECONDS = 5 * 60;
 
 // Merges the captured PCM chunks into one WAV file - see the note on
 // noteRecordingAudioContext above for why WAV specifically (universal
@@ -6827,7 +6860,7 @@ function insertAudioBlockAfterFocus(note, dataUrl, durationSec, storagePath) {
     renderNoteBlocks(note);
     scheduleNoteSave(note);
 
-    const newTa = document.querySelector(`textarea[data-block-id="${newTextBlock.id}"]`);
+    const newTa = document.querySelector(`.note-text-block[data-block-id="${newTextBlock.id}"]`);
     if (newTa) newTa.focus({ preventScroll: true });
 }
 
@@ -7091,7 +7124,7 @@ async function deleteSelectedBlocks() {
 document.addEventListener('keydown', (e) => {
     if (selectedBlockIds.length === 0 || !currentNoteId) return;
     const active = document.activeElement;
-    const isTyping = active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT');
+    const isTyping = active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.isContentEditable);
     if (isTyping) return;
 
     if (e.key === 'Delete' || e.key === 'Backspace') {
@@ -7201,7 +7234,7 @@ function continueWritingBelow(note) {
     const last = blocks[blocks.length - 1];
 
     if (last && last.type === 'text') {
-        const ta = document.querySelector(`textarea[data-block-id="${last.id}"]`);
+        const ta = document.querySelector(`.note-text-block[data-block-id="${last.id}"]`);
         if (ta) {
             ta.focus({ preventScroll: true });
             const end = ta.value.length;
@@ -7216,11 +7249,12 @@ function continueWritingBelow(note) {
     lastFocusedBlockId = newBlock.id;
     renderNoteBlocks(note);
     scheduleNoteSave(note);
-    const ta = document.querySelector(`textarea[data-block-id="${newBlock.id}"]`);
+    const ta = document.querySelector(`.note-text-block[data-block-id="${newBlock.id}"]`);
     if (ta) ta.focus({ preventScroll: true });
 }
 
 function autoGrowTextarea(el) {
+    if (!el || el.tagName !== 'TEXTAREA') return; // #84 note text boxes grow on their own now
     // Grow without first collapsing the box: collapsing (height:auto) for a
     // moment made the page shift a little on phones while typing. Only when
     // the text got shorter is a real re-measure needed, and the scroll
@@ -7268,12 +7302,35 @@ function buildTextBlockEl(block, index) {
     wrap.appendChild(handle);
     setupBlockDragHandlers(wrap, handle, block);
 
-    const ta = document.createElement('textarea');
+    // #84 an editable box that keeps formatting (see RICH TEXT IN NOTES)
+    const ta = document.createElement('div');
     ta.className = 'note-text-block';
+    ta.contentEditable = 'true';
+    ta.spellcheck = true;
     ta.dataset.blockId = block.id;
-    ta.placeholder = index === 0 ? t('notes.writeHere') : '';
-    ta.value = block.content || '';
-    ta.rows = 1;
+    ta.dataset.placeholder = index === 0 ? t('notes.writeHere') : '';
+    ta.innerHTML = richBlockHtml(block);
+    makeRichEditable(ta);
+    richUpdateEmpty(ta);
+    // a tick box was tapped: check / uncheck it
+    ta.addEventListener('mousedown', (e) => { if (isRichCheck(e.target)) e.preventDefault(); });
+    ta.addEventListener('click', (e) => {
+        if (!isRichCheck(e.target)) return;
+        e.preventDefault();
+        e.target.setAttribute('data-c', e.target.getAttribute('data-c') === '1' ? '0' : '1');
+        richCommit(ta);
+    });
+    // pasted text comes in clean (no odd fonts or colors from other apps);
+    // pasted photos are still handled by the note's own paste handler
+    ta.addEventListener('paste', (e) => {
+        const cd = e.clipboardData;
+        if (!cd) return;
+        if ([...(cd.items || [])].some(it => it.kind === 'file' && it.type && it.type.startsWith('image/'))) return;
+        const txt = cd.getData('text/plain');
+        if (!txt) return;
+        e.preventDefault();
+        document.execCommand('insertText', false, txt);
+    });
 
     // Snapshots the note the moment you focus into a text block - not on
     // every keystroke, which would flood the small undo stack - so
@@ -7287,10 +7344,8 @@ function buildTextBlockEl(block, index) {
     // inserted at that spot (splitting the text there)
     const rememberCaret = () => { lastCaretInfo = { blockId: block.id, pos: ta.selectionStart }; };
     ['focus', 'click', 'keyup', 'select', 'input'].forEach(ev => ta.addEventListener(ev, rememberCaret));
-    ta.addEventListener('input', () => {
-        autoGrowTextarea(ta);
-        handleBlockTextEdited(block.id, ta.value);
-    });
+    ta.addEventListener('blur', () => { ta._lastSel = lastCaretInfo && lastCaretInfo.blockId === block.id ? [lastCaretInfo.pos, lastCaretInfo.pos] : null; });
+    ta.addEventListener('input', () => richCommit(ta));
     // Backspace right at the very start of a block merges it into the
     // end of the PREVIOUS block instead of doing nothing - the same way
     // pressing Backspace at the start of a line in any normal text
@@ -7302,13 +7357,13 @@ function buildTextBlockEl(block, index) {
     // and later deleted a photo or voice note in between (those each
     // drop a fresh text block after themselves to keep typing in).
     ta.addEventListener('keydown', (e) => {
+        if (richKeydown(e, ta)) return;
         if (e.key === 'Backspace' && ta.selectionStart === 0 && ta.selectionEnd === 0) {
             e.preventDefault();
             mergeTextBlockIntoPrevious(block.id);
         }
     });
 
-    requestAnimationFrame(() => autoGrowTextarea(ta));
     wrap.appendChild(ta);
 
     // Marks the paragraph being edited, so on phone its arrows/trash only
@@ -7723,7 +7778,7 @@ function insertDividerBlock() {
     scheduleNoteSave(note);
     renderNotesList();
 
-    const newTa = document.querySelector(`textarea[data-block-id="${focusBlockId}"]`);
+    const newTa = document.querySelector(`.note-text-block[data-block-id="${focusBlockId}"]`);
     if (newTa) {
         newTa.focus({ preventScroll: true });
         if (splitFocusId) newTa.setSelectionRange(0, 0); // land at the start of the text that used to continue right here
@@ -7751,7 +7806,7 @@ function splitFocusedTextBlockForInsert(note) {
     const block = note.blocks[idx];
     if (block.type !== 'text') return { insertAt: idx + 1, focusBlockId: null };
 
-    const ta = document.querySelector(`textarea[data-block-id="${block.id}"]`);
+    const ta = document.querySelector(`.note-text-block[data-block-id="${block.id}"]`);
     if (!ta || document.activeElement !== ta || typeof ta.selectionStart !== 'number') {
         return { insertAt: idx + 1, focusBlockId: null };
     }
@@ -7764,10 +7819,10 @@ function splitFocusedTextBlockForInsert(note) {
         return { insertAt: pos <= 0 ? idx : idx + 1, focusBlockId: null };
     }
 
-    const before = content.slice(0, pos);
-    const after = content.slice(pos);
-    block.content = before;
-    const afterBlock = { id: genBlockId(), type: 'text', content: after };
+    const parts = richSplitBlock(block, pos); // #84 keeps formatting on both sides
+    richSetBlock(block, parts.before);
+    const afterBlock = { id: genBlockId(), type: 'text', content: '' };
+    richSetBlock(afterBlock, parts.after);
     note.blocks.splice(idx + 1, 0, afterBlock);
     return { insertAt: idx + 1, focusBlockId: afterBlock.id };
 }
@@ -7805,7 +7860,7 @@ function insertImageBlockAfterFocus(note, dataUrl, storagePath) {
     scheduleNoteSave(note);
     renderNotesList();
 
-    const newTa = document.querySelector(`textarea[data-block-id="${newTextBlock.id}"]`);
+    const newTa = document.querySelector(`.note-text-block[data-block-id="${newTextBlock.id}"]`);
     if (newTa) newTa.focus({ preventScroll: true });
 }
 
@@ -8226,13 +8281,13 @@ function mergeTextBlockIntoPrevious(blockId) {
     const currentBlock = note.blocks[idx];
 
     const mergePoint = (prevBlock.content || '').length;
-    prevBlock.content = (prevBlock.content || '') + (currentBlock.content || '');
+    richSetBlock(prevBlock, richJoin(prevBlock, currentBlock)); // #84 keeps formatting
     note.blocks.splice(idx, 1);
     scheduleNoteSave(note);
     renderNoteBlocks(note);
 
     requestAnimationFrame(() => {
-        const ta = document.querySelector(`textarea.note-text-block[data-block-id="${prevBlock.id}"]`);
+        const ta = document.querySelector(`.note-text-block[data-block-id="${prevBlock.id}"]`);
         if (ta) {
             ta.focus({ preventScroll: true });
             ta.selectionStart = ta.selectionEnd = mergePoint;
@@ -8726,8 +8781,10 @@ function renderNotesList() {
     //  - inside a notebook: by number/title (1, 2, 3 ... 10 - real number order)
     //  - All notes: most recently used first (opened or edited)
     if (activeNotebookFilter) {
+        // #76 newest first: highest number at the top, the first one at the bottom
         visibleNotes = [...visibleNotes].sort((a, b) =>
-            (a.title || 'Untitled note').localeCompare(b.title || 'Untitled note', undefined, { sensitivity: 'base', numeric: true })
+            (b.title || 'Untitled note').localeCompare(a.title || 'Untitled note', undefined, { sensitivity: 'base', numeric: true })
+            || ((b.createdAt || 0) - (a.createdAt || 0))
         );
     } else {
         const opened = getNotesLastOpenedMap();
@@ -8735,6 +8792,7 @@ function renderNotesList() {
         visibleNotes = [...visibleNotes].sort((a, b) => used(b) - used(a));
     }
     const lastOpenedId = (() => { try { return localStorage.getItem('lastOpenedNoteId'); } catch (_) { return null; } })();
+    const openedMapForList = getNotesLastOpenedMap(); // #77
 
     if (badge) badge.innerText = visibleNotes.length;
     renderNotesListLabel(visibleNotes.length);
@@ -8793,6 +8851,9 @@ function renderNotesList() {
         }
 
         const dateLabel = new Date(note.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        // #77 when this note was last opened (date + hour)
+        const openedAt = (openedMapForList || {})[note.id];
+        const openedLabel = openedAt ? new Date(openedAt).toLocaleString(currentLang === 'es' ? 'es' : undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
         const voiceCount = getNoteVoiceCount(note);
         const voiceBadge = voiceCount > 0
             ? `<div class="note-list-item-voice-badge">🎙️ ${voiceCount} voice note${voiceCount > 1 ? 's' : ''}</div>`
@@ -8815,7 +8876,8 @@ function renderNotesList() {
 
         item.innerHTML = `
             <div class="note-list-item-title">${formatNoteListTitle(note.title)}</div>
-            ${note.id === lastOpenedId ? '<div class="note-list-item-last-opened">Last opened</div>' : ''}
+            ${note.id === lastOpenedId ? `<div class="note-list-item-last-opened">${currentLang === 'es' ? 'Última abierta' : 'Last opened'}</div>` : ''}
+            ${openedLabel ? `<div class="note-list-item-opened-at">👁 ${currentLang === 'es' ? 'Abierta' : 'Opened'} ${escapeHtml(openedLabel)}</div>` : ''}
             <div class="note-list-item-preview">${escapeHtml(getNotePreviewText(note))}</div>
             ${voiceBadge}
             ${photoBadge}
@@ -9765,7 +9827,7 @@ window.addEventListener('beforeunload', (e) => {
 // move on, rather than ever interrupting a live edit.
 function isActivelyTypingSomewhere() {
     const active = document.activeElement;
-    return !!(active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT'));
+    return !!(active && (active.tagName === 'TEXTAREA' || active.tagName === 'INPUT' || active.isContentEditable));
 }
 
 // (The 20-second background cloud poll was removed: it was the source of
@@ -11732,7 +11794,7 @@ function enableHoldToMoveBlock(wrap, target, block, shouldIgnore) {
             splitTarget = null;
             let y = null;
             for (const el of list) { // over a multi-line text block: between its lines
-                const ta = el.querySelector && el.querySelector('textarea.note-text-block');
+                const ta = el.querySelector && el.querySelector('.note-text-block');
                 if (!ta) continue;
                 const r = el.getBoundingClientRect();
                 if (lastY < r.top || lastY > r.bottom) continue;
@@ -11868,6 +11930,23 @@ function keepBlockAtScreenY(blockId, screenY) {
 // where the block ends. Uses an invisible copy styled like the textarea.
 function textLineBoundaries(ta) {
     const cs = getComputedStyle(ta);
+    if (ta.isContentEditable) { // #84
+        const text = ta.value;
+        const starts = [0];
+        for (let i = 0; i < text.length; i++) if (text[i] === '\n') starts.push(i + 1);
+        const box = ta.getBoundingClientRect();
+        const out = starts.map(p => {
+            const pt = richPointAt(ta, p);
+            const r = document.createRange();
+            let rect = null;
+            try { r.setStart(pt.node, pt.offset); r.collapse(true); rect = r.getClientRects()[0]; } catch (e) {}
+            if (!rect || (!rect.top && !rect.height)) { const el = pt.node.nodeType === 1 ? pt.node : pt.node.parentElement; rect = el.getBoundingClientRect(); }
+            return rect.top;
+        });
+        out[0] = box.top + parseFloat(cs.paddingTop || 0);
+        out.push(box.bottom - parseFloat(cs.paddingBottom || 0));
+        return out;
+    }
     const mirror = document.createElement('div');
     ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'lineHeight', 'paddingTop', 'paddingBottom', 'paddingLeft', 'paddingRight', 'textTransform', 'wordSpacing'].forEach(k => { mirror.style[k] = cs[k]; });
     Object.assign(mirror.style, { position: 'absolute', visibility: 'hidden', left: '-9999px', top: '0', width: ta.clientWidth + 'px', boxSizing: 'border-box', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', wordBreak: 'break-word' });
@@ -11897,10 +11976,10 @@ function moveNoteBlockIntoText(blockId, textBlockId, line, dropY) {
     if (ti === -1) { note.blocks.splice(from, 0, moved); renderNoteBlocks(note); return; }
     const textBlock = note.blocks[ti];
     const lines = (textBlock.content || '').split('\n');
-    const before = lines.slice(0, line).join('\n');
-    const after = lines.slice(line).join('\n');
-    const afterBlock = { id: genBlockId(), type: 'text', content: after };
-    textBlock.content = before;
+    const parts = richSplitBlock(textBlock, lines.slice(0, line).join('\n').length + 1); // #84
+    const afterBlock = { id: genBlockId(), type: 'text', content: '' };
+    richSetBlock(afterBlock, parts.after);
+    richSetBlock(textBlock, parts.before);
     note.blocks.splice(ti + 1, 0, moved, afterBlock);
     scheduleNoteSave(note);
     renderNoteBlocks(note);
@@ -12856,3 +12935,562 @@ function readAddPriority(id) {
 }
 document.addEventListener('DOMContentLoaded', updateSortButtons);
 try { updateSortButtons(); } catch (_) {}
+
+
+// =========================================================
+// #79 INSIGHTS CHARTS (Stats tab): simple bar charts built from the
+// activities, following the same period + search as "How often".
+// Tap a category bar to look only at that category.
+// =========================================================
+let insightsMetric = 'hours';
+function setInsightsMetric(m) {
+    insightsMetric = m;
+    document.querySelectorAll('[data-ins-metric]').forEach(b => b.classList.toggle('active', b.dataset.insMetric === m));
+    renderInsightCharts();
+}
+function insightsFilterCategory(cat) {
+    const inp = document.getElementById('insights-search');
+    if (!inp) return;
+    inp.value = (inp.value.trim().toLowerCase() === cat.toLowerCase()) ? '' : cat;
+    renderActivityInsights();
+}
+function renderInsightCharts() {
+    const box = document.getElementById('insights-charts');
+    if (!box) return;
+    const es = currentLang === 'es';
+    const DAY = 86400000;
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let start;
+    if (insightsRange === 'year') start = new Date(today.getFullYear(), 0, 1);
+    else if (insightsRange === 'all') start = null;
+    else start = new Date(today.getTime() - insightsRange * DAY);
+    const q = ((document.getElementById('insights-search') || {}).value || '').trim().toLowerCase();
+    const useHours = insightsMetric === 'hours';
+
+    const rows = [];
+    Object.keys(timeData || {}).forEach(dateKey => {
+        const p = dateKey.split('-'); if (p.length !== 3) return;
+        const d = new Date(+p[0], +p[1] - 1, +p[2]);
+        if ((start && d < start) || d > today) return;
+        (timeData[dateKey] || []).forEach(b => {
+            if (b.type === 'projected') return;
+            const cat = (b.category || 'General').trim();
+            if (q && !cat.toLowerCase().includes(q) && !(b.name || '').toLowerCase().includes(q)) return;
+            const m = String(b.timeRange || '').match(/^(\d{1,2}):(\d{2})/);
+            rows.push({ d, cat, val: useHours ? countedHours(b) : 1, hour: m ? +m[1] : null });
+        });
+    });
+
+    if (!rows.length || !rows.some(r => r.val > 0)) {
+        box.innerHTML = `<div class="ins-empty">${es ? 'Nada que mostrar en este periodo.' : 'Nothing to show for this period yet.'}${useHours && rows.length ? (es ? ' Prueba con "Veces".' : ' Try "Times".') : ''}</div>`;
+        return;
+    }
+    const fmt = (v) => { const n = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10; return useHours ? n + 'h' : String(n); };
+    const unit = useHours ? (es ? 'horas' : 'hours') : (es ? 'veces' : 'times');
+    const sum = (arr) => arr.reduce((t, r) => t + r.val, 0);
+
+    // 1) Over time: weeks for 3 months, months otherwise
+    const timeBuckets = [];
+    if (insightsRange !== 'year' && insightsRange !== 'all') {
+        const monday = new Date(today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+        for (let i = 12; i >= 0; i--) {
+            const s0 = new Date(monday.getTime() - i * 7 * DAY), e0 = new Date(s0.getTime() + 7 * DAY);
+            const prev = timeBuckets[timeBuckets.length - 1];
+            const newMonth = !prev || prev.s.getMonth() !== s0.getMonth();
+            timeBuckets.push({ label: newMonth ? s0.toLocaleDateString(es ? 'es' : undefined, { month: 'short', day: 'numeric' }) : String(s0.getDate()), s: s0, e: e0 });
+        }
+    } else {
+        let first = start || rows.reduce((m, r) => r.d < m ? r.d : m, today);
+        first = new Date(first.getFullYear(), first.getMonth(), 1);
+        const months = [];
+        for (let d = new Date(first); d <= today; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(new Date(d));
+        months.slice(-24).forEach(s0 => timeBuckets.push({ label: s0.toLocaleDateString(es ? 'es' : undefined, { month: 'short' }) + (months.length > 12 ? " '" + String(s0.getFullYear()).slice(2) : ''), s: s0, e: new Date(s0.getFullYear(), s0.getMonth() + 1, 1) }));
+    }
+    timeBuckets.forEach(b => { b.v = sum(rows.filter(r => r.d >= b.s && r.d < b.e)); });
+
+    // 2) Days of the week (Mon..Sun)
+    const dayNames = es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const dayFull = es ? ['los lunes', 'los martes', 'los miércoles', 'los jueves', 'los viernes', 'los sábados', 'los domingos'] : ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
+    const dow = dayNames.map((label, i) => ({ label, v: sum(rows.filter(r => (r.d.getDay() + 6) % 7 === i)) }));
+
+    // 3) Time of day
+    const parts = es
+        ? [['Mañana', 5, 12, 'en la mañana'], ['Tarde', 12, 18, 'en la tarde'], ['Noche', 18, 23, 'en la noche'], ['Madrugada', 23, 5, 'en la madrugada']]
+        : [['Morning', 5, 12, 'in the morning'], ['Afternoon', 12, 18, 'in the afternoon'], ['Evening', 18, 23, 'in the evening'], ['Night', 23, 5, 'at night']];
+    const inPart = (h, a, b) => a < b ? (h >= a && h < b) : (h >= a || h < b);
+    const tod = parts.map(([label, a, b, phrase]) => ({ label, phrase, v: sum(rows.filter(r => r.hour !== null && inPart(r.hour, a, b))) }));
+
+    // 4) Top categories
+    const catMap = {};
+    rows.forEach(r => { const k = r.cat.toLowerCase(); (catMap[k] = catMap[k] || { cat: r.cat, v: 0 }).v += r.val; });
+    const cats = Object.values(catMap).filter(c => c.v > 0).sort((a, b) => b.v - a.v);
+
+    const maxOf = (arr) => Math.max(...arr.map(x => x.v), 0) || 1;
+    const vBars = (arr, highlightLast) => {
+        const mx = maxOf(arr);
+        return `<div class="ins-vbars">${arr.map((x, i) => `
+            <div class="ins-vbar-col" title="${escapeHtml(x.label)}: ${fmt(x.v)}">
+                <div class="ins-vbar-val">${x.v ? fmt(x.v) : ''}</div>
+                <div class="ins-vbar-track"><div class="ins-vbar${x.v === mx && x.v > 0 ? ' top' : ''}${highlightLast && i === arr.length - 1 ? ' now' : ''}" style="height:${Math.round(x.v / mx * 100)}%"></div></div>
+                <div class="ins-vbar-label">${escapeHtml(x.label)}</div>
+            </div>`).join('')}</div>`;
+    };
+    const best = (arr) => arr.reduce((m, x) => x.v > m.v ? x : m, arr[0]);
+
+    // one-line takeaways
+    const total = sum(rows);
+    const nonZero = timeBuckets.filter(b => b.v > 0);
+    const avg = timeBuckets.length ? total / timeBuckets.length : 0;
+    const per = (insightsRange === 'year' || insightsRange === 'all') ? (es ? 'por mes' : 'a month') : (es ? 'por semana' : 'a week');
+    const lastB = timeBuckets[timeBuckets.length - 1], prevB = timeBuckets[timeBuckets.length - 2];
+    let trend = '';
+    if (prevB && (lastB.v || prevB.v)) {
+        trend = lastB.v > prevB.v ? (es ? ' · subiendo ↑' : ' · going up ↑') : lastB.v < prevB.v ? (es ? ' · bajando ↓' : ' · going down ↓') : '';
+    }
+    const bDow = best(dow), bTod = best(tod);
+    const bDowIdx = dow.indexOf(bDow);
+
+    const title = q ? `“${escapeHtml(q)}”` : (es ? 'Todo' : 'Everything');
+    box.innerHTML = `
+        <div class="ins-chart-card">
+            <div class="ins-chart-head"><span>${es ? 'En el tiempo' : 'Over time'}</span><span class="ins-chart-sub">${title}</span></div>
+            <div class="ins-takeaway">${es ? 'Promedio' : 'Average'} <b>${fmt(avg)}</b> ${per}${trend}${nonZero.length ? '' : ''}</div>
+            ${vBars(timeBuckets, true)}
+        </div>
+        <div class="ins-chart-row">
+            <div class="ins-chart-card">
+                <div class="ins-chart-head"><span>${es ? 'Qué días' : 'Which days'}</span></div>
+                <div class="ins-takeaway">${bDow.v ? (es ? `Más ${dayFull[bDowIdx]}` : `Most on ${dayFull[bDowIdx]}`) : '—'}</div>
+                ${vBars(dow)}
+            </div>
+            <div class="ins-chart-card">
+                <div class="ins-chart-head"><span>${es ? 'A qué hora' : 'What time'}</span></div>
+                <div class="ins-takeaway">${bTod.v ? (es ? `Sobre todo ${bTod.phrase}` : `Mostly ${bTod.phrase}`) : '—'}</div>
+                ${vBars(tod)}
+            </div>
+        </div>
+        ${cats.length > 1 || !q ? `<div class="ins-chart-card">
+            <div class="ins-chart-head"><span>${es ? 'En qué' : 'On what'}</span><span class="ins-chart-sub">${es ? 'toca una barra para ver solo esa' : 'tap a bar to see only that one'}</span></div>
+            <div class="ins-hbars">${cats.slice(0, 8).map(c => `
+                <button type="button" class="ins-hbar-row" onclick="insightsFilterCategory(${escapeHtml(JSON.stringify(c.cat))})">
+                    <span class="ins-hbar-name">${escapeHtml(c.cat)}</span>
+                    <span class="ins-hbar-track"><span class="ins-hbar" style="width:${Math.max(2, Math.round(c.v / cats[0].v * 100))}%; background:${getCategoryColor(c.cat)}"></span></span>
+                    <span class="ins-hbar-val">${fmt(c.v)} <small>${Math.round(c.v / total * 100)}%</small></span>
+                </button>`).join('')}</div>
+        </div>` : ''}
+    `;
+}
+// draw the charts whenever "How often" is redrawn (period / search changes, data changes)
+(function () {
+    const orig = renderActivityInsights;
+    renderActivityInsights = function () { const r = orig.apply(this, arguments); try { renderInsightCharts(); } catch (e) { console.warn('charts', e); } return r; };
+})();
+
+// =========================================================
+// #84 RICH TEXT IN NOTES (bold, italic, headings, lists, checklist...)
+// Each text block is now an editable box that keeps formatting. The
+// formatted version is saved in block.html; block.content always keeps
+// the same text as plain text, so search, previews, download, copy and
+// WhatsApp keep working exactly as before.
+// =========================================================
+const RICH_BLOCK_TAGS = new Set(['DIV', 'P', 'H1', 'H2', 'H3', 'BLOCKQUOTE', 'UL', 'OL', 'LI']);
+const RICH_ALLOWED = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'S', 'STRIKE', 'DEL', 'MARK', 'SPAN', 'FONT', 'BR', ...RICH_BLOCK_TAGS]);
+
+function richEscape(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function richTextToHtml(text) {
+    if (!text) return '';
+    return text.split('\n').map(l => `<div>${l ? richEscape(l) : '<br>'}</div>`).join('');
+}
+function isRichCheck(n) { return n && n.nodeType === 1 && n.classList && n.classList.contains('nchk'); }
+
+// Keeps only simple formatting (no scripts, links or odd styles)
+function richSanitize(html) {
+    const tpl = document.createElement('template');
+    tpl.innerHTML = html || '';
+    const clean = (parent) => {
+        [...parent.childNodes].forEach(n => {
+            if (n.nodeType === 3) return;
+            if (n.nodeType !== 1) { n.remove(); return; }
+            clean(n);
+            if (!RICH_ALLOWED.has(n.tagName)) { n.replaceWith(...n.childNodes); return; }
+            const color = n.style ? n.style.color : '';
+            const bg = n.style ? (n.style.backgroundColor) : '';
+            const fontColor = n.tagName === 'FONT' ? n.getAttribute('color') : '';
+            const chk = isRichCheck(n), checked = n.getAttribute('data-c') === '1';
+            [...n.attributes].forEach(a => n.removeAttribute(a.name));
+            if (chk) { n.className = 'nchk'; n.setAttribute('contenteditable', 'false'); n.setAttribute('data-c', checked ? '1' : '0'); n.textContent = ''; return; }
+            if (color && /^[#a-z0-9(),.\s%]+$/i.test(color)) n.style.color = color;
+            if (bg && bg !== 'transparent' && !/rgba\(0, 0, 0, 0\)/.test(bg) && /^[#a-z0-9(),.\s%]+$/i.test(bg)) n.style.backgroundColor = bg;
+            if (fontColor && /^[#a-z0-9]+$/i.test(fontColor)) n.setAttribute('color', fontColor);
+            if ((n.tagName === 'SPAN' || n.tagName === 'FONT') && !n.attributes.length) n.replaceWith(...n.childNodes);
+        });
+    };
+    clean(tpl.content);
+    const div = document.createElement('div');
+    div.appendChild(tpl.content);
+    return div.innerHTML;
+}
+
+// Walks the box in reading order and turns it into plain text. Also
+// remembers where each piece of text sits, so a cursor position in the
+// plain text can be found again in the box (and the other way round).
+function richWalk(root) {
+    let out = '';
+    let started = false, justEntered = false, pendingBreak = false;
+    const marks = []; // {pos, node, offset, kind}
+    const emit = (s) => {
+        if (pendingBreak && started && !out.endsWith('\n')) out += '\n';
+        pendingBreak = false; justEntered = false; started = true;
+        out += s;
+    };
+    const visit = (node) => {
+        if (node.nodeType === 3) {
+            const txt = node.nodeValue.replace(/​/g, '');
+            if (pendingBreak && started && !out.endsWith('\n')) out += '\n';
+            pendingBreak = false;
+            if (txt.length) { justEntered = false; started = true; }
+            marks.push({ pos: out.length, end: out.length + node.nodeValue.length, node, kind: 'text', zw: txt.length !== node.nodeValue.length });
+            out += txt;
+            return;
+        }
+        if (node.nodeType !== 1) return;
+        if (isRichCheck(node)) {
+            marks.push({ pos: out.length, node: node.parentNode, offset: [...node.parentNode.childNodes].indexOf(node), kind: 'pt' });
+            emit(node.getAttribute('data-c') === '1' ? '☑ ' : '☐ ');
+            return;
+        }
+        if (node.tagName === 'BR') {
+            const last = !node.nextSibling && node.parentNode !== root;
+            const lastInRoot = !node.nextSibling && node.parentNode === root;
+            if (last || lastInRoot) { if (!started) started = true; return; }
+            emit('\n');
+            marks.push({ pos: out.length, node: node.parentNode, offset: [...node.parentNode.childNodes].indexOf(node) + 1, kind: 'pt' });
+            justEntered = true;
+            return;
+        }
+        const isBlock = node !== root && RICH_BLOCK_TAGS.has(node.tagName);
+        if (isBlock) {
+            if (started && !justEntered) out += '\n';
+            started = true; justEntered = true; pendingBreak = false;
+            marks.push({ pos: out.length, node, offset: 0, kind: 'pt' });
+            if (node.tagName === 'LI') {
+                const ol = node.parentNode && node.parentNode.tagName === 'OL';
+                const n = ol ? [...node.parentNode.children].filter(c => c.tagName === 'LI').indexOf(node) + 1 : 0;
+                out += ol ? n + '. ' : '• ';
+                marks.push({ pos: out.length, node, offset: 0, kind: 'pt' });
+            }
+        }
+        [...node.childNodes].forEach(visit);
+        if (isBlock) { justEntered = false; pendingBreak = true; }
+    };
+    visit(root);
+    return { text: out, marks };
+}
+function richTextOf(root) { return richWalk(root).text; }
+
+// Plain-text position -> a spot inside the box
+function richPointAt(root, pos) {
+    const { marks } = richWalk(root);
+    let best = { node: root, offset: 0 };
+    for (const m of marks) {
+        if (m.pos > pos) break;
+        if (m.kind === 'text') {
+            const len = m.node.nodeValue.replace(/​/g, '').length;
+            if (pos <= m.pos + len) best = { node: m.node, offset: Math.min(m.node.nodeValue.length, pos - m.pos) };
+            else best = { node: m.node, offset: m.node.nodeValue.length };
+        } else best = { node: m.node, offset: m.offset };
+    }
+    return best;
+}
+
+// Cursor (or selection edge) inside the box -> plain-text position
+function richOffsetOf(root, node, offset) {
+    try {
+        const r = document.createRange();
+        r.setStart(root, 0);
+        r.setEnd(node, offset);
+        const tmp = document.createElement('div');
+        tmp.appendChild(r.cloneContents());
+        return richTextOf(tmp).length;
+    } catch (e) { return 0; }
+}
+
+// Splits a block's formatted text at a plain-text position. Returns the
+// two halves as {html, text}.
+function richSplitBlock(block, pos) {
+    const root = document.createElement('div');
+    root.innerHTML = richBlockHtml(block);
+    const p = richPointAt(root, pos);
+    const r = document.createRange();
+    r.setStart(p.node, p.offset);
+    r.setEnd(root, root.childNodes.length);
+    const frag = r.extractContents();
+    const afterDiv = document.createElement('div');
+    afterDiv.appendChild(frag);
+    // drop empty leftover lines at the cut
+    const trimEdge = (el, fromEnd) => {
+        let n = fromEnd ? el.lastChild : el.firstChild;
+        while (n && ((n.nodeType === 3 && !n.nodeValue.trim()) || (n.nodeType === 1 && !isRichCheck(n) && !n.querySelector('.nchk') && !n.textContent.trim() && n.tagName !== 'BR' && RICH_BLOCK_TAGS.has(n.tagName)))) {
+            const next = fromEnd ? n.previousSibling : n.nextSibling; n.remove(); n = next;
+        }
+    };
+    trimEdge(root, true); trimEdge(afterDiv, false);
+    return { before: { html: root.innerHTML, text: richTextOf(root) }, after: { html: afterDiv.innerHTML, text: richTextOf(afterDiv) } };
+}
+function richBlockHtml(block) {
+    if (block.html != null) return richSanitize(block.html);
+    return richTextToHtml(block.content || '');
+}
+function richSetBlock(block, part) {
+    block.content = part.text;
+    if (part.html && /<(b|strong|i|em|u|s|strike|del|mark|span|font|h1|h2|h3|blockquote|ul|ol)\b/i.test(part.html)) block.html = part.html;
+    else delete block.html;
+}
+
+// Makes the editable box behave like the old text box for the rest of
+// the notes code (value, selectionStart, setSelectionRange...)
+function makeRichEditable(el) {
+    const selOffsets = () => {
+        const sel = window.getSelection();
+        if (!sel || sel.rangeCount === 0 || !el.contains(sel.anchorNode)) return null;
+        const r = sel.getRangeAt(0);
+        return [richOffsetOf(el, r.startContainer, r.startOffset), richOffsetOf(el, r.endContainer, r.endOffset)];
+    };
+    Object.defineProperty(el, 'value', { get() { return richTextOf(el); } });
+    Object.defineProperty(el, 'selectionStart', {
+        get() { const s = selOffsets(); return s ? s[0] : (el._lastSel ? el._lastSel[0] : 0); },
+        set(v) { el.setSelectionRange(v, v); }
+    });
+    Object.defineProperty(el, 'selectionEnd', {
+        get() { const s = selOffsets(); return s ? s[1] : (el._lastSel ? el._lastSel[1] : 0); },
+        set(v) { el.setSelectionRange(v, v); }
+    });
+    el.setSelectionRange = (a, b) => {
+        const pa = richPointAt(el, a), pb = richPointAt(el, b == null ? a : b);
+        const r = document.createRange();
+        try { r.setStart(pa.node, pa.offset); r.setEnd(pb.node, pb.offset); } catch (e) { r.selectNodeContents(el); r.collapse(false); }
+        const sel = window.getSelection();
+        sel.removeAllRanges(); sel.addRange(r);
+    };
+}
+
+function richUpdateEmpty(el) {
+    el.classList.toggle('is-empty', !el.textContent.replace(/​/g, '').trim() && !el.querySelector('.nchk, li'));
+}
+
+// Saves what's in the box back into the note (formatted + plain text)
+function richCommit(el) {
+    const id = el.dataset.blockId;
+    const note = notesData.find(n => n.id === currentNoteId);
+    const block = note && note.blocks.find(b => b.id === id);
+    if (!block) return;
+    richSetBlock(block, { html: richSanitize(el.innerHTML), text: richTextOf(el) });
+    richUpdateEmpty(el);
+    scheduleNoteSave(note);
+}
+
+// --- Toolbar buttons ---
+var richLastEditor = null;
+var richSavedRange = null;
+document.addEventListener('selectionchange', () => {
+    const sel = window.getSelection();
+    if (!sel || sel.rangeCount === 0) return;
+    const n = sel.anchorNode;
+    const ed = n && (n.nodeType === 1 ? n : n.parentElement)?.closest?.('.note-text-block[contenteditable="true"]');
+    if (ed) { richLastEditor = ed; richSavedRange = sel.getRangeAt(0).cloneRange(); updateRichToolbarState(); }
+});
+function richRestore() {
+    const ed = richLastEditor;
+    if (!ed || !document.body.contains(ed)) {
+        // nothing chosen yet: use the last text block of the note
+        const all = document.querySelectorAll('#note-blocks-container .note-text-block[contenteditable="true"]');
+        if (!all.length) return null;
+        const last = all[all.length - 1];
+        last.focus({ preventScroll: true });
+        const r = document.createRange(); r.selectNodeContents(last); r.collapse(false);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        richLastEditor = last;
+        return last;
+    }
+    if (document.activeElement === ed) return ed; // still typing here: the cursor is already right
+    ed.focus({ preventScroll: true });
+    if (richSavedRange && ed.contains(richSavedRange.startContainer)) {
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(richSavedRange);
+    }
+    return ed;
+}
+function richCurrentLine(ed) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount) return null;
+    let n = sel.anchorNode;
+    while (n && n !== ed) {
+        if (n.nodeType === 1 && RICH_BLOCK_TAGS.has(n.tagName) && n.tagName !== 'UL' && n.tagName !== 'OL') return n;
+        n = n.parentNode;
+    }
+    return null;
+}
+function noteFormat(cmd, arg) {
+    const ed = richRestore();
+    if (!ed) return;
+    const keepX = window.scrollX, keepY = window.scrollY;
+    const scroller = (typeof findScrollParent === 'function') ? findScrollParent(ed) : null;
+    const keepInner = scroller ? scroller.scrollTop : 0;
+    document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor');
+    if (cmd === 'heading') {
+        const line = richCurrentLine(ed);
+        document.execCommand('formatBlock', false, line && line.tagName === arg ? 'DIV' : arg);
+    } else if (cmd === 'quote') {
+        const line = richCurrentLine(ed);
+        const q = line && line.closest('blockquote');
+        if (q && ed.contains(q)) document.execCommand('formatBlock', false, 'DIV');
+        else document.execCommand('formatBlock', false, 'BLOCKQUOTE');
+    } else if (cmd === 'hiliteColor') {
+        const cur = document.queryCommandValue('backColor');
+        const on = cur && !/rgba\(0, 0, 0, 0\)|transparent/.test(cur) && cur !== 'rgb(255, 255, 255)';
+        document.execCommand('hiliteColor', false, on ? 'transparent' : (arg || '#fff3a3'));
+    } else if (cmd === 'check') {
+        richToggleChecklist(ed);
+    } else if (cmd === 'clear') {
+        document.execCommand('removeFormat');
+        const line = richCurrentLine(ed);
+        if (line && /^(H1|H2|H3|BLOCKQUOTE)$/.test(line.tagName)) document.execCommand('formatBlock', false, 'DIV');
+    } else {
+        document.execCommand(cmd, false, arg || null);
+    }
+    richCommit(ed);
+    if (scroller && scroller.scrollTop !== keepInner) scroller.scrollTop = keepInner;
+    if (window.scrollX !== keepX || window.scrollY !== keepY) window.scrollTo(keepX, keepY);
+    updateRichToolbarState();
+    closeNoteTextColors();
+}
+
+// Checklist: puts a tick box at the start of the line (or removes it)
+function richToggleChecklist(ed) {
+    let line = richCurrentLine(ed);
+    if (!line) {
+        // text sitting straight in the box: wrap the current line in its own line first
+        document.execCommand('formatBlock', false, 'DIV');
+        line = richCurrentLine(ed);
+        if (!line) return;
+    }
+    const first = line.firstChild;
+    if (isRichCheck(first)) {
+        first.remove();
+        if (line.firstChild && line.firstChild.nodeType === 3) line.firstChild.nodeValue = line.firstChild.nodeValue.replace(/^ /, '');
+        return;
+    }
+    const box = document.createElement('span');
+    box.className = 'nchk'; box.setAttribute('contenteditable', 'false'); box.setAttribute('data-c', '0');
+    line.insertBefore(box, line.firstChild);
+    if (line.childNodes.length === 1 || (line.childNodes.length === 2 && line.lastChild.nodeName === 'BR')) {
+        const t = document.createTextNode('​');
+        box.after(t);
+        const r = document.createRange(); r.setStart(t, 1); r.collapse(true);
+        const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }
+}
+
+const NOTE_TEXT_COLORS = ['', '#ef4444', '#f97316', '#eab308', '#22c55e', '#3b82f6', '#8b5cf6', '#ec4899', '#6b7280'];
+function toggleNoteTextColors(e) {
+    if (e) e.stopPropagation();
+    const p = document.getElementById('note-text-colors');
+    if (!p) return;
+    if (!p.dataset.built) {
+        p.innerHTML = NOTE_TEXT_COLORS.map(c => `<button type="button" class="note-tc-swatch" data-c="${c}" style="${c ? 'background:' + c : ''}" title="${c ? c : 'Normal'}" onmousedown="event.preventDefault()" onclick="noteFormat('foreColor', this.dataset.c || 'inherit')">${c ? '' : 'A'}</button>`).join('');
+        p.dataset.built = '1';
+    }
+    const open = !p.classList.contains('open');
+    p.classList.toggle('open', open);
+    if (open) { // a small floating row of colors next to the A button
+        const b = (e && e.currentTarget) || document.querySelector('#note-text-color-wrap .nf-btn');
+        const r = b.getBoundingClientRect();
+        const w = p.offsetWidth, h = p.offsetHeight;
+        const left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left));
+        const below = r.bottom + 6 + h < window.innerHeight - 8;
+        p.style.left = left + 'px';
+        p.style.top = (below ? r.bottom + 6 : r.top - h - 6) + 'px';
+    }
+}
+function closeNoteTextColors() { document.getElementById('note-text-colors')?.classList.remove('open'); }
+document.addEventListener('click', (e) => { if (!e.target.closest('#note-text-color-wrap')) closeNoteTextColors(); });
+
+function updateRichToolbarState() {
+    const bar = document.getElementById('note-format-bar');
+    if (!bar) return;
+    const ed = richLastEditor;
+    const inside = ed && document.activeElement === ed;
+    const q = (c) => { try { return inside && document.queryCommandState(c); } catch (e) { return false; } };
+    const line = inside ? richCurrentLine(ed) : null;
+    const set = (cmd, on) => bar.querySelector(`[data-fmt="${cmd}"]`)?.classList.toggle('on', !!on);
+    set('bold', q('bold')); set('italic', q('italic')); set('underline', q('underline')); set('strikeThrough', q('strikeThrough'));
+    set('insertUnorderedList', q('insertUnorderedList')); set('insertOrderedList', q('insertOrderedList'));
+    set('H1', line && line.tagName === 'H1'); set('H2', line && line.tagName === 'H2');
+    set('quote', line && line.closest && line.closest('blockquote'));
+    set('check', line && isRichCheck(line.firstChild));
+}
+
+// Keyboard shortcuts inside a note: Ctrl+B / Ctrl+I / Ctrl+U
+function richKeydown(e, el) {
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && !e.altKey) {
+        const k = e.key.toLowerCase();
+        if (k === 'b') { e.preventDefault(); noteFormat('bold'); return true; }
+        if (k === 'i') { e.preventDefault(); noteFormat('italic'); return true; }
+        if (k === 'u') { e.preventDefault(); noteFormat('underline'); return true; }
+    }
+    // Enter on a checklist line starts a new checklist line; on an empty one, stops the list
+    if (e.key === 'Enter' && !e.shiftKey) {
+        const line = richCurrentLine(el);
+        if (line && isRichCheck(line.firstChild)) {
+            e.preventDefault();
+            const empty = !line.textContent.replace(/​/g, '').trim();
+            if (empty) { line.firstChild.remove(); if (!line.firstChild) line.appendChild(document.createElement('br')); richCommit(el); return true; }
+            document.execCommand('insertParagraph');
+            const nl = richCurrentLine(el);
+            if (nl) {
+                if (isRichCheck(nl.firstChild)) nl.firstChild.remove();
+                const box = document.createElement('span');
+                box.className = 'nchk'; box.setAttribute('contenteditable', 'false'); box.setAttribute('data-c', '0');
+                nl.insertBefore(box, nl.firstChild);
+                const t = document.createTextNode('​'); box.after(t);
+                const r = document.createRange(); r.setStart(t, 1); r.collapse(true);
+                const s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+            }
+            richCommit(el);
+            return true;
+        }
+        // Enter on an empty list line ends the list
+        if (line && line.tagName === 'LI' && !line.textContent.replace(/\u200b/g, '').trim()) {
+            e.preventDefault();
+            const ol = line.parentNode && line.parentNode.tagName === 'OL';
+            document.execCommand(ol ? 'insertOrderedList' : 'insertUnorderedList');
+            richCommit(el);
+            return true;
+        }
+        // Enter on a heading continues with normal text
+        if (line && /^H[123]$/.test(line.tagName)) {
+            setTimeout(() => {
+                const nl = richCurrentLine(el);
+                if (nl && /^H[123]$/.test(nl.tagName) && !nl.textContent.trim()) { document.execCommand('formatBlock', false, 'DIV'); richCommit(el); }
+            }, 0);
+        }
+    }
+    return false;
+}
+
+// Joins two text blocks (Backspace at the start of one): the first line
+// of the second continues the last line of the first, like before.
+function richJoin(a, b) {
+    const root = document.createElement('div');
+    root.innerHTML = richBlockHtml(a);
+    const other = document.createElement('div');
+    other.innerHTML = richBlockHtml(b);
+    const last = root.lastElementChild, first = other.firstElementChild;
+    if (last && first && last === root.lastChild && first === other.firstChild && last.tagName === 'DIV' && first.tagName === 'DIV') {
+        if (last.lastChild && last.lastChild.nodeName === 'BR') last.lastChild.remove();
+        while (first.firstChild) last.appendChild(first.firstChild);
+        first.remove();
+    }
+    while (other.firstChild) root.appendChild(other.firstChild);
+    return { html: root.innerHTML, text: richTextOf(root) };
+}
