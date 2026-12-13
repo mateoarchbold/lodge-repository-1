@@ -108,6 +108,11 @@
             });
             frame.src = src(id);
             screen.appendChild(frame);
+            // Phones (iPhone above all) don't let a page start sound by itself: the very first
+            // time, the person has to touch the video. If it hasn't started in a moment, say so.
+            setTimeout(function () {
+                if (!everPlayed) { state = 2; paintPlay(); needTap(true); }
+            }, 2500);
         } else {
             send("loadVideoById", [id, 0]);
         }
@@ -116,6 +121,25 @@
         document.body.classList.add("pl_started");
         paintPlay();
         track(user ? "playlist_play" : "playlist_next", { song: SONGS[i][1] });
+    }
+
+    var everPlayed = false;
+    var side = document.getElementById("pl_side");
+    function needTap(on) {
+        if (!side) return;
+        var hint = document.getElementById("pl_tap");
+        if (on && !hint) {
+            hint = document.createElement("p");
+            hint.id = "pl_tap";
+            hint.className = "pl_tap";
+            hint.textContent = "Toca el video para escuchar: tu celular pide un toque la primera vez.";
+            screen.parentNode.insertBefore(hint, screen);
+            side.classList.add("pl_need_tap");
+            side.scrollIntoView({ behavior: "smooth", block: "center" });
+        } else if (!on && hint) {
+            hint.remove();
+            side.classList.remove("pl_need_tap");
+        }
     }
 
     function next(user) { playAt(pos + 1, user); }
@@ -150,7 +174,7 @@
         if (!d || !d.event) return;
         var st = null;
         if (d.event === "infoDelivery" && d.info) {
-            if (typeof d.info.currentTime === "number") cur = d.info.currentTime;
+            if (typeof d.info.currentTime === "number" && !dragging) cur = d.info.currentTime;
             if (typeof d.info.duration === "number" && d.info.duration > 0) dur = d.info.duration;
             if (typeof d.info.playerState === "number") st = d.info.playerState;
             paint();
@@ -164,7 +188,7 @@
             return;
         }
         if (st === null) return;
-        if (st === 1) sawPlay = true;
+        if (st === 1) { sawPlay = true; everPlayed = true; needTap(false); }
         if (st === 0) {
             if (sawPlay && endedFor !== pos) { endedFor = pos; next(false); }   // song ended: next one starts on its own
             return;
@@ -172,14 +196,31 @@
         if (st === 1 || st === 2) { state = st; paintPlay(); }
     });
 
-    // seek by clicking the bar
-    bar.addEventListener("click", function (e) {
-        if (!started || !dur) return;
+    // seek: click the bar, or drag along it (mouse or finger) (change 78)
+    var dragging = false;
+    function seekAt(x, commit) {
         var r = bar.getBoundingClientRect();
-        var t = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * dur;
-        cur = t; paint();
-        send("seekTo", [t, true]);
+        cur = Math.max(0, Math.min(1, (x - r.left) / r.width)) * dur;
+        paint();
+        if (commit) send("seekTo", [cur, true]);
+    }
+    bar.addEventListener("pointerdown", function (e) {
+        if (!started || !dur) return;
+        dragging = true;
+        bar.classList.add("pl_dragging");
+        try { bar.setPointerCapture(e.pointerId); } catch (err) {}
+        seekAt(e.clientX, false);
+        e.preventDefault();
     });
+    bar.addEventListener("pointermove", function (e) { if (dragging) seekAt(e.clientX, false); });
+    function endDrag(e, commit) {
+        if (!dragging) return;
+        dragging = false;
+        bar.classList.remove("pl_dragging");
+        if (commit) seekAt(e.clientX, true);
+    }
+    bar.addEventListener("pointerup", function (e) { endDrag(e, true); });
+    bar.addEventListener("pointercancel", function (e) { endDrag(e, false); });
 
     // buttons (main controls, the bar at the bottom and the top buttons share data-pl)
     document.addEventListener("click", function (e) {

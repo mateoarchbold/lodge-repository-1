@@ -195,3 +195,47 @@ html body .section_content.pl_page .lh { margin: 0; }
     .pl_dock_vol { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pl_eq i { animation: none; height: 10px; } .pl_vibe_dot { animation: none; } }
+
+/* ===== change 78 ===== */
+.pl_bar { touch-action: none; }
+.pl_fill::after {   /* a dot at the end of the progress, like Spotify, to grab and drag */
+    content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    border-radius: 50%; background: #fff; opacity: 0; transition: opacity .15s;
+}
+.pl_bar:hover .pl_fill::after, .pl_bar.pl_dragging .pl_fill::after { opacity: 1; }
+.pl_bar.pl_dragging .pl_fill { background: #f959ff; }
+/* first play on a phone: "touch the video" */
+.section_content .pl_tap {
+    margin: 0 0 10px; padding: 10px 12px; border-radius: 8px;
+    background: #f959ff; color: #000; font-size: 14px; line-height: 19px; font-weight: 700;
+}
+.pl_need_tap .pl_screen { outline: 3px solid #f959ff; outline-offset: 2px; animation: pl_pulse 1.4s ease-in-out infinite; }
+@keyframes pl_pulse { 50% { outline-color: rgba(249, 89, 255, .25); } }
+
+@media (max-width: 768px) {
+    /* the page scrolls normally on phones (no box scrolling inside the screen) */
+    html, html body { height: auto !important; }
+    html { background: #000; }
+    html body #fullscreen { height: auto !important; min-height: 100vh; grid-template-rows: auto auto auto !important; }
+    html body .section_content.pl_page { height: auto !important; max-height: none !important; overflow: visible !important; }
+    /* the same bottom player as on computers, fixed just above the menu bar */
+    .pl_dock {
+        position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 9000;
+        grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 8px;
+        margin: 0; padding: 8px 12px 4px;
+        background: rgba(12, 12, 12, .98); border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .pl_dock_now { grid-column: 1; grid-row: 1; }
+    .pl_dock_mid { display: contents; }
+    .pl_ctrls { grid-column: 2; grid-row: 1; gap: 6px; }
+    .section_content .pl_dock_mid .pl_c_small { display: none; }
+    .pl_prog { position: static; grid-column: 1 / -1; grid-row: 2; max-width: none; gap: 8px; }
+    .section_content .pl_prog span { display: inline; min-width: 32px; font-size: 11px; }
+    .pl_bar { height: 26px; align-items: center; }   /* tall enough to drag with a finger */
+    .pl_bar::after, .pl_fill { height: 4px; border-radius: 2px; }
+    .pl_fill::after { opacity: 1; }
+    /* room at the end so the footer isn't hidden under the player */
+    html.has-tabbar body { padding-bottom: calc(58px + 84px + env(safe-area-inset-bottom, 0px)) !important; }
+    /* WhatsApp button above the player */
+    html.has-tabbar body #site-whatsapp { bottom: calc(58px + 92px + env(safe-area-inset-bottom, 0px)); }
+}
