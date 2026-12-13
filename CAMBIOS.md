@@ -95,4 +95,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 88 | 2026-12-13 | 19b9568 | Social: video propio de show en vivo (videos/envivo-1.mp4) en "En vivo", con reproductor propio |
 | 89 | 2026-12-13 | 36b08a8 | Celular: el cuadro final de Servicios ya no se sale por la derecha; pie de página pequeño y centrado en todas las páginas |
 | 90 | 2026-12-13 | 801413a | Páginas con nombres claros (youtube.html, playlist.html, netflix.html, servicios.html, social.html, beats.html, clothing.html, tu-logia.html, en-vivo.html); los nombres viejos (index14page…) redirigen a los nuevos; borrados sketch.html y sketch.css |
-| 91 | 2026-12-13 | (este) | Playlist: cada vez que entras empieza con una canción al azar de las primeras 20 (nunca la misma de la última visita), no siempre la #1 |
+| 91 | 2026-12-13 | 5c2beaa | Playlist: cada vez que entras empieza con una canción al azar de las primeras 20 (nunca la misma de la última visita), no siempre la #1 |
+| 92 | 2026-12-13 | (este) | Ajustes (botón de engranaje arriba a la derecha en todas las páginas): Idioma Español / English (toda la web en inglés, archivo i18n-en.js) y Tema Oscuro / Claro (modo blanco); se recuerda en todas las páginas. Menú en español: Inicio, Compositor/Productor |

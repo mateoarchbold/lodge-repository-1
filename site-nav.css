@@ -663,3 +663,50 @@ html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
 /* Change 89: footer small and centred on every page (it was 28px, huge on the phone) */
 footer.section_footer { font-size: 14px !important; padding: 18px 16px; text-align: center; align-items: center; color: #b3b3b3; background: #121212; }
 @media (max-width: 768px) { footer.section_footer { font-size: 12px !important; padding: 14px 12px; } }
+
+/* ---------- Settings (change 92): gear button in the top bar + panel ---------- */
+.settings_btn {
+    background: none; border: 0; padding: 8px; margin: 0 6px; cursor: pointer; color: #fff;
+    display: flex; align-items: center; justify-content: center; border-radius: 50%; flex: 0 0 auto;
+}
+.settings_btn:hover { background: rgba(255,255,255,.12); }
+#burg_menu_button_div { align-items: center; gap: 4px; }
+/* phones: the burger is hidden (bottom bar instead) but the gear stays, top right */
+@media (max-width: 768px) {
+    html.has-tabbar #burg_menu_button_div { display: flex; }
+    html.has-tabbar #burg_menu_button_div > .burger_btn { display: none; }
+}
+.settings_panel {
+    margin: 0; inset: 72px 16px auto auto; width: 300px; max-width: calc(100vw - 24px);
+    padding: 18px; border: 1px solid #333; border-radius: 14px; background: #1f1f1f; color: #fff;
+    box-shadow: 0 16px 40px rgba(0,0,0,.6); font-size: 15px; line-height: 1.3;
+}
+.settings_panel::backdrop { background: rgba(0,0,0,.35); }
+.set_head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.settings_panel .set_title { margin: 0; font-size: 20px; font-weight: 800; }
+.set_close { background: none; border: 0; color: #b3b3b3; font-size: 18px; cursor: pointer; padding: 6px; }
+.settings_panel .set_label { margin: 14px 0 8px; font-size: 13px; color: #b3b3b3; text-transform: uppercase; letter-spacing: .08em; }
+.set_seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; background: #121212; padding: 4px; border-radius: 999px; }
+.set_seg button {
+    border: 0; border-radius: 999px; padding: 9px 10px; background: transparent; color: #fff;
+    font: inherit; font-weight: 700; cursor: pointer;
+}
+.set_seg button[aria-pressed="true"] { background: #f959ff; color: #000; }
+@media (max-width: 768px) {
+    .settings_panel { inset: 64px 12px auto auto; }
+    .settings_btn { margin-right: 4px; }
+}
+
+/* ---------- Light theme (change 92) ----------
+   The whole page is turned light in one step (colors inverted, hues kept), then
+   photos, videos and brand colors are turned back so they look exactly as before. */
+html.theme-light { filter: invert(1) hue-rotate(180deg); background: #000; }
+html.theme-light :is(img, video, iframe, picture, canvas,
+    .nav_art, #site-whatsapp, .set_seg button[aria-pressed="true"], .sv_btn_wa, .yt_player_hire) {
+    filter: invert(1) hue-rotate(180deg);
+}
+html.theme-light .home_hero::before { filter: invert(1) hue-rotate(180deg); }
+/* nothing inside an already turned-back element gets turned twice */
+html.theme-light :is(.nav_art, #site-whatsapp) :is(img, svg) { filter: none; }
+/* light theme: the purple page backgrounds become plain white instead of lavender */
+html.theme-light body .section_content { background: #0a0a0a !important; }
