@@ -277,6 +277,16 @@
         hire.addEventListener("click", function () { track("whatsapp_click", { page: "playlist", button: "playlist" }); });
     }
 
-    show(0);
-    cover(0);
+    // Change 91: start on a random song from the top of the list (not always song 1),
+    // and never the same one as last visit. RANDOM_TOP = how many songs at the top to pick from.
+    var RANDOM_TOP = 20;
+    var pick = Math.floor(Math.random() * Math.min(RANDOM_TOP, SONGS.length));
+    try {
+        var last = +localStorage.getItem("lodge_pl_first");
+        if (pick === last && SONGS.length > 1) pick = (pick + 1) % Math.min(RANDOM_TOP, SONGS.length);
+        localStorage.setItem("lodge_pl_first", pick);
+    } catch (e) {}
+    pos = pick;
+    show(pick);
+    cover(pick);
 })();
