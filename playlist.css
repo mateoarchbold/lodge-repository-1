@@ -239,3 +239,7 @@ html body .section_content.pl_page .lh { margin: 0; }
     /* WhatsApp button above the player */
     html.has-tabbar body #site-whatsapp { bottom: calc(58px + 92px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ===== change 81: black background like Spotify (no purple) ===== */
+html body .section_content.pl_page { background: #121212; }
+.pl_side { background: #1a1a1a; }
