@@ -1,0 +1,88 @@
+/* "En vivo" page (change 73): live shows, freestyles and social media videos.
+   The page shell (header, menu, purple background) comes from index14page4.css + site-nav.css. */
+.ev_social { margin-top: 18px; }
+.ev_net {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.35); color: #fff; text-decoration: none; font-size: 14px; font-weight: 600;
+    background: rgba(0,0,0,.25); transition: border-color .15s, background-color .15s;
+}
+.ev_net svg { fill: currentColor; }
+.ev_net:hover { border-color: #fff; background: rgba(255,255,255,.08); }
+.ev_net_instagram:hover { color: #ff5fa2; border-color: #ff5fa2; }
+.ev_net_tiktok:hover { color: #25f4ee; border-color: #25f4ee; }
+.ev_net_youtube:hover { color: #ff4e45; border-color: #ff4e45; }
+.ev_net_spotify:hover { color: #1ed760; border-color: #1ed760; }
+
+.ev_sec { margin: 8px 0 32px; }
+html body .ev_h { margin: 0 0 14px; padding: 0; font-size: 26px; font-weight: 800; color: #fff; text-align: left; }
+.ev_grid {
+    display: grid; gap: 20px; align-items: start;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.ev_item { position: relative; border-radius: 12px; overflow: hidden; background: #000; }
+.ev_item iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.ev_wide { aspect-ratio: 16 / 9; grid-column: span 2; }   /* YouTube videos (wider) */
+.ev_tall { aspect-ratio: 9 / 16; max-height: 640px; }       /* reels, TikToks, shorts */
+.ev_ig { height: 640px; background: #fff; }                 /* Instagram post with its caption */
+.ev_empty { margin: 0; padding: 22px; border-radius: 12px; background: rgba(0,0,0,.3); color: #d6c6e8; font-size: 15px; }
+.ev_empty a { color: #f959ff; }
+
+@media (max-width: 900px) { .ev_wide { grid-column: auto; } }
+@media (max-width: 768px) {
+    .ev_grid { grid-template-columns: 1fr; gap: 14px; }
+    html body .ev_h { font-size: 22px; }
+    .ev_ig { height: 600px; }
+}
+
+/* Social page (change 82) */
+.ev_note { margin: -6px 0 14px; color: #b3b3b3; font-size: 15px; text-align: left; }
+a.ev_empty_link { display: block; text-decoration: none; transition: background-color .15s; }
+a.ev_empty_link b { color: #f959ff; }
+a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
+.ev_net_instagram svg { fill: currentColor; }
+
+/* Change 84: show only the video of an Instagram reel. The embed is a box from
+   instagram.com that the page cannot style, so we crop it: the iframe is moved up
+   to hide Instagram's top bar (name and photo), and the box is cut at the bottom of
+   the video so the likes and the white part never show.
+   If Instagram changes its layout, tune these two numbers:
+     --ig-top  = height of Instagram's top bar to hide
+     --ig-ratio = shape of the visible video (9/16 = vertical reel) */
+.ev_ig { --ig-top: 56px; --ig-ratio: 9 / 16; height: auto; aspect-ratio: var(--ig-ratio); background: #000; max-width: 400px; width: 100%; }
+.ev_ig iframe { top: calc(-1 * var(--ig-top)); height: calc(100% + var(--ig-top) + 600px); }
+@media (max-width: 768px) { .ev_ig { height: auto; max-width: none; } }
+/* Change 85: Instagram posts (/p/) are 4:5, not tall like reels */
+.ev_ig.ev_ig_post { --ig-ratio: 4 / 5; }
+
+/* Change 86 (measured on a real iPhone): Instagram shows a reel in a 4:5 box (with black
+   bars at the sides), then the "View more on Instagram" row (~44px), then likes.
+   Show the video + "View more on Instagram" and cut right before the likes. */
+.ev_ig, .ev_ig.ev_ig_post { aspect-ratio: auto; height: auto; --ig-ratio: auto; --ig-more: 44px; }
+.ev_ig::before { content: ""; display: block; padding-top: calc(125% + var(--ig-more)); }
+@media (max-width: 768px) { .ev_ig { height: auto; } }
+
+/* Change 87: reels big, filling the screen like Instagram.
+   Instagram draws a reel as a 9:16 video inside a 4:5 box with black bars at the sides
+   (the video is 70.3% of the box width). We make the iframe 1.4222x wider than our frame
+   and centre it, so the video fills the frame edge to edge; the frame is 9:16.
+   Instagram's embed is at most ~540px wide, so the frame stays at most 378px on desktop.
+   Posts (/p/) keep the plain 4:5 crop. Our own "Ver en Instagram" link goes underneath. */
+.ev_ig::before { content: none; display: none; }
+.ev_igbox { width: 100%; max-width: 378px; justify-self: center; }
+.ev_ig { aspect-ratio: 9 / 15.9; height: auto; max-width: none; width: 100%; background: #000; }
+.ev_ig iframe { top: -56px; left: -21.111%; width: 142.222%; height: calc(180% + 700px); }
+.ev_ig.ev_ig_post { aspect-ratio: 4 / 5; }
+.ev_ig.ev_ig_post iframe { left: 0; width: 100%; }
+.ev_iglink { display: inline-block; margin-top: 10px; color: #f959ff; font-weight: 700; font-size: 15px; text-decoration: none; }
+.ev_iglink:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+    .ev_grid { justify-items: center; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+    /* as big as the phone screen allows: full width, or as tall as the screen minus the menu bar */
+    .ev_igbox { width: min(calc(100vw - 20px), calc((100lvh - 110px) * 0.5625), 378px); max-width: none;
+        justify-self: start; position: relative; left: 50%; transform: translateX(-50%); }   /* centred on the screen even if wider than the column */
+    .ev_ig { height: auto; }
+}
+
+/* Change 88: our own video files (videos/*.mp4), same size as the reels */
+.ev_vid { aspect-ratio: 9 / 16; background: #000; width: 100%; }
+.ev_vid video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }

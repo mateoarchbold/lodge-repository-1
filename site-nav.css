@@ -1,0 +1,665 @@
+/*
+ * Styles for the ONE shared nav bar (built by site-nav.js).
+ * Change the look/size here and it changes on every page.
+ * Each page's own CSS only decides where the header/sidebar sit in its grid.
+ */
+
+@font-face {
+    font-family: "SiteNavTitle";
+    src: url("index_14_fonts/Rights.ttf") format("truetype");
+}
+@font-face {
+    font-family: "SiteNavText";
+    src: url("index_14_fonts/Inter_18pt-Regular.ttf") format("truetype");
+}
+
+/* ---------- top header: LODGE + burger button ---------- */
+.site_header {
+    background-color: rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    font-family: "SiteNavTitle", sans-serif;
+    font-weight: bold;
+    font-size: 3.5rem;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    box-sizing: border-box;
+    min-height: 4.5rem;
+    margin: 0;
+    padding: 0;
+}
+
+.site_logo {
+    color: inherit;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    min-height: 4.5rem;       /* same spot on every page, with or without search */
+}
+
+#burg_menu_button_div {
+    display: flex;
+    justify-content: flex-end; /* pushes icon to far right */
+    flex: 1;
+}
+
+.burger_btn {
+    background: black;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+
+.burguer_icon {
+    display: block;
+    width: 42px;
+    height: 47px;
+    color: rgb(249, 89, 255);
+    padding-top: 5px;
+}
+
+/* ---------- menu, in the style of Spotify's "Tu biblioteca" ----------
+ * Dark rounded panel, each page is a row with a colored square icon,
+ * a white title and a grey line under it. The page you are on has
+ * its title in Lodge pink. Font: Figtree (free, closest to Spotify's).
+ */
+@font-face {
+    font-family: "SiteNavMenu";
+    src: url("index_14_fonts/Figtree-latin.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2212;
+}
+@font-face {
+    font-family: "SiteNavMenu";
+    src: url("index_14_fonts/Figtree-latin-ext.woff2") format("woff2");
+    font-weight: 400 800;
+    font-display: swap;
+    unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1E00-1E9F, U+20A0-20AB, U+20AD-20C4;
+}
+
+/* side menu (computers) */
+html body .section_sidebar {
+    background: #121212;
+    border-radius: 8px;
+    max-height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 8px;
+    scrollbar-width: thin;
+    scrollbar-color: #555 transparent;
+}
+
+html body #sidebar_nav, html body #bur_ul_nav,
+html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
+    background: none;       /* some pages' own CSS painted a light box here */
+    color: #fff;
+    padding: 0;
+    margin: 0;
+}
+
+#sidebar_nav_ul, #bur_ul {
+    list-style: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+}
+
+#site-sidebar .nav_heading,
+#pop_sidebar .nav_heading {
+    margin: 8px 8px 12px;
+    padding: 0;
+    color: #fff;
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 700;
+}
+
+.nav_item {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.nav_item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px;
+    min-height: 0;
+    margin: 0;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #fff;
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
+    transition: background-color 0.15s;
+}
+
+.nav_item a:hover { background: #1f1f1f; }
+.nav_item a:active { background: #000; }
+.nav_item.is-current a { background: #2a2a2a; }
+.nav_item a:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+
+/* the colored square (like a playlist cover) */
+.nav_art {
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+.nav_art svg { display: block; fill: #fff; }
+.nav_art_home    { background: linear-gradient(135deg, #f959ff, #450af5); }
+.nav_art_youtube { background: linear-gradient(135deg, #ff4e45, #b3000c); }
+.nav_art_netflix { background: linear-gradient(135deg, #2b2b2b, #000); }
+.nav_art_netflix svg { fill: #e50914; }
+.nav_art_spotify { background: linear-gradient(135deg, #1ed760, #0a6630); }
+.nav_art_beats   { background: linear-gradient(135deg, #ffb340, #e2531a); }
+.nav_art_mic     { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
+.nav_art_logia   { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
+.nav_art_nabu    { background: linear-gradient(135deg, #ffd23f, #c58a00); }
+.nav_art_live    { background: linear-gradient(135deg, #ff3d7f, #8a0f3c); }
+.nav_art_social  { background: linear-gradient(135deg, #feda75, #d62976 55%, #4f5bd5); }
+
+.nav_txt {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.nav_title {
+    color: #fff;
+    font-size: 16px;
+    line-height: 22px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.nav_item.is-current .nav_title { color: #f959ff; }   /* Lodge pink, not Spotify green */
+
+.nav_sub {
+    color: #b3b3b3;
+    font-size: 14px;
+    line-height: 18px;
+    font-weight: 400;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* burger (popup) menu: same look, slides over the page from the left */
+#pop_sidebar {
+    background: #121212;
+    color: #fff;
+    width: 320px;
+    max-width: 85vw;
+    height: 100vh;
+    position: fixed;
+    inset: 0 auto 0 0; /* stick to the left edge */
+    margin: 0;
+    padding: 8px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 8px 0 24px rgba(0, 0, 0, 0.6);
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif;
+    line-height: normal;
+    overflow-y: auto;
+}
+#pop_sidebar::backdrop { background: rgba(0, 0, 0, 0.6); }
+
+#pop_sidebar .burger_btn {
+    background: transparent;
+}
+
+#pop_sidebar .burguer_icon {
+    color: #fff;
+}
+
+/* ---------- search bar in the top bar (like YouTube) ---------- */
+/* on computers: logo left, search exactly in the middle, menu right */
+@media (min-width: 769px) {
+    html body .site_header.has_search {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 640px) 1fr;
+    }
+
+    .site_logo {
+        justify-self: start;
+    }
+
+    #burg_menu_button_div {
+        justify-self: end;
+    }
+}
+
+.site_search {
+    flex: 0 1 640px;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 16px;
+    font-family: "SiteNavText", sans-serif;
+    font-weight: normal;
+    line-height: normal;
+}
+
+.site_search_box {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+}
+
+.site_search input {
+    width: 100%;
+    height: 40px;
+    box-sizing: border-box;
+    padding: 0 40px 0 16px;
+    border: 1px solid #303030;
+    border-right: none;
+    border-radius: 40px 0 0 40px;
+    background: #121212;
+    color: #fff;
+    font-family: "SiteNavText", sans-serif;
+    font-size: 16px;
+    outline: none;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+.site_search input::placeholder {
+    color: #aaa;
+}
+
+.site_search input:focus {
+    border-color: rgb(249, 89, 255);
+}
+
+.site_search input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.site_search_clear {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #fff;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.site_search_clear:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.site_search_btn {
+    flex: none;
+    width: 64px;
+    height: 40px;
+    margin-left: -12px;
+    border: 1px solid #303030;
+    border-radius: 0 40px 40px 0;
+    background: #222;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.site_search_btn:hover {
+    background: #303030;
+}
+
+.site_search_mic {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: none;
+    border-radius: 50%;
+    background: #222;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.site_search_mic:hover {
+    background: #303030;
+}
+
+.site_search_mic.listening {
+    background: rgb(249, 89, 255);
+    color: #000;
+}
+
+.site_search [hidden] {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .site_header {
+        flex-wrap: wrap;
+        align-content: flex-start;
+    }
+
+    .site_search {
+        order: 3;
+        flex: 1 1 100%;
+        margin: 0 8px 10px;
+    }
+}
+
+/* ---------- WhatsApp button (every page) ---------- */
+#site-whatsapp {
+    position: fixed;
+    right: 20px;
+    bottom: 70px;
+    z-index: 9999;
+    display: block;
+    width: 60px;
+    height: 60px;
+    line-height: 0;
+}
+
+#site-whatsapp img {
+    width: 60px;
+    height: 60px;
+    transition: transform 0.15s;
+}
+
+#site-whatsapp:hover img {
+    transform: scale(1.08);
+}
+
+/* ---------- small screens ---------- */
+@media (max-width: 768px) {
+    .section_sidebar {
+        display: none;
+    }
+
+}
+
+/* ---------- same frame on every page ----------
+ * The header height, side menu width and spacing are fixed here
+ * (not by each page's grid), so nothing moves or resizes when you
+ * go from one page to another. "html body #fullscreen" wins over
+ * the page's own CSS.
+ */
+:root {
+    --nav-sidebar-width: 270px; /* width of the side menu */
+    --nav-gap: 10px;            /* space between header, menu and content */
+}
+
+/* every nav element measures its size the same way on every page */
+#site-header, #site-header *, #site-sidebar, #site-sidebar * {
+    box-sizing: border-box;
+}
+
+html body .site_header {
+    align-self: start;
+}
+
+/* no leftover red debug border on any page or screen size */
+html body #fullscreen {
+    border: 1px solid #000;
+}
+
+html {
+    scrollbar-gutter: stable; /* page width doesn't jump when a page has a scrollbar */
+}
+
+@media (min-width: 769px) {
+    html body #fullscreen {
+        box-sizing: border-box;
+        border: 1px solid #000;
+        gap: var(--nav-gap);
+        /* col 1 + col 2 = side menu, cols 3-12 = page content */
+        grid-template-columns: calc(var(--nav-sidebar-width) - var(--nav-gap)) 0 repeat(10, minmax(0, 1fr));
+        /* row 1 = header (its own height), rows 2-11 = content, row 12 = footer */
+        grid-template-rows: auto repeat(10, minmax(0, 1fr)) auto;
+    }
+
+    html body .site_header {
+        grid-column: 1 / -1;
+        grid-row: 1 / 2;
+    }
+
+    html body #site-sidebar {
+        grid-column: 1 / 3;
+        grid-row: 2 / 12;
+        min-width: 0;
+    }
+}
+
+
+/* ---------- the menu font, for any text on the site ----------
+ * Add class="lodge_font" to any text (a bio, "¿Quién es Lodge?", etc.)
+ * to write it in the same font as the menu (Figtree).
+ */
+.lodge_font, .lodge_font * {
+    font-family: "SiteNavMenu", "SiteNavText", sans-serif !important;
+}
+
+/* LODGE logo in the same font as the Home title (change 58) */
+@font-face {
+    font-family: "LodgeTitle";
+    src: url("index_14_fonts/Unbounded-Black-latin.woff2") format("woff2");
+    font-weight: 900;
+    font-display: swap;
+}
+html body .site_logo {
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif;
+    font-weight: 900;
+    font-size: 2.9rem;
+    letter-spacing: -.02em;
+    padding-left: 16px;
+}
+@media (max-width: 768px) {
+    html body .site_logo { font-size: 2.2rem; padding-left: 12px; }
+}
+
+/* ===== the top of each page (changes 61-63) =====
+   Home has the big photo top. Every other page has this same smaller top:
+   a small "Lodge · ..." label, one big word that says what the page is,
+   one line about it, then that page's extras, over dimmed song covers on the right. */
+html body .section_content .lh {
+    position: relative; isolation: isolate; overflow: hidden;
+    box-sizing: border-box; container-type: inline-size;
+    display: flex; flex-direction: column; flex-shrink: 0;
+    padding: 30px 32px 28px; margin: 0 0 8px;   /* each page stretches it to its edges, see its own CSS */
+    border-radius: 10px 10px 0 0;
+    background: #0d0812;
+}
+/* song covers behind the text: dimmed, tilted, fading out to the left (change 64) */
+html body .section_content .lh_bg {
+    position: absolute; z-index: -2; top: -60%; bottom: -60%; left: 30%; right: -10%;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; align-content: center;
+    transform: rotate(-8deg);
+}
+html body .section_content .lh_bg img {
+    display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    border-radius: 6px; filter: grayscale(.2) brightness(.7);
+}
+html body .section_content .lh::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+    background:
+        linear-gradient(to right, #0d0812 0%, #0d0812 32%, rgba(13,8,18,.78) 52%, rgba(13,8,18,.2) 100%),
+        linear-gradient(to top, rgba(13,8,18,.6), rgba(13,8,18,0) 60%);
+}
+html body .section_content .lh * { text-align: left; }
+html body .section_content .lh_k {
+    margin: 0 0 10px; padding: 0;
+    font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #d6c6e8;
+}
+/* the big word: same size on every page ("CANCIONES", the longest, is 7.7 em wide) */
+html body .section_content .lh_t {
+    display: block; margin: 0; padding: 0; max-width: none; white-space: nowrap;
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif !important;
+    font-weight: 900; font-size: 72px; line-height: .95;
+    letter-spacing: -.02em; text-transform: uppercase; color: #fff;
+}
+html body .section_content .lh_sub {
+    margin: 14px 0 0; padding: 0; max-width: 720px;
+    font-size: 17px; line-height: 26px; font-weight: 400; color: #d6c6e8;
+}
+html body .section_content .lh_sub b { font-size: inherit; color: #fff; }
+html body .section_content .lh_row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin: 18px 0 0; }
+@media (max-width: 768px) {
+    html body .section_content .lh { padding: 18px 16px 18px; border-radius: 0; }
+    html body .section_content .lh_bg { left: 40%; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    html body .section_content .lh_k { margin-bottom: 8px; font-size: 11px; }
+    html body .section_content .lh_t { font-size: min(40px, calc(12.8cqi - 2px)); }
+    html body .section_content .lh_sub { margin-top: 10px; font-size: 14px; line-height: 20px; }
+    html body .section_content .lh_row { margin-top: 12px; }
+}
+
+/* ===== narrow side menu, like YouTube (changes 66-67) =====
+   The button at the top of the side menu makes it thin (just each section's
+   icon and a tiny word) or wide again. The choice is remembered. If the visitor
+   never pressed it, the menu starts thin on medium screens (769-1312px) and
+   wide on big ones. On phones it's always the burger menu. */
+.nav_short { display: none; }
+#site-sidebar .nav_top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 0 8px;
+}
+#site-sidebar .nav_top .nav_heading { margin: 0 8px; }
+#site-sidebar .nav_toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0; margin: 0;
+    border: 0; border-radius: 50%; background: none; color: #b3b3b3; cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+#site-sidebar .nav_toggle:hover { background: #1f1f1f; color: #fff; }
+#site-sidebar .nav_toggle:focus-visible { outline: 2px solid #fff; }
+#site-sidebar .nav_toggle svg { display: block; width: 22px; height: 22px; fill: currentColor; transition: transform .2s; }
+html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
+@media (max-width: 768px) { #site-sidebar .nav_toggle { display: none; } }
+@media (min-width: 769px) {
+    html.nav-mini { --nav-sidebar-width: 92px; }
+    html.nav-mini body .section_sidebar { padding: 6px 4px; }
+    html.nav-mini #site-sidebar .nav_top { justify-content: center; margin: 2px 0 6px; }
+    html.nav-mini #site-sidebar .nav_heading,
+    html.nav-mini #site-sidebar .nav_txt { display: none; }
+    html.nav-mini #site-sidebar .nav_item a {
+        flex-direction: column; justify-content: center; gap: 6px;
+        padding: 10px 2px 8px; text-align: center;
+    }
+    html.nav-mini #site-sidebar .nav_art { flex: 0 0 auto; width: 40px; height: 40px; }
+    html.nav-mini #site-sidebar .nav_art svg { width: 22px; height: 22px; }
+    html.nav-mini #site-sidebar .nav_short {
+        display: block; max-width: 100%;
+        font-size: 11px; line-height: 14px; font-weight: 600; color: #e8e8e8;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    html.nav-mini #site-sidebar .nav_item.is-current .nav_short { color: #f959ff; }
+    html.nav-mini #site-sidebar #sidebar_nav_ul { display: flex; flex-direction: column; gap: 2px; }
+}
+
+/* ===== phones: menu bar at the bottom, like YouTube's app (change 74) =====
+   On phones the burger button is gone; every section is an icon with its
+   name in a bar fixed to the bottom of the screen. The page you're on is pink. */
+#site-tabbar { display: none; }
+@media (max-width: 768px) {
+    #site-tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000;
+        display: flex; justify-content: space-around; align-items: stretch;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        padding: 0 4px env(safe-area-inset-bottom, 0px);
+        box-sizing: border-box;
+        background: rgba(15, 15, 15, .97); border-top: 1px solid rgba(255,255,255,.1);
+        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+    #site-tabbar .tab_item {
+        flex: 1 1 0; min-width: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        color: #f1f1f1; text-decoration: none;
+        font-family: "SiteNavMenu", "SiteNavText", sans-serif; font-size: 11px; line-height: 13px; font-weight: 500;
+        -webkit-tap-highlight-color: transparent;
+    }
+    #site-tabbar .tab_item svg { display: block; fill: currentColor; }
+    #site-tabbar .tab_item span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #site-tabbar .tab_item.is-current { color: #f959ff; font-weight: 700; }
+    #site-tabbar .tab_item:active { background: rgba(255,255,255,.08); }
+
+    /* no burger button on phones any more */
+    html.has-tabbar #burg_menu_button_div { display: none; }
+    /* room at the end of the page so the bar doesn't cover the footer */
+    html.has-tabbar body { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+    /* WhatsApp button sits above the bar */
+    html.has-tabbar #site-whatsapp { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+}
+
+/* ===== social networks in the menu (change 75) ===== */
+#site-sidebar .nav_social { margin: 14px 4px 4px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+#site-sidebar .nav_social_h { margin: 0 4px 8px; font-family: "SiteNavMenu", sans-serif; font-size: 13px; font-weight: 700; color: #b3b3b3; }
+#site-sidebar .nav_social_row { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc_side, .soc_top {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+    border-radius: 50%; background: #242424; color: #fff; text-decoration: none; transition: background-color .15s, color .15s;
+}
+.soc_side svg, .soc_top svg { display: block; fill: currentColor; }
+.soc_side:hover, .soc_top:hover { background: #333; }
+.soc_side_instagram:hover, .soc_top_instagram:hover { color: #ff5fa2; }
+.soc_side_tiktok:hover, .soc_top_tiktok:hover { color: #25f4ee; }
+.soc_side_youtube:hover, .soc_top_youtube:hover { color: #ff4e45; }
+.soc_side_spotify:hover, .soc_top_spotify:hover { color: #1ed760; }
+.site_social_top { display: none; }
+@media (min-width: 769px) {
+    html.nav-mini #site-sidebar .nav_social { margin: 10px 0 4px; }
+    html.nav-mini #site-sidebar .nav_social_h { display: none; }
+    html.nav-mini #site-sidebar .nav_social_row { flex-direction: column; align-items: center; }
+}
+@media (max-width: 768px) {
+    /* phones: the icons go top right, where the burger button used to be */
+    html.has-tabbar .site_social_top { display: flex; gap: 8px; margin-left: auto; padding-right: 12px; align-items: center; }
+    .soc_top { width: 36px; height: 36px; }
+}
+
+/* ===== phones: the whole page scrolls, like YouTube (change 80) =====
+   Before, most pages scrolled inside a box, so the iPhone never hid its own
+   top and bottom bars and the site looked short. Now the page itself scrolls,
+   the iPhone tucks its bars away, and the LODGE bar (with the search) hides
+   when you scroll down and comes back when you scroll up. */
+@media (max-width: 768px) {
+    html, html body { height: auto !important; min-height: 0 !important; }
+    html body { overflow: visible !important; overflow-x: clip !important; }
+    html { overflow-x: clip; background: #000; }
+    html body #fullscreen {
+        height: auto !important; min-height: 100vh; max-height: none !important;
+        overflow: visible !important;
+        grid-template-rows: none !important; grid-auto-rows: auto !important;
+    }
+    html body .section_content {
+        height: auto !important; max-height: none !important; overflow: visible !important;
+    }
+    html body #site-header {
+        position: sticky; top: 0; z-index: 9500;
+        transition: transform .25s ease;
+        will-change: transform;
+    }
+    html body #site-header.hdr_hidden { transform: translateY(-100%); }
+}
+
+/* Change 89: footer small and centred on every page (it was 28px, huge on the phone) */
+footer.section_footer { font-size: 14px !important; padding: 18px 16px; text-align: center; align-items: center; color: #b3b3b3; background: #121212; }
+@media (max-width: 768px) { footer.section_footer { font-size: 12px !important; padding: 14px 12px; } }

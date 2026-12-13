@@ -1,0 +1,245 @@
+/* ===== Playlist page (changes 56 and 58), laid out like Spotify =====
+   big title in the middle, songs under it, the video on the right,
+   and a horizontal player at the bottom. Phones: video above the songs. */
+
+.section_content.pl_page { padding: 0 !important; overflow-x: hidden; }
+
+/* icons (drawn as masks so they take the text colour) */
+.pl_i_play, .pl_i_pause, .pl_i_prev, .pl_i_next, .pl_i_shuffle, .pl_i_vol {
+    display: inline-block; width: 18px; height: 18px; flex: none;
+    background: currentColor;
+    -webkit-mask: var(--i) center / contain no-repeat; mask: var(--i) center / contain no-repeat;
+}
+.pl_i_play { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z'/%3E%3C/svg%3E"); }
+.pl_i_pause { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='1.2'/%3E%3Crect x='14' y='4' width='5' height='16' rx='1.2'/%3E%3C/svg%3E"); }
+.pl_i_next { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5.2v13.6a.8.8 0 0 0 1.2.7l10.3-6.8a.8.8 0 0 0 0-1.4L6.2 4.5A.8.8 0 0 0 5 5.2z'/%3E%3Crect x='17' y='4.5' width='2.6' height='15' rx='1'/%3E%3C/svg%3E"); }
+.pl_i_prev { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19 5.2v13.6a.8.8 0 0 1-1.2.7L7.5 12.7a.8.8 0 0 1 0-1.4l10.3-6.8a.8.8 0 0 1 1.2.7z'/%3E%3Crect x='4.4' y='4.5' width='2.6' height='15' rx='1'/%3E%3C/svg%3E"); }
+.pl_i_shuffle { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6h3.5c2 0 3.2 1 4.3 2.7l2.4 3.6c1.1 1.7 2.3 2.7 4.3 2.7H21M3 18h3.5c1.5 0 2.5-.5 3.4-1.5M14.1 7.5c.9-1 1.9-1.5 3.4-1.5H21M18 3l3 3-3 3M18 15l3 3-3 3'/%3E%3C/svg%3E"); }
+.pl_i_vol { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9.5v5a1 1 0 0 0 1 1h3l4.4 3.7a1 1 0 0 0 1.6-.8V5.6a1 1 0 0 0-1.6-.8L7 8.5H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.pl_is_muted .pl_i_vol { --i: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 9.5v5a1 1 0 0 0 1 1h3l4.4 3.7a1 1 0 0 0 1.6-.8V5.6a1 1 0 0 0-1.6-.8L7 8.5H4a1 1 0 0 0-1 1z'/%3E%3Cpath d='M16 9l6 6M22 9l-6 6' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+/* ---- page top: shared with the other pages, see .lh in site-nav.css ---- */
+/* edge to edge (this page has no padding) */
+html body .section_content.pl_page .lh { margin: 0; }
+.section_content .pl_vibe {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    margin: 0; padding: 8px 16px; border-radius: 20px;
+    background: rgba(249, 89, 255, 0.16); border: 1px solid rgba(249, 89, 255, 0.5);
+    backdrop-filter: blur(6px); font-size: 15px; line-height: 20px; color: #fff;
+}
+.pl_vibe_dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #f959ff; box-shadow: 0 0 0 0 rgba(249,89,255,.7); animation: pl_dot 1.8s ease-out infinite; }
+@keyframes pl_dot { to { box-shadow: 0 0 0 10px rgba(249,89,255,0); } }
+
+/* ---- play / shuffle / Spotify row ---- */
+.pl_actions { display: flex; align-items: center; gap: 18px; padding: 24px 32px 8px; }
+.section_content .pl_big {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%;
+    background: #f959ff; color: #121212; cursor: pointer;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+}
+.section_content .pl_big:hover { transform: scale(1.05); background: #fb84ff; }
+.section_content .pl_big .pl_i_play, .section_content .pl_big .pl_i_pause { width: 24px; height: 24px; }
+.section_content .pl_big .pl_i_play { margin-left: 3px; }
+.section_content .pl_c_shuffle_big { width: 48px; height: 48px; color: #b3b3b3; }
+.section_content .pl_c_shuffle_big .pl_i_shuffle { width: 30px; height: 30px; }
+.section_content .pl_btn {
+    display: inline-flex; align-items: center; gap: .28em;
+    height: 34px; padding: 0 16px;
+    border: 1px solid rgba(255, 255, 255, 0.4); border-radius: 17px;
+    background: none; color: #fff; font-size: 14px; font-weight: 700; text-decoration: none;
+}
+.section_content .pl_btn .sw_long { font-size: inherit; }
+.section_content .pl_btn_spotify:hover { color: #1ed760; border-color: #1ed760; }
+
+/* ---- songs (middle) + video (right) ---- */
+.pl_body {
+    display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px;
+    align-items: start; padding: 8px 24px 32px 32px;
+}
+.section_content .pl_h { margin: 12px 0 10px; padding: 0; font-size: 24px; font-weight: 700; color: #fff; text-align: left; }
+.pl_list { margin: 0; padding: 0; list-style: none; }
+.section_content .pl_row {
+    display: grid; grid-template-columns: 28px 48px minmax(0, 1fr); align-items: center; gap: 16px;
+    width: 100%; height: 56px; padding: 0 16px 0 8px; border: 0; border-radius: 6px;
+    background: none; color: #fff; text-align: left; cursor: pointer;
+}
+.section_content .pl_row:hover { background: rgba(255, 255, 255, 0.08); }
+.section_content .pl_n { font-size: 15px; color: #b3b3b3; text-align: right; font-variant-numeric: tabular-nums; }
+.pl_row img { width: 48px; height: 40px; object-fit: cover; border-radius: 4px; background: #222; }
+.section_content .pl_name { font-size: 15px; line-height: 20px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section_content .pl_now .pl_name { color: #f959ff; }
+.section_content .pl_err { opacity: .4; }
+.pl_row > * { grid-row: 1; }
+.pl_row img { grid-column: 2; }
+.pl_row .pl_name { grid-column: 3; }
+
+/* moving bars on the song that is playing */
+.pl_eq { display: none; grid-column: 1; justify-self: end; align-items: flex-end; gap: 2px; height: 14px; }
+.pl_eq i { width: 3px; background: #f959ff; animation: pl_eq 1s ease-in-out infinite; }
+.pl_eq i:nth-child(2) { animation-delay: -.4s; }
+.pl_eq i:nth-child(3) { animation-delay: -.7s; }
+@keyframes pl_eq { 0%, 100% { height: 4px; } 50% { height: 14px; } }
+.pl_started .pl_now .pl_n { display: none; }
+.pl_started .pl_now .pl_eq { display: flex; }
+
+/* right panel, like Spotify's "now playing" view */
+.pl_side {
+    position: sticky; top: 16px;
+    padding: 16px; border-radius: 10px;
+    background: #121212;
+}
+.pl_side * { text-align: left; }
+.section_content .pl_side_k { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: #fff; }
+.pl_screen {
+    position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 200px;
+    border-radius: 8px; overflow: hidden; background: #000;
+}
+.pl_screen iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.section_content .pl_cover { position: absolute; inset: 0; padding: 0; border: 0; background: #000; cursor: pointer; }
+.pl_cover img { width: 100%; height: 100%; object-fit: cover; opacity: .75; display: block; }
+.pl_big_play {
+    position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px;
+    border-radius: 50%; background: #f959ff; box-shadow: 0 6px 24px rgba(0,0,0,.5);
+}
+.pl_big_play::after {
+    content: ""; position: absolute; left: 23px; top: 18px;
+    border-left: 20px solid #121212; border-top: 12px solid transparent; border-bottom: 12px solid transparent;
+}
+.section_content .pl_title {
+    margin: 14px 0 0; font-size: 22px; line-height: 28px; font-weight: 700; color: #fff;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.section_content .pl_num { margin: 4px 0 0; font-size: 14px; color: #b3b3b3; }
+.pl_card { display: flex; flex-direction: column; gap: 6px; margin-top: 18px; padding: 16px; border-radius: 8px; background: #242424; }
+.section_content .pl_card b { font-size: 16px; color: #fff; }
+.section_content .pl_card span { font-size: 14px; line-height: 20px; color: #b3b3b3; }
+.section_content .pl_hire {
+    align-self: flex-start; margin-top: 8px; padding: 8px 16px; border-radius: 18px;
+    border: 1px solid rgba(255,255,255,.4); font-size: 14px; font-weight: 700; color: #fff; text-decoration: none;
+}
+.section_content .pl_hire:hover { border-color: #f959ff; color: #f959ff; }
+
+/* ---- horizontal player at the bottom (Spotify's bar) ---- */
+.pl_dock {
+    position: sticky; bottom: 0; z-index: 20;
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: center; gap: 16px;
+    margin-top: auto; padding: 10px 104px 10px 16px;  /* right: room for the WhatsApp button */
+    background: #000; border-top: 1px solid rgba(255,255,255,.08);
+}
+.pl_dock_now { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pl_dock_now img { width: 56px; height: 56px; flex: none; object-fit: cover; border-radius: 4px; background: #222; }
+.pl_dock_now div { min-width: 0; }
+.section_content .pl_dock_now p {
+    margin: 0; font-size: 14px; line-height: 20px; color: #fff; text-align: left;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.section_content .pl_dock_now .pl_dock_sub { font-size: 12px; color: #b3b3b3; }
+.pl_dock_mid { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+.pl_ctrls { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.pl_c_space { width: 36px; }
+.section_content .pl_c {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+    background: none; color: #b3b3b3; cursor: pointer;
+}
+.section_content .pl_c:hover { color: #fff; }
+.section_content .pl_c[aria-pressed="true"] { color: #f959ff; }
+.section_content .pl_c_main { width: 36px; height: 36px; background: #fff; color: #000; }
+.section_content .pl_c_main:hover { color: #000; transform: scale(1.06); }
+.section_content .pl_c_main .pl_i_play { width: 16px; height: 16px; margin-left: 2px; }
+.section_content .pl_c_main .pl_i_pause { width: 16px; height: 16px; }
+.section_content .pl_i_pause { display: none; }
+.section_content .pl_is_playing .pl_i_play { display: none; }
+.section_content .pl_is_playing .pl_i_pause { display: inline-block; }
+
+.pl_prog { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 600px; }
+.section_content .pl_prog span { font-size: 12px; color: #b3b3b3; min-width: 34px; text-align: center; font-variant-numeric: tabular-nums; }
+.pl_bar { position: relative; flex: 1; height: 14px; display: flex; align-items: center; cursor: pointer; }
+.pl_bar::after { content: ""; position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: rgba(255,255,255,.25); }
+.pl_fill { position: relative; z-index: 1; height: 4px; width: 0; border-radius: 2px; background: #fff; }
+.pl_bar:hover .pl_fill { background: #f959ff; }
+
+.pl_dock_vol { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+.pl_dock_vol input {
+    -webkit-appearance: none; appearance: none; width: 110px; height: 4px; border-radius: 2px; cursor: pointer;
+    background: linear-gradient(to right, #fff var(--v, 100%), rgba(255,255,255,.25) var(--v, 100%));
+}
+.pl_dock_vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.pl_dock_vol input::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: #fff; }
+
+/* ---- phones ---- */
+@media (max-width: 768px) {
+    .section_content .pl_vibe { padding: 8px 12px; font-size: 13px; line-height: 18px; border-radius: 14px; align-items: flex-start; }
+    .pl_vibe_dot { margin-top: 5px; }
+    .section_content .pl_hero_sub { margin-top: 8px; font-size: 14px; line-height: 20px; }
+    .pl_actions { gap: 12px; padding: 14px 16px 4px; }
+    .section_content .pl_big { width: 50px; height: 50px; }
+    .section_content .pl_btn .sw_long { display: none; }
+    .pl_body { grid-template-columns: 1fr; gap: 8px; padding: 8px 8px 16px; }
+    .pl_side { position: static; padding: 10px; }   /* phones: the songs first, the video under them (change 70) */
+    .section_content .pl_title { margin-top: 10px; font-size: 17px; line-height: 22px; }
+    .pl_card { display: none; }
+    .section_content .pl_h { margin: 8px 8px 6px; font-size: 20px; }
+    .section_content .pl_row { grid-template-columns: 24px 48px minmax(0, 1fr); gap: 12px; padding: 0 8px 0 4px; }
+    /* bar: song on the left, play + next on the right, thin progress line on top */
+    .pl_dock { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 12px 84px 8px 10px; }
+    .pl_dock_now img { width: 40px; height: 40px; }
+    .pl_dock_mid { flex-direction: row; }
+    .pl_dock_mid .pl_c_small, .pl_dock_mid .pl_c_space { display: none; }
+    .pl_prog { position: absolute; left: 0; right: 0; top: 0; max-width: none; gap: 0; }
+    .section_content .pl_prog span { display: none; }
+    .pl_bar { height: 6px; align-items: flex-start; }
+    .pl_bar::after, .pl_fill { height: 2px; border-radius: 0; }
+    .pl_dock_vol { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .pl_eq i { animation: none; height: 10px; } .pl_vibe_dot { animation: none; } }
+
+/* ===== change 78 ===== */
+.pl_bar { touch-action: none; }
+.pl_fill::after {   /* a dot at the end of the progress, like Spotify, to grab and drag */
+    content: ""; position: absolute; right: -6px; top: 50%; width: 12px; height: 12px; margin-top: -6px;
+    border-radius: 50%; background: #fff; opacity: 0; transition: opacity .15s;
+}
+.pl_bar:hover .pl_fill::after, .pl_bar.pl_dragging .pl_fill::after { opacity: 1; }
+.pl_bar.pl_dragging .pl_fill { background: #f959ff; }
+/* first play on a phone: "touch the video" */
+.section_content .pl_tap {
+    margin: 0 0 10px; padding: 10px 12px; border-radius: 8px;
+    background: #f959ff; color: #000; font-size: 14px; line-height: 19px; font-weight: 700;
+}
+.pl_need_tap .pl_screen { outline: 3px solid #f959ff; outline-offset: 2px; animation: pl_pulse 1.4s ease-in-out infinite; }
+@keyframes pl_pulse { 50% { outline-color: rgba(249, 89, 255, .25); } }
+
+@media (max-width: 768px) {
+    /* the page scrolls normally on phones (no box scrolling inside the screen) */
+    html, html body { height: auto !important; }
+    html { background: #000; }
+    html body #fullscreen { height: auto !important; min-height: 100vh; grid-template-rows: auto auto auto !important; }
+    html body .section_content.pl_page { height: auto !important; max-height: none !important; overflow: visible !important; }
+    /* the same bottom player as on computers, fixed just above the menu bar */
+    .pl_dock {
+        position: fixed; left: 0; right: 0; bottom: calc(58px + env(safe-area-inset-bottom, 0px)); z-index: 9000;
+        grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 2px 8px;
+        margin: 0; padding: 8px 12px 4px;
+        background: rgba(12, 12, 12, .98); border-top: 1px solid rgba(255,255,255,.1);
+    }
+    .pl_dock_now { grid-column: 1; grid-row: 1; }
+    .pl_dock_mid { display: contents; }
+    .pl_ctrls { grid-column: 2; grid-row: 1; gap: 6px; }
+    .section_content .pl_dock_mid .pl_c_small { display: none; }
+    .pl_prog { position: static; grid-column: 1 / -1; grid-row: 2; max-width: none; gap: 8px; }
+    .section_content .pl_prog span { display: inline; min-width: 32px; font-size: 11px; }
+    .pl_bar { height: 26px; align-items: center; }   /* tall enough to drag with a finger */
+    .pl_bar::after, .pl_fill { height: 4px; border-radius: 2px; }
+    .pl_fill::after { opacity: 1; }
+    /* room at the end so the footer isn't hidden under the player */
+    html.has-tabbar body { padding-bottom: calc(58px + 84px + env(safe-area-inset-bottom, 0px)) !important; }
+    /* WhatsApp button above the player */
+    html.has-tabbar body #site-whatsapp { bottom: calc(58px + 92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* ===== change 81: black background like Spotify (no purple) ===== */
+html body .section_content.pl_page { background: #121212; }
+.pl_side { background: #1a1a1a; }

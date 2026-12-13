@@ -65,112 +65,13 @@ body {
 /* here you add the logo and name of the website */
 .section_header {
    /*  border: solid 1px rgb(255, 255, 255); */
-    background-color: rgb(0, 0, 0);
-    color: rgb(255, 255, 255);
     grid-column: 1 / -1;
     grid-row: 1 / 2;
-    font-weight: bold;
-    font-size: 3.236rem;
-    display: flex;      
-    justify-content:left; /* Center horizontally */
-    align-content: center;
-    font-family: "MyCustomFont1", sans-serif;
-    font-size: 50px;
     
    
 }
 
 
-
-/* hamburguer menu  */
-
-#bur_ul{
-    list-style: none;
-    padding: 0;        /* remove default left padding */
-    margin: 0;         /* remove default margin */
-    font-size: 1rem;
-    
-
-
-
-
-}
-
-#bur_ul_nav{
-    list-style: none;
-    
-    
-    
-
-}
-
-
-#bur_ul_nav_div1{
-   
-  
-    
-    
-
-}
-
-
-
-#bur_ul_nav_div2{
-    
-    
-   
-    
-  
-    
-}
-
-
-
-
-.bur_nav_list {
-    padding: 0;
-    
-  
-    
-    margin: 25px;  /* space between list items */
-    /* border: solid black; */
-    height: 2.5rem;
-     padding: 0;
-    margin: 25px;
-    height: 2.5rem;
-   /*  font-size: 1rem;  */
-    
-    
-   
-    
-}
-
-
-
-.bur_nav_list a{
-   
-    text-decoration: none;  /* removes underline */
-    color: inherit;
-    
-   
- 
-       
-}
-
-.bur_nav_list:hover{
-
-
-    display: block;
-    background-color: rgb(255, 255, 255);
-    /* font-size: larger; */
-    color: #000000;
-    
-
-
-
-    
-       
-}
 
 /* hamburguer menu  */
 
@@ -218,65 +119,6 @@ body {
   
 }
 
-#sidebar_nav_ul{
-    background-color: rgb(204, 204, 204);
-    color: rgb(0, 0, 0);
-    list-style: none;
-    border: solid 1px black;
-    padding: 0px;
-    margin: 0px;
-}
-
-
-.nav_list {
-    padding: 0;
-    margin: 0;
-    border: none;
-    background-color:rgb(0, 0, 0);
-    /* background-color: tomato; */
-    color: #ffffff;
-    padding-left: 6px;
-    padding-top: 4px;
-    
-    
-}
-
-.nav_list a{
-    text-decoration: none;
-    display: block;
-   /*  border: solid 1px rgb(255, 255, 255); */
-    padding-bottom: 0.5rem;
-    padding-left: 0%;
-    margin: 0;
-    height: 3rem;
-    white-space: normal;      /* Allows text to wrap onto multiple lines */
-    word-break: break-word;   /* Breaks long words if needed */
-    overflow-wrap: break-word; /* Ensures very long words break */
-    color: #ffffff;
-    font-family: "MyCustomFont3", sans-serif;
-   
-    
-}
-
-.nav_list:hover {
-    
-   
-    background-color: rgb(249, 89, 255);
-    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6); /* soft dark shadow */
-    color:black ;
-    
-
-}
-
-.nav_list a:hover {
-    
-
-    color:black ;
-     font-size: 1.01rem;
-    /*  background-color: aqua; */
-    box-shadow: #ffffff;
-
-}
 
 
 /* Sidebar */
@@ -284,11 +126,6 @@ body {
 
 
 /* sidebar */
-
-
-
-
-
 
 
 
@@ -388,24 +225,6 @@ body {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* here goes the contact info legal things and submit forms etc */
 .section_footer {
     color: #ffffff;
@@ -466,65 +285,6 @@ h2{
 
 
 
-
-
-#burg_menu_button_div{
-   /*  border: #ffffff; */
-    display: flex;
-    justify-content: flex-end; /* pushes icon to far right */
-    flex: 1; /* makes div take up all remaining horizontal space */
-  
-}
-
- 
-
-/* hamburguer menu button */
-
-#button{
-    background: black;
-    border: none;
-}
-
-#burguer_button{
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-   
-    
-}
-
-
-#pop_sidebar{
-    background-color:rgb(249, 89, 255);
-    color: rgb(255, 255, 255);
-    width: 33%;
-    height: 100vh;
-    position: fixed;
-    right: 67%;
-    font-weight: bolder;
-    border: none;
-    font-family: "MyCustomFont3", sans-serif;
-
-    font-size: 1rem; /* ✅ Add this line */
-    
-
-}
-
-/* hamburguer menu button */
-
-
-
-/* closing burger menu button */
-#burguer_button_2{
-    color: rgb(249, 89, 255);
-    padding-top: 5px;
-    cursor: pointer;
-
-   
-    
-}
-
-
 /* closing burger menu button */
 
 
@@ -574,15 +334,6 @@ on divided screen to see both visual studio and web*/
 }
 
  */
-
-
-
-
-
-
-
-
-
 
 
 
@@ -643,32 +394,754 @@ on divided screen to see both visual studio and web*/
 
 
 
-
-
-
-
 .section_footer {
         grid-column: 1 / -1;
         grid-row: auto; /* Let the height be decided by content */
     }
 
-/* here you add the logo and name of the website */
-
-
-#pop_sidebar {
-  /* This ensures the sidebar doesn't shrink to an unreadable size on small screens */
-  width: 50vw;
-  min-width: 150px;
-}
-
-.bur_nav_list a {
-  white-space: normal;
-  word-break: break-word;
-}
-
 
 
 }
 
 
 
+
+
+/* ===== YouTube-style video grid =====
+ * Same layout YouTube uses on its home page on a computer:
+ * 3 big videos per row on a normal screen (2 on small laptops,
+ * 4 on very wide screens, 1 on phones), 16:9 thumbnails with
+ * 12px corners, 16px between columns, ~48px between rows.
+ */
+#youtube_grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 48px;
+    padding: 24px 0 48px;
+}
+
+@media (min-width: 2300px) {
+    #youtube_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 769px) and (max-width: 1099px) {
+    #youtube_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.video_cell {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-width: 0;
+    font-size: 1rem;
+}
+
+.video_cell a {
+    display: block;
+}
+
+.video_cell img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;          /* fills the box, cuts off black bars */
+    border-radius: 12px;
+    background: #111;
+    cursor: pointer;
+    transition: border-radius 0.2s;
+}
+
+.video_cell a:hover img {
+    border-radius: 0;           /* like YouTube on hover */
+}
+
+.video_cell h2 {
+    margin: 12px 0 0;
+    padding: 0;
+    color: #fff;
+    font-size: 18px;
+    line-height: 26px;
+    font-weight: 600;
+    text-align: left;
+    /* max 2 lines, then "..." */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+@media (max-width: 768px) {
+    /* thumbnails almost edge to edge on phones, like the YouTube app */
+    .section_content {
+        padding: 16px 12px;
+    }
+
+    #youtube_grid {
+        grid-template-columns: 1fr;   /* one video per row, like the YouTube app */
+        row-gap: 28px;
+        padding: 16px 0 32px;
+    }
+
+    .video_cell h2 {
+        font-size: 16px;
+        line-height: 22px;
+        margin-top: 10px;
+    }
+}
+
+
+/* ===== compact top bar (like YouTube's row of buttons) =====
+ * Keeps the title small so the first row of videos starts at the
+ * same height as on YouTube.
+ */
+@media (min-width: 769px) {
+    .section_content {
+        padding: 12px 32px 32px;
+    }
+}
+
+.yt_top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 16px;
+    row-gap: 2px;
+    margin: 0 0 16px;
+}
+
+.section_content .yt_top h1 {
+    margin: 0;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.section_content .yt_top p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    color: #d6c6e8;
+}
+
+#youtube_grid {
+    padding-top: 0;
+}
+
+.section_content .yt_quote {
+    margin: 0 auto 24px;
+    max-width: 760px;
+    text-align: center;
+    font-style: italic;
+    font-size: 16px;
+    line-height: 24px;
+    color: #d6c6e8;
+}
+
+
+/* ===== hover like YouTube =====
+ * The video under the mouse gets a soft grey rounded box behind it
+ * (thumbnail + title), and the whole card is clickable.
+ */
+.video_cell {
+    position: relative;
+    isolation: isolate;
+}
+
+.video_cell::before {
+    content: "";
+    position: absolute;
+    inset: -10px -10px -14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.14);
+    opacity: 0;
+    transition: opacity 0.15s;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.video_cell:hover::before {
+    opacity: 1;
+}
+
+/* the link covers the whole card, so clicking the title works too */
+.video_cell a::after {
+    content: "";
+    position: absolute;
+    inset: -10px -10px -14px;
+    border-radius: 16px;
+}
+
+.video_cell a:hover img {
+    border-radius: 12px;       /* keep the rounded corners, like YouTube now */
+}
+
+@media (hover: none) {
+    .video_cell::before { display: none; }   /* no grey box on phones */
+}
+
+.video_cell[hidden] {
+    display: none !important;
+}
+
+.section_content .site_no_results {
+    margin: 24px 0;
+    font-size: 16px;
+    color: #d6c6e8;
+}
+
+
+/* ===== numbers line at the top ===== */
+.section_content .yt_stats {
+    flex-basis: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 18px;
+    margin-top: 6px;
+}
+.section_content .yt_stats span {
+    font-size: 14px;
+    line-height: 20px;
+    color: #d6c6e8;
+}
+.section_content .yt_stats b {
+    font-size: 18px;
+    font-weight: 700;
+    color: #fff;
+}
+
+/* ===== play icon on hover (no zoom, like YouTube and Spotify) ===== */
+.video_cell a {
+    overflow: hidden;           /* keeps the zoomed picture inside the rounded box */
+    border-radius: 12px;
+}
+.video_cell .yt_play_icon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    aspect-ratio: 16 / 9;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 68 48'%3E%3Cpath d='M66.5 7.7A8.5 8.5 0 0 0 60.5 1.7C55.2.3 34 .3 34 .3S12.8.3 7.5 1.7A8.5 8.5 0 0 0 1.5 7.7C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6C12.8 47.7 34 47.7 34 47.7s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z' fill='%23f00'/%3E%3Cpath d='M45 24 27 14v20' fill='%23fff'/%3E%3C/svg%3E") center / 68px 48px no-repeat;
+}
+.video_cell:hover .yt_play_icon { opacity: 1; }
+@media (hover: none) {
+    .video_cell .yt_play_icon { display: none; }
+}
+
+/* ===== fade in while scrolling ===== */
+#youtube_grid.yt_fade .video_cell {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+}
+#youtube_grid.yt_fade .video_cell.in {
+    opacity: 1;
+    transform: none;
+}
+
+/* ===== player on the page ===== */
+html.yt_player_open,
+html.yt_player_open body { overflow: hidden; }
+html.yt_player_open #site-whatsapp { display: none; }   /* the player has its own WhatsApp button */
+
+.yt_player {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.85);
+    animation: yt_player_in 0.2s ease;
+}
+.yt_player[hidden] { display: none; }
+@keyframes yt_player_in { from { opacity: 0; } to { opacity: 1; } }
+
+.yt_player_box {
+    position: relative;
+    width: min(1100px, 100%, (100vh - 200px) * 16 / 9);
+    min-width: min(320px, 100%);
+    font-family: "MyCustomFont3", sans-serif;
+}
+.yt_player_frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #000;
+    border-radius: 12px;
+    overflow: hidden;
+}
+.yt_player_frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+.yt_player_close {
+    position: absolute;
+    top: -44px;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+    font-size: 28px;
+    line-height: 40px;
+    cursor: pointer;
+}
+.yt_player_close:hover { background: rgba(255, 255, 255, 0.3); }
+.yt_player_info { padding-top: 14px; }
+.yt_player_title {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 700;
+}
+.yt_player_actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+.yt_player_actions a,
+.yt_player_actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 20px;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+    color: #fff;
+    background: rgba(255, 255, 255, 0.15);
+    cursor: pointer;
+    font-family: inherit;
+}
+.yt_player_actions a:hover,
+.yt_player_actions button:hover { background: rgba(255, 255, 255, 0.28); }
+.yt_player_actions .yt_player_hire { background: #25d366; color: #fff; }
+.yt_player_actions .yt_player_hire:hover { background: #1ebe5a; }
+
+@media (max-width: 768px) {
+    .yt_player { padding: 56px 0 16px; align-items: flex-start; }
+    .yt_player_box { width: 100%; }
+    .yt_player_frame { border-radius: 0; }
+    .yt_player_close { top: -48px; right: 8px; }
+    .yt_player_info { padding: 12px; }
+    .yt_player_title { font-size: 17px; line-height: 24px; }
+    .yt_player_actions .yt_player_hire { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #youtube_grid.yt_fade .video_cell { transition: none; }
+    .yt_player { animation: none; }
+}
+
+/* ===== the player: one place at the top of the grid =====
+   Every song plays here. Its card in the grid stays, marked "Sonando".
+   When this place scrolls off screen the player floats in the corner (a bar on phones). */
+.yt_stage { margin: 0 0 40px; }
+.yt_stage[hidden] { display: none; }
+.yt_stage .yt_player {
+    position: static;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
+}
+.yt_stage .yt_player_box {
+    width: min(100%, (100vh - 270px) * 16 / 9);
+    min-width: min(320px, 100%);
+    margin: 0 auto;
+}
+.yt_player_frame { border-radius: 12px; }
+.yt_player_info { padding-top: 14px; }
+.yt_player_head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+.yt_player_head .yt_player_title { flex: 1; min-width: 0; margin: 0; }
+.yt_player_now {
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border: 1px solid #f959ff;
+    border-radius: 20px;
+    font-size: 11px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: #f959ff;
+}
+.yt_player_head button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.12);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+    font-family: inherit;
+}
+.yt_player_head button:hover { background: rgba(255, 255, 255, 0.25); }
+.yt_player_head .yt_player_close { position: static; top: auto; right: auto; font-size: 28px; line-height: 40px; }
+.yt_player_up,
+.yt_player_mini_next { display: none !important; }
+
+/* the card of the song that plays */
+.video_cell.yt_now img { outline: 3px solid #f959ff; outline-offset: -3px; }
+.video_cell.yt_now .yt_play_icon { display: none; }
+.video_cell.yt_now > a::before {
+    content: "\25B6\00a0 Sonando";
+    position: absolute;
+    left: 10px;
+    bottom: 10px;
+    z-index: 2;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #f959ff;
+    color: #000;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    font-family: "SiteNavMenu", sans-serif;
+}
+.video_cell.yt_now > a { position: relative; }
+.video_cell.yt_now > h2 { color: #f959ff; }
+
+/* corner window */
+.yt_player.yt_player_mini {
+    position: fixed;
+    inset: auto 20px 150px auto;      /* above the WhatsApp button */
+    z-index: 10000;
+    pointer-events: none;
+}
+.yt_player_mini .yt_player_box {
+    width: 360px;
+    min-width: 0;
+    pointer-events: auto;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #121212;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    animation: yt_mini_in 0.2s ease;
+}
+@keyframes yt_mini_in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.yt_player_mini .yt_player_frame { border-radius: 0; }
+.yt_player_mini .yt_player_info { padding: 6px 6px 6px 12px; }
+.yt_player_mini .yt_player_head { margin: 0; gap: 2px; }
+.yt_player_mini .yt_player_head .yt_player_title {
+    font-size: 13px;
+    line-height: 18px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.yt_player_mini .yt_player_title { cursor: pointer; }
+.yt_player_mini .yt_player_head button { width: 34px; height: 34px; background: none; font-size: 22px; line-height: 34px; }
+.yt_player_mini .yt_player_head button:hover { background: rgba(255, 255, 255, 0.12); }
+.yt_player_mini .yt_player_up,
+.yt_player_mini .yt_player_mini_next { display: inline-flex !important; }
+.yt_player_mini .yt_player_now,
+.yt_player_mini .yt_player_actions { display: none; }
+
+/* preview on hover: the video plays without sound inside the thumbnail */
+.yt_preview {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    aspect-ratio: 16 / 9;
+    z-index: 1;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+.yt_preview.on { opacity: 1; }
+.yt_preview iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video_cell.yt_previewing .yt_play_icon { opacity: 0 !important; }
+
+@media (max-width: 768px) {
+    .yt_stage { margin-bottom: 28px; }
+    .yt_stage .yt_player_box { width: 100%; }
+    .yt_player_head .yt_player_title { font-size: 16px; line-height: 22px; }
+    .yt_player.yt_player_mini { inset: auto 12px 12px 12px; }
+    .yt_player_mini .yt_player_box { width: 100%; display: flex; align-items: center; }
+    .yt_player_mini .yt_player_frame { width: 150px; flex-shrink: 0; }
+    .yt_player_mini .yt_player_info { flex: 1; min-width: 0; padding: 4px 4px 4px 10px; }
+    .yt_player_mini .yt_player_up { display: none !important; }
+    html.yt_player_has_mini #site-whatsapp { display: none; }   /* phones: the mini bar takes the bottom */
+}
+@media (prefers-reduced-motion: reduce) {
+    .yt_player_mini .yt_player_box { animation: none; }
+}
+
+/* while a song plays in its place, the player has its own WhatsApp button */
+html.yt_playing:not(.yt_player_has_mini) #site-whatsapp { display: none; }
+
+/* ===== size switch: Pequeño (plays on its card) / Teatro (big player at the top) ===== */
+.yt_size {
+    display: inline-flex;
+    flex-shrink: 0;
+    margin-right: 4px;
+    padding: 3px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.08);
+}
+.yt_player_mini .yt_size { display: none; }
+
+/* Pequeño: the player sits on its own card, over the thumbnail */
+.video_cell.yt_host .yt_play_icon { display: none; }
+.video_cell.yt_host:not(.yt_host_float) > h2 { visibility: hidden; }   /* the player's bar shows the name */
+.video_cell.yt_host_float { z-index: 10000; }                           /* corner window above everything */
+.video_cell .yt_player a { overflow: visible; }                         /* the grid's link styles must not touch the player */
+.video_cell .yt_player a::after { content: none; }
+.yt_player.yt_player_card {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 3;
+    display: block;
+    padding: 0;
+    background: none;
+    animation: none;
+}
+.yt_player_card .yt_player_box { width: 100%; min-width: 0; margin: 0; }
+.yt_player_card .yt_player_info { padding-top: 6px; }
+.yt_player_card .yt_player_actions,
+.yt_player_card .yt_player_now { display: none; }
+.yt_player_card .yt_player_head { margin: 0; gap: 4px; }
+.yt_player_card .yt_player_head .yt_player_title {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+    color: #f959ff;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.yt_player_card .yt_player_head .yt_size button { height: 28px; padding: 0 10px; font-size: 12px; line-height: 28px; }
+.yt_player_card .yt_player_head .yt_player_close { width: 32px; height: 32px; font-size: 22px; line-height: 32px; background: none; }
+.yt_player_card .yt_player_head .yt_player_close:hover { background: rgba(255, 255, 255, 0.12); }
+
+@media (max-width: 768px) {
+    .yt_stage .yt_player_now { display: none; }      /* room for the switch on phones */
+}
+
+/* no automatic scroll correction: when the player changes size it stays where it is */
+html, body, .section_content { overflow-anchor: none; }
+.yt_player_head .yt_size button {
+    width: auto;
+    height: 32px;
+    padding: 0 14px;
+    border-radius: 16px;
+    background: none;
+    color: #b3b3b3;
+    font-size: 14px;
+    line-height: 32px;
+}
+.yt_player_head .yt_size button:hover { background: none; color: #fff; }
+.yt_player_head .yt_size button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* ===== introduction (change 51) =====
+   who Lodge is on this page, the numbers, how to use it, then all the songs */
+.sw_intro { padding: 28px 0 8px; max-width: 1100px; }
+.sw_intro * { text-align: left; }
+.section_content .sw_eyebrow {
+    margin: 0 0 12px;
+    font-size: 13px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #d6c6e8;
+}
+.section_content .sw_intro h1 {
+    display: block;
+    margin: 0;
+    max-width: 900px;
+    font-size: clamp(30px, 3.6vw, 48px);
+    line-height: 1.12;
+    font-weight: 700;
+    color: #fff;
+}
+.section_content .sw_lead {
+    margin: 18px 0 0;
+    max-width: 720px;
+    font-size: 18px;
+    line-height: 28px;
+    color: #d6c6e8;
+}
+.section_content .sw_stats { margin: 26px 0 0; }
+.section_content .sw_stats .yt_stats { margin: 0; gap: 6px 24px; }
+.section_content .sw_stats .yt_stats span { font-size: 15px; }
+.section_content .sw_stats .yt_stats b { font-size: 24px; }
+.section_content .sw_badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 10px;
+    margin: 14px 0 0;
+}
+.section_content .sw_badges span,
+.section_content .sw_badges a {
+    padding: 6px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 20px;
+    font-size: 14px;
+    color: #fff;
+    text-decoration: none;
+}
+.section_content .sw_badges a:hover { border-color: #f959ff; color: #f959ff; }
+
+.sw_steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 36px 0 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+}
+.sw_steps li { border-left: 1px solid rgba(255, 255, 255, 0.14); }
+.sw_steps li:first-child { border-left: 0; }
+.sw_steps li,
+.sw_steps li a {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 22px 22px 24px;
+    color: inherit;
+    text-decoration: none;
+}
+.sw_steps li:first-child { padding-left: 0; }
+.sw_steps li:has(a) { padding: 0; }
+.sw_steps li a:hover { background: rgba(255, 255, 255, 0.05); }
+.section_content .sw_num {
+    font-family: "SiteNavTitle", sans-serif !important;
+    font-size: 34px;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 1px #f959ff;
+}
+.section_content .sw_steps b { margin-top: 8px; font-size: 18px; color: #fff; }
+.section_content .sw_steps li a b::after { content: " \203A"; color: #f959ff; }
+.section_content .sw_steps span:not(.sw_num) { font-size: 14px; line-height: 20px; color: #d6c6e8; }
+
+.section_content .sw_h {
+    margin: 44px 0 0;
+    padding: 0;
+    font-size: 26px;
+    line-height: 32px;
+    font-weight: 700;
+    color: #fff;
+}
+.section_content .sw_hint { margin: 6px 0 20px; font-size: 14px; color: #d6c6e8; }
+
+@media (max-width: 768px) {
+    .sw_intro { padding: 12px 8px 0; }
+    .section_content .sw_lead { font-size: 16px; line-height: 24px; }
+    .sw_steps { grid-template-columns: 1fr; }
+    .sw_steps li { border-left: 0; border-top: 1px solid rgba(255, 255, 255, 0.14); }
+    .sw_steps li:first-child { border-top: 0; }
+    .sw_steps li, .sw_steps li a { padding: 18px 0; }
+    .section_content .sw_h { margin-top: 32px; }
+}
+.sw_touch { display: none; }
+@media (hover: none) {
+    .sw_mouse { display: none; }
+    .sw_touch { display: inline; }
+}
+
+/* phone: songs play on their own card (one video only), so no size switch */
+@media (max-width: 768px) {
+    .yt_size { display: none !important; }
+}
+
+/* ===== phone (change 54): short introduction, the songs start after one screen (like a reel) ===== */
+@media (max-width: 768px) {
+    .sw_steps { display: none; }
+    .sw_intro { padding: 8px 6px 0; }
+    .section_content .sw_eyebrow { margin-bottom: 8px; font-size: 11px; }
+    .section_content .sw_intro h1 { font-size: 24px; line-height: 30px; }
+    .section_content .sw_lead { margin-top: 10px; font-size: 15px; line-height: 22px; }
+    .section_content .sw_stats { margin-top: 14px; }
+    .section_content .sw_stats .yt_stats { gap: 2px 16px; }
+    .section_content .sw_stats .yt_stats b { font-size: 20px; }
+    .section_content .sw_stats .yt_stats span { font-size: 13px; }
+    .section_content .sw_badges { margin-top: 10px; gap: 6px; }
+    .section_content .sw_badges span,
+    .section_content .sw_badges a { padding: 4px 10px; font-size: 12px; }
+    .section_content .sw_h { margin-top: 22px; font-size: 20px; line-height: 26px; }
+    .section_content .sw_hint { margin: 2px 0 6px; font-size: 13px; }
+}
+@media (max-width: 768px) {
+    .section_content .sw_hint { display: none; }
+    .section_content .sw_stats .yt_stats span:nth-child(3) { display: none; }   /* the eyebrow already says it */
+    .section_content .sw_badges { flex-wrap: nowrap; }
+    .section_content .sw_badges span,
+    .section_content .sw_badges a { white-space: nowrap; }
+    .section_content .sw_lead { font-size: 14px; line-height: 21px; }
+    .section_content .sw_h { margin: 18px 0 10px; }
+}
+@media (max-width: 768px) {
+    .section_content .sw_badges .sw_long { display: none; }
+    .section_content .sw_badges span.sw_long { padding: 0; border: 0; }
+}
+.section_content .sw_badges span.sw_long { padding: 0; border: 0; font-size: inherit; }
+
+/* the size switch on the playing song's card (while it plays in Teatro) */
+.yt_card_switch {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 4;
+    margin: 0;
+    background: rgba(0, 0, 0, 0.72);
+    backdrop-filter: blur(4px);
+}
+.yt_card_switch button {
+    height: 28px;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 14px;
+    background: none;
+    color: #d0d0d0;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: "SiteNavMenu", sans-serif;
+}
+.yt_card_switch button:hover { color: #fff; }
+.yt_card_switch button[aria-pressed="true"] { background: #fff; color: #000; }
+
+/* ===== page top shared with the other pages (change 61, see .lh in site-nav.css) ===== */
+.section_content:not(.pl_page) .lh { margin: -12px -32px 0; }   /* edge to edge */
+.section_content .lh .sw_stats, .section_content .lh .sw_badges { margin: 0; }
+.section_content .sw_intro { padding-top: 0; }
+.section_content .sw_intro .sw_h { margin-top: 28px; }
+@media (max-width: 768px) {
+    .section_content:not(.pl_page) .lh { margin: -16px -12px 0; }
+    .section_content .sw_intro .sw_h { margin-top: 18px; }
+}
