@@ -156,3 +156,9 @@ main.sv .sv_final .sv_mail a { color: #fff; }
     main.sv .sv_steps::before { display: block; left: 17px; right: auto; top: 18px; bottom: 18px; width: 1px; height: auto; }
     main.sv .sv_steps li { padding: 4px 0 0 56px; }
 }
+
+/* Change 89: on the phone the final box stuck out on the right (its width + padding
+   was wider than the screen). Count padding inside the width. */
+main.sv .sv_final, main.sv .sv_btn { box-sizing: border-box; max-width: 100%; }
+main.sv .sv_final .sv_mail a { overflow-wrap: anywhere; }
+@media (max-width: 768px) { main.sv .sv_final { padding: 36px 20px; } }

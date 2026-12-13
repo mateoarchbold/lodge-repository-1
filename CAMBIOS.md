@@ -92,4 +92,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 85 | 2026-12-13 | fb63930 | Social: nuevo show en "En vivo" (post de Instagram C_dlirTO2An, foto 2) |
 | 86 | 2026-12-13 | e76d9e7 | Social: recorte de Instagram medido en iPhone; se ve el video y "View more on Instagram", sin likes ni comentarios |
 | 87 | 2026-12-13 | 73b99bc | Social: reels grandes, el video llena el cuadro (sin barras negras) y ocupa casi toda la pantalla del celular; enlace propio "Ver en Instagram" debajo |
-| 88 | 2026-12-13 | (este) | Social: video propio de show en vivo (videos/envivo-1.mp4) en "En vivo", con reproductor propio |
+| 88 | 2026-12-13 | 19b9568 | Social: video propio de show en vivo (videos/envivo-1.mp4) en "En vivo", con reproductor propio |
+| 89 | 2026-12-13 | (este) | Celular: el cuadro final de Servicios ya no se sale por la derecha; pie de página pequeño y centrado en todas las páginas |

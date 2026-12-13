@@ -659,3 +659,7 @@ html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
     }
     html body #site-header.hdr_hidden { transform: translateY(-100%); }
 }
+
+/* Change 89: footer small and centred on every page (it was 28px, huge on the phone) */
+footer.section_footer { font-size: 14px !important; padding: 18px 16px; text-align: center; align-items: center; color: #b3b3b3; background: #121212; }
+@media (max-width: 768px) { footer.section_footer { font-size: 12px !important; padding: 14px 12px; } }
