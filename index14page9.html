@@ -1,111 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="index14page4.css?v=10">
-    <link rel="stylesheet" href="envivo.css?v=10">
-    <link rel="stylesheet" href="site-nav.css?v=16">
-    <script src="site-nav.js?v=18" defer></script>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-SP1STYWSV1"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'G-SP1STYWSV1');
-    </script>
-    <meta name="description" content="Lodge en vivo: shows, freestyles y videos de sus redes sociales.">
-    <link rel="icon" type="image/svg+xml" href="lodge-favicon.svg">
-    <link rel="apple-touch-icon" href="lodge-icon-180.png">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="Lodge">
-    <meta property="og:title" content="Lodge | En vivo y freestyles">
-    <meta property="og:description" content="Lodge en vivo: shows, freestyles y videos de sus redes sociales.">
-    <meta property="og:url" content="https://lalogia.pro/index14page9.html">
-    <meta property="og:image" content="https://lalogia.pro/lodge-share.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Lodge | En vivo y freestyles</title>
+<meta charset="UTF-8">
+<!-- Old address kept so shared links still work (change 90): this page moved to en-vivo.html -->
+<title>Lodge</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://lalogia.pro/en-vivo.html">
+<meta http-equiv="refresh" content="0; url=en-vivo.html">
+<script>location.replace("en-vivo.html" + location.search + location.hash);</script>
 </head>
-
-<body>
-<div id="fullscreen">
-    <header id="site-header"></header>
-
-    <main class="section section_content ev_page"><!-- content -->
-
-    <header class="lh lodge_font">
-        <div class="lh_bg" aria-hidden="true"><img src="https://img.youtube.com/vi/t0U317Ow8QY/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/efZwrxFNGSI/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/gGY2FPfBvTU/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/SjRgiVDS4lc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/I6abKhuVI4Q/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/ADrE9e5cxHM/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/FBbIXZjiSU4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DST5Lc7qDfk/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/06b9h30rJ-U/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/LZL_XnhU_hg/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DJ_99BHzl3A/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/UZkSesP5Y64/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/YAxpMfNliw8/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/5-b2TLiSl0M/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/sarYJbn42L4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/0pxKHTmXGtc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/oziz7jDmIE0/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Eaz8EHiKNvQ/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/8HjUfhjZTpc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/-suC76DbpTA/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/64lqr4PPvrE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/1cAIR2tyhdo/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Ixfh3MFh4wE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/j6O32CO_ifw/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/mOi0siJAdkI/mqdefault.jpg" alt=""></div>
-        <p class="lh_k">Lodge · Shows · Freestyles</p>
-        <h1 class="lh_t">En vivo</h1>
-        <p class="lh_sub">Lodge en tarima y en freestyle: shows en vivo y canciones que no salieron como sencillo, solo como posts en sus redes.</p>
-        <div class="lh_row ev_social site_social_slot" id="ev_social"></div>
-    </header>
-
-    <section class="ev_sec lodge_font" aria-labelledby="ev_h_live">
-        <h2 class="ev_h" id="ev_h_live">Shows en vivo</h2>
-        <div class="ev_grid" id="ev_live"></div>
-    </section>
-
-    <section class="ev_sec lodge_font" aria-labelledby="ev_h_free">
-        <h2 class="ev_h" id="ev_h_free">Freestyles</h2>
-        <div class="ev_grid" id="ev_free"></div>
-    </section>
-
-    </main>
-    <div id="site-sidebar"></div>
-
-    <script>
-    /* ================= EDIT HERE (change 73) =================
-     * Your social networks are set once for the whole site, in site-nav.js (SOCIAL).
-     */
-    /* Your videos. Paste the link of each post (Instagram post or reel,
-     * TikTok video, YouTube video or short) and put it under "vivo" or "freestyle".
-     * The newest ones go first. Example:
-     *   { tipo: "freestyle", url: "https://www.instagram.com/reel/ABC123/" },
-     */
-    var VIDEOS = [
-
-    ];
-    /* ========================================================= */
-
-    (function () {
-        // turn a link into something that plays on the page
-        function embed(url) {
-            var m;
-            if ((m = url.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/))) {
-                var kind = m[1] === "reels" ? "reel" : m[1];
-                return { cls: "ev_ig", html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
-            }
-            if ((m = url.match(/tiktok\.com\/.*video\/(\d+)/))) {
-                return { cls: "ev_tall", html: '<iframe src="https://www.tiktok.com/player/v1/' + m[1] + '?rel=0" loading="lazy" allow="fullscreen" title="TikTok"></iframe>' };
-            }
-            if ((m = url.match(/youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/))) {
-                return { cls: "ev_tall", html: '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="YouTube"></iframe>' };
-            }
-            if ((m = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/))) {
-                return { cls: "ev_wide", html: '<iframe src="https://www.youtube-nocookie.com/embed/' + m[1] + '?rel=0" loading="lazy" allow="encrypted-media; fullscreen" allowfullscreen title="YouTube"></iframe>' };
-            }
-            return null;
-        }
-        [["vivo", "ev_live"], ["freestyle", "ev_free"]].forEach(function (pair) {
-            var grid = document.getElementById(pair[1]), n = 0;
-            VIDEOS.forEach(function (v) {
-                if (v.tipo !== pair[0]) return;
-                var e = embed(v.url || "");
-                if (!e) return;
-                var d = document.createElement("div");
-                d.className = "ev_item " + e.cls; d.innerHTML = e.html;
-                grid.appendChild(d); n++;
-            });
-            if (!n) grid.innerHTML = '<p class="ev_empty">Muy pronto aquí.</p>';
-        });
-    })();
-    </script>
-    </div>
-    <footer class="section section_footer">© 2026 Lodge | Todos los derechos reservados</footer>
-</div>
+<body style="background:#000;color:#fff;font-family:sans-serif">
+<p>Esta página ahora está en <a href="en-vivo.html" style="color:#f959ff">lalogia.pro/en-vivo.html</a></p>
 </body>
 </html>

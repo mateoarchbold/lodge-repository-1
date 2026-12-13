@@ -16,26 +16,26 @@ var NAV_LINKS = [
     // title = big white text, sub = small grey text under it, art = colored square with an icon,
     // short = the tiny word under the icon when the menu is narrow (medium screens, like YouTube)
     { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home", short: "Home" },
-    { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
-    { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix", short: "Netflix" },
-    { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
+    { href: "youtube.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
+    { href: "netflix.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix", short: "Netflix" },
+    { href: "playlist.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
 /*  Beats is hidden for now (change 71). To bring it back, remove the comment marks around this line:
-    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" }, */
+    { href: "beats.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" }, */
 /*  "En vivo" page (change 73), hidden until it has videos. To show it, remove the comment marks around this line:
-    { href: "index14page9.html",            title: "En vivo",             sub: "Shows \u2022 Freestyles",      art: "live", short: "En vivo" }, */
-    { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
- /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
-    { href: "index14page10.html",           title: "Social",              sub: "Sneak peeks \u2022 En vivo",       art: "social", short: "Social" },
+    { href: "en-vivo.html",            title: "En vivo",             sub: "Shows \u2022 Freestyles",      art: "live", short: "En vivo" }, */
+    { href: "servicios.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
+ /* { href: "clothing.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
+    { href: "social.html",           title: "Social",              sub: "Sneak peeks \u2022 En vivo",       art: "social", short: "Social" },
 /*  Tu Logia is hidden for now (change 71). To bring it back, remove the comment marks around this line:
-    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
+    { href: "tu-logia.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:
     { href: "index15budgetingapphtml.html", title: "Nabu",                sub: "App \u2022 Finanzas",           art: "nabu" } */
 ];
 
 // The search bar appears in the top bar on the Songwriter/Producer YouTube page
 // (filters its videos) and on the Playlist page (filters its songs).
-var SEARCH_PAGE = "index14page3.html";      // where the search goes from other pages
-var SEARCH_PAGES = ["index14page3.html", "index14page2.html"];
+var SEARCH_PAGE = "youtube.html";      // where the search goes from other pages
+var SEARCH_PAGES = ["youtube.html", "playlist.html"];
 
 // Social networks (change 75): paste the link to each profile. Empty ones don't show.
 // They appear as buttons on any page that has <div class="site_social_slot"></div> (En vivo, Social).

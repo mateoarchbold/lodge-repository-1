@@ -93,4 +93,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 86 | 2026-12-13 | e76d9e7 | Social: recorte de Instagram medido en iPhone; se ve el video y "View more on Instagram", sin likes ni comentarios |
 | 87 | 2026-12-13 | 73b99bc | Social: reels grandes, el video llena el cuadro (sin barras negras) y ocupa casi toda la pantalla del celular; enlace propio "Ver en Instagram" debajo |
 | 88 | 2026-12-13 | 19b9568 | Social: video propio de show en vivo (videos/envivo-1.mp4) en "En vivo", con reproductor propio |
-| 89 | 2026-12-13 | (este) | Celular: el cuadro final de Servicios ya no se sale por la derecha; pie de página pequeño y centrado en todas las páginas |
+| 89 | 2026-12-13 | 36b08a8 | Celular: el cuadro final de Servicios ya no se sale por la derecha; pie de página pequeño y centrado en todas las páginas |
+| 90 | 2026-12-13 | (este) | Páginas con nombres claros (youtube.html, playlist.html, netflix.html, servicios.html, social.html, beats.html, clothing.html, tu-logia.html, en-vivo.html); los nombres viejos (index14page…) redirigen a los nuevos; borrados sketch.html y sketch.css |
