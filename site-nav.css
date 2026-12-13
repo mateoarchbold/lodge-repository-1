@@ -165,6 +165,7 @@ html body #sidebar_div_nav, html body #sidebar_nav_ul, html body #bur_ul {
 .nav_art_mic     { background: linear-gradient(135deg, #8d67ab, #3d1f5c); }
 .nav_art_logia   { background: linear-gradient(135deg, #2dd4bf, #0e5e75); }
 .nav_art_nabu    { background: linear-gradient(135deg, #ffd23f, #c58a00); }
+.nav_art_live    { background: linear-gradient(135deg, #ff3d7f, #8a0f3c); }
 
 .nav_txt {
     display: flex;
