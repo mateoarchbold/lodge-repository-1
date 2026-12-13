@@ -700,13 +700,23 @@ footer.section_footer { font-size: 14px !important; padding: 18px 16px; text-ali
 /* ---------- Light theme (change 92) ----------
    The whole page is turned light in one step (colors inverted, hues kept), then
    photos, videos and brand colors are turned back so they look exactly as before. */
-html.theme-light { filter: invert(1) hue-rotate(180deg); background: #000; }
+/* Change 93: the light theme uses a cool azure blue instead of pink. The page is inverted and
+   its colors turned 90 degrees, so Lodge pink (#f959ff) becomes azure (~#0090e8) and the purple
+   tints become very light ice blue. Photos, videos and brand colors get the exact opposite
+   filter, so they look exactly as in the dark theme. */
+html.theme-light { filter: invert(1) hue-rotate(90deg); background: #000; }
 html.theme-light :is(img, video, iframe, picture, canvas,
-    .nav_art, #site-whatsapp, .set_seg button[aria-pressed="true"], .sv_btn_wa, .yt_player_hire) {
-    filter: invert(1) hue-rotate(180deg);
+    .nav_art, #site-whatsapp, .sv_btn_wa, .yt_player_hire) {
+    filter: hue-rotate(-90deg) invert(1);
 }
-html.theme-light .home_hero::before { filter: invert(1) hue-rotate(180deg); }
+html.theme-light .home_hero::before { filter: hue-rotate(-90deg) invert(1); }
 /* nothing inside an already turned-back element gets turned twice */
 html.theme-light :is(.nav_art, #site-whatsapp) :is(img, svg) { filter: none; }
+/* the Settings panel floats above the page (not inverted), so it gets its light colors directly */
+html.theme-light .settings_panel { background: #fff; color: #0f0f0f; border-color: #dde3ea; box-shadow: 0 16px 40px rgba(0,40,80,.18); }
+html.theme-light .settings_panel .set_label, html.theme-light .set_close { color: #5f6b7a; }
+html.theme-light .set_seg { background: #eef3f8; }
+html.theme-light .set_seg button { color: #0f0f0f; }
+html.theme-light .set_seg button[aria-pressed="true"] { background: #0090e8; color: #fff; }
 /* light theme: the purple page backgrounds become plain white instead of lavender */
 html.theme-light body .section_content { background: #0a0a0a !important; }
