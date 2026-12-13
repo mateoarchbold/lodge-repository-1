@@ -90,4 +90,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 83 | 2026-12-13 | 96f4c8b | Social: 2 sneak peeks y nueva sección "En vivo" con 2 shows (reels de Instagram) |
 | 84 | 2026-12-13 | 9d1ca04 | Social: reels de Instagram recortados para que solo se vea el video (sin nombre, likes ni parte blanca) |
 | 85 | 2026-12-13 | fb63930 | Social: nuevo show en "En vivo" (post de Instagram C_dlirTO2An, foto 2) |
-| 86 | 2026-12-13 | (este) | Social: recorte de Instagram medido en iPhone; se ve el video y "View more on Instagram", sin likes ni comentarios |
+| 86 | 2026-12-13 | e76d9e7 | Social: recorte de Instagram medido en iPhone; se ve el video y "View more on Instagram", sin likes ni comentarios |
+| 87 | 2026-12-13 | (este) | Social: reels grandes, el video llena el cuadro (sin barras negras) y ocupa casi toda la pantalla del celular; enlace propio "Ver en Instagram" debajo |

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14page4.css?v=10">
-    <link rel="stylesheet" href="envivo.css?v=5">
+    <link rel="stylesheet" href="envivo.css?v=9">
     <link rel="stylesheet" href="site-nav.css?v=15">
     <script src="site-nav.js?v=18" defer></script>
     <!-- Google tag (gtag.js) -->
@@ -103,6 +103,14 @@
                 if (!e) return;
                 var d = document.createElement("div");
                 d.className = "ev_item " + e.cls; d.innerHTML = e.html;
+                var ig = url.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
+                if (ig) {   // Instagram: our own link under the video (Instagram's is cropped away)
+                    var box = document.createElement("div"); box.className = "ev_igbox";
+                    var a = document.createElement("a"); a.className = "ev_iglink"; a.target = "_blank"; a.rel = "noopener";
+                    a.href = "https://www.instagram.com/" + (ig[1] === "reels" ? "reel" : ig[1]) + "/" + ig[2] + "/";
+                    a.innerHTML = 'Ver en Instagram <span aria-hidden="true">›</span>';
+                    box.appendChild(d); box.appendChild(a); d = box;
+                }
                 grid.appendChild(d); n++;
             });
             if (!n) grid.innerHTML = '<a class="ev_empty ev_empty_link" href="https://www.instagram.com/mateoarchbold/" target="_blank" rel="noopener">' +

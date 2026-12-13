@@ -60,3 +60,25 @@ a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
 .ev_ig, .ev_ig.ev_ig_post { aspect-ratio: auto; height: auto; --ig-ratio: auto; --ig-more: 44px; }
 .ev_ig::before { content: ""; display: block; padding-top: calc(125% + var(--ig-more)); }
 @media (max-width: 768px) { .ev_ig { height: auto; } }
+
+/* Change 87: reels big, filling the screen like Instagram.
+   Instagram draws a reel as a 9:16 video inside a 4:5 box with black bars at the sides
+   (the video is 70.3% of the box width). We make the iframe 1.4222x wider than our frame
+   and centre it, so the video fills the frame edge to edge; the frame is 9:16.
+   Instagram's embed is at most ~540px wide, so the frame stays at most 378px on desktop.
+   Posts (/p/) keep the plain 4:5 crop. Our own "Ver en Instagram" link goes underneath. */
+.ev_ig::before { content: none; display: none; }
+.ev_igbox { width: 100%; max-width: 378px; justify-self: center; }
+.ev_ig { aspect-ratio: 9 / 15.9; height: auto; max-width: none; width: 100%; background: #000; }
+.ev_ig iframe { top: -56px; left: -21.111%; width: 142.222%; height: calc(180% + 700px); }
+.ev_ig.ev_ig_post { aspect-ratio: 4 / 5; }
+.ev_ig.ev_ig_post iframe { left: 0; width: 100%; }
+.ev_iglink { display: inline-block; margin-top: 10px; color: #f959ff; font-weight: 700; font-size: 15px; text-decoration: none; }
+.ev_iglink:hover { text-decoration: underline; }
+@media (max-width: 768px) {
+    .ev_grid { justify-items: center; gap: 28px; grid-template-columns: minmax(0, 1fr); }
+    /* as big as the phone screen allows: full width, or as tall as the screen minus the menu bar */
+    .ev_igbox { width: min(calc(100vw - 20px), calc((100lvh - 110px) * 0.5625), 378px); max-width: none;
+        justify-self: start; position: relative; left: 50%; transform: translateX(-50%); }   /* centred on the screen even if wider than the column */
+    .ev_ig { height: auto; }
+}
