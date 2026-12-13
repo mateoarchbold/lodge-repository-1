@@ -634,3 +634,28 @@ html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
     html.has-tabbar .site_social_top { display: flex; gap: 8px; margin-left: auto; padding-right: 12px; align-items: center; }
     .soc_top { width: 36px; height: 36px; }
 }
+
+/* ===== phones: the whole page scrolls, like YouTube (change 80) =====
+   Before, most pages scrolled inside a box, so the iPhone never hid its own
+   top and bottom bars and the site looked short. Now the page itself scrolls,
+   the iPhone tucks its bars away, and the LODGE bar (with the search) hides
+   when you scroll down and comes back when you scroll up. */
+@media (max-width: 768px) {
+    html, html body { height: auto !important; min-height: 0 !important; }
+    html body { overflow: visible !important; overflow-x: clip !important; }
+    html { overflow-x: clip; background: #000; }
+    html body #fullscreen {
+        height: auto !important; min-height: 100vh; max-height: none !important;
+        overflow: visible !important;
+        grid-template-rows: none !important; grid-auto-rows: auto !important;
+    }
+    html body .section_content {
+        height: auto !important; max-height: none !important; overflow: visible !important;
+    }
+    html body #site-header {
+        position: sticky; top: 0; z-index: 9500;
+        transition: transform .25s ease;
+        will-change: transform;
+    }
+    html body #site-header.hdr_hidden { transform: translateY(-100%); }
+}

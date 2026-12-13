@@ -296,6 +296,31 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         document.querySelectorAll(".site_social_slot").forEach(function (el) { el.innerHTML = socialLinks("ev_net", true); });
 
         setupSearch();
+        setupHideOnScroll(header);
+    }
+
+    // phones: the LODGE bar hides when you scroll down and comes back when you scroll up,
+    // like YouTube (change 80)
+    function setupHideOnScroll(header) {
+        if (!header) return;
+        var phone = window.matchMedia("(max-width: 768px)");
+        var lastY = window.scrollY, ticking = false;
+        function update() {
+            ticking = false;
+            var y = window.scrollY;
+            var typing = document.activeElement && document.activeElement.id === "site_search_input";
+            if (!phone.matches || typing || y <= header.offsetHeight) {
+                header.classList.remove("hdr_hidden");
+            } else if (y > lastY + 6) {
+                header.classList.add("hdr_hidden");
+            } else if (y < lastY - 6) {
+                header.classList.remove("hdr_hidden");
+            }
+            if (Math.abs(y - lastY) > 6) lastY = y;
+        }
+        window.addEventListener("scroll", function () {
+            if (!ticking) { ticking = true; requestAnimationFrame(update); }
+        }, { passive: true });
     }
 
     if (document.readyState === "loading") {
