@@ -15,10 +15,10 @@
 var NAV_LINKS = [
     // title = big white text, sub = small grey text under it, art = colored square with an icon,
     // short = the tiny word under the icon when the menu is narrow (medium screens, like YouTube)
-    { href: "index.html",                   title: "Home",                sub: "Artista \u2022 Lodge",          art: "home", short: "Home" },
-    { href: "youtube.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
+    { href: "index.html",                   title: "Inicio",              sub: "Artista \u2022 Lodge",          art: "home", short: "Inicio" },
+    { href: "youtube.html",            title: "Compositor/Productor", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
     { href: "netflix.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix", short: "Netflix" },
-    { href: "playlist.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
+    { href: "playlist.html",            title: "Compositor/Productor", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
 /*  Beats is hidden for now (change 71). To bring it back, remove the comment marks around this line:
     { href: "beats.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" }, */
 /*  "En vivo" page (change 73), hidden until it has videos. To show it, remove the comment marks around this line:
@@ -139,6 +139,57 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             '<button type="button" id="site_search_mic" class="site_search_mic" aria-label="Buscar con tu voz" hidden>' + MIC_SVG + '</button>' +
         '</form>';
 
+    // ---------- Settings (change 92): language and light/dark theme, remembered on every page ----------
+    var GEAR_SVG = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>';
+    function getPref(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+    function setPref(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    var SETTINGS_HTML =
+        '<div class="set_head"><p class="set_title">Ajustes</p>' +
+        '<button type="button" class="set_close" popovertarget="site_settings" popovertargetaction="hide" aria-label="Cerrar">&#x2715;</button></div>' +
+        '<p class="set_label">Idioma</p>' +
+        '<div class="set_seg" data-set="lang">' +
+            '<button type="button" data-v="es">Espa\u00f1ol</button><button type="button" data-v="en">English</button></div>' +
+        '<p class="set_label">Tema</p>' +
+        '<div class="set_seg" data-set="theme">' +
+            '<button type="button" data-v="dark">Oscuro</button><button type="button" data-v="light">Claro</button></div>';
+    function applyTheme(t) { document.documentElement.classList.toggle("theme-light", t === "light"); }
+    function paintSettings() {
+        var vals = { lang: getPref("lodge_lang", "es"), theme: getPref("lodge_theme", "dark") };
+        document.querySelectorAll(".set_seg").forEach(function (seg) {
+            seg.querySelectorAll("button").forEach(function (b) {
+                b.setAttribute("aria-pressed", b.getAttribute("data-v") === vals[seg.getAttribute("data-set")] ? "true" : "false");
+            });
+        });
+    }
+    function setupSettings() {
+        paintSettings();
+        document.querySelectorAll(".set_seg").forEach(function (seg) {
+            seg.addEventListener("click", function (e) {
+                var b = e.target.closest("button"); if (!b) return;
+                var k = seg.getAttribute("data-set"), v = b.getAttribute("data-v");
+                setPref("lodge_" + k, v);
+                if (k === "theme") applyTheme(v);
+                if (k === "lang") applyLang(v);
+                paintSettings();
+                if (typeof gtag === "function") gtag("event", "settings_" + k, { value: v });
+            });
+        });
+    }
+    // language: Spanish is written in the pages; English comes from i18n-en.js (loaded only when chosen)
+    function applyLang(v) {
+        document.documentElement.lang = v;
+        if (v === "en") {
+            if (window.LODGE_I18N) { window.LODGE_I18N.apply("en"); return; }
+            var sc = document.createElement("script");
+            sc.src = "i18n-en.js?v=1";
+            sc.onload = function () { if (window.LODGE_I18N) window.LODGE_I18N.apply("en"); };
+            document.head.appendChild(sc);
+        } else if (window.LODGE_I18N) {
+            window.LODGE_I18N.apply("es");
+        }
+    }
+    applyTheme(getPref("lodge_theme", "dark"));
+
     function norm(t) {
         return (t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u00a5/g, "y").replace(/\s+/g, " ").trim();
     }
@@ -237,10 +288,12 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                 '<a class="site_logo" href="index.html">LODGE</a>' +
                 (withSearch ? SEARCH_HTML : '') +
                 '<div id="burg_menu_button_div">' +
-                    '<button type="button" popovertarget="pop_sidebar" class="burger_btn" aria-label="Open menu">' + BURGER_SVG + '</button>' +
+                    '<button type="button" popovertarget="site_settings" class="settings_btn" aria-label="Ajustes" title="Ajustes">' + GEAR_SVG + '</button>' +
+                    '<button type="button" popovertarget="pop_sidebar" class="burger_btn" aria-label="Abrir men\u00fa">' + BURGER_SVG + '</button>' +
                 '</div>' +
+                '<div popover id="site_settings" class="settings_panel lodge_font" role="dialog" aria-label="Ajustes">' + SETTINGS_HTML + '</div>' +
                 '<div popover id="pop_sidebar">' +
-                    '<button type="button" popovertarget="pop_sidebar" popovertargetaction="hide" class="burger_btn" aria-label="Close menu">' + BURGER_SVG + '</button>' +
+                    '<button type="button" popovertarget="pop_sidebar" popovertargetaction="hide" class="burger_btn" aria-label="Cerrar men\u00fa">' + BURGER_SVG + '</button>' +
                     '<p class="nav_heading">Men\u00fa</p>' +
                     '<nav id="bur_ul_nav"><ul id="bur_ul">' + links("bur_nav_list") + '</ul></nav>' +
                 '</div>';
@@ -297,6 +350,8 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
 
         setupSearch();
         setupHideOnScroll(header);
+        setupSettings();
+        if (getPref("lodge_lang", "es") === "en") applyLang("en");
     }
 
     // phones: the LODGE bar hides when you scroll down and comes back when you scroll up,
