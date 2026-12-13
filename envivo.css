@@ -40,3 +40,14 @@ a.ev_empty_link { display: block; text-decoration: none; transition: background-
 a.ev_empty_link b { color: #f959ff; }
 a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
 .ev_net_instagram svg { fill: currentColor; }
+
+/* Change 84: show only the video of an Instagram reel. The embed is a box from
+   instagram.com that the page cannot style, so we crop it: the iframe is moved up
+   to hide Instagram's top bar (name and photo), and the box is cut at the bottom of
+   the video so the likes and the white part never show.
+   If Instagram changes its layout, tune these two numbers:
+     --ig-top  = height of Instagram's top bar to hide
+     --ig-ratio = shape of the visible video (9/16 = vertical reel) */
+.ev_ig { --ig-top: 56px; --ig-ratio: 9 / 16; height: auto; aspect-ratio: var(--ig-ratio); background: #000; max-width: 400px; width: 100%; }
+.ev_ig iframe { top: calc(-1 * var(--ig-top)); height: calc(100% + var(--ig-top) + 600px); }
+@media (max-width: 768px) { .ev_ig { height: auto; max-width: none; } }

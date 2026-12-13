@@ -87,4 +87,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 80 | 2026-12-13 | de88e32 | Celular: toda la página baja como una sola (así el iPhone esconde sus barras y la web se ve más alta, como YouTube); la barra de LODGE con el buscador se esconde al bajar y vuelve a aparecer al subir |
 | 81 | 2026-12-13 | 7d47a8b | Playlist: fondo negro como Spotify (sin morado) |
 | 82 | 2026-12-13 | fe62c58 | Social: sección "Sneak peeks" y botón a Instagram @mateoarchbold |
-| 83 | 2026-12-13 | (este) | Social: 2 sneak peeks y nueva sección "En vivo" con 2 shows (reels de Instagram) |
+| 83 | 2026-12-13 | 96f4c8b | Social: 2 sneak peeks y nueva sección "En vivo" con 2 shows (reels de Instagram) |
+| 84 | 2026-12-13 | (este) | Social: reels de Instagram recortados para que solo se vea el video (sin nombre, likes ni parte blanca) |

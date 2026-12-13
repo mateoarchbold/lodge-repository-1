@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14page4.css?v=10">
-    <link rel="stylesheet" href="envivo.css?v=2">
+    <link rel="stylesheet" href="envivo.css?v=3">
     <link rel="stylesheet" href="site-nav.css?v=15">
     <script src="site-nav.js?v=18" defer></script>
     <!-- Google tag (gtag.js) -->
@@ -80,7 +80,7 @@
             var m;
             if ((m = url.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/))) {
                 var kind = m[1] === "reels" ? "reel" : m[1];
-                return { cls: "ev_ig", html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/captioned/" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
+                return { cls: "ev_ig", html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
             }
             if ((m = url.match(/tiktok\.com\/.*video\/(\d+)/))) {
                 return { cls: "ev_tall", html: '<iframe src="https://www.tiktok.com/player/v1/' + m[1] + '?rel=0" loading="lazy" allow="fullscreen" title="TikTok"></iframe>' };
