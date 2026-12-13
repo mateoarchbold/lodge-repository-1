@@ -25,6 +25,7 @@ var NAV_LINKS = [
     { href: "index14page9.html",            title: "En vivo",             sub: "Shows \u2022 Freestyles",      art: "live", short: "En vivo" }, */
     { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
+    { href: "index14page10.html",           title: "Social",              sub: "Instagram \u2022 TikTok",       art: "social", short: "Social" },
 /*  Tu Logia is hidden for now (change 71). To bring it back, remove the comment marks around this line:
     { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:
@@ -37,12 +38,12 @@ var SEARCH_PAGE = "index14page3.html";      // where the search goes from other 
 var SEARCH_PAGES = ["index14page3.html", "index14page2.html"];
 
 // Social networks (change 75): paste the link to each profile. Empty ones don't show.
-// They appear in the side menu (computers), in the top bar (phones) and on the En vivo page.
+// They appear as buttons on any page that has <div class="site_social_slot"></div> (En vivo, Social).
 var SOCIAL = {
     instagram: "",   // e.g. "https://www.instagram.com/yourname/"
     tiktok:    "",   // e.g. "https://www.tiktok.com/@yourname"
     youtube:   "",   // e.g. "https://www.youtube.com/@yourname"
-    spotify:   "https://open.spotify.com/playlist/232E193pty487DDFKdu75L"
+    spotify:   ""
 };
 
 // WhatsApp button shown on every page (bottom right). Change the number here.
@@ -86,6 +87,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         beats:   '<path d="M3 10h2v4H3zm4-4h2v12H7zm4 2h2v8h-2zm4-5h2v18h-2zm4 6h2v6h-2z"/>',
         mic:     '<path d="M12 2.5a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0V6A3.5 3.5 0 0 0 12 2.5zM6 11h1.6a4.4 4.4 0 0 0 8.8 0H18a6 6 0 0 1-5.2 5.9V20H16v1.5H8V20h3.2v-3.1A6 6 0 0 1 6 11z"/>',
         logia:   '<path d="M12 2 3 7v2h18V7zM5 10h2.5v8H5zm5.75 0h2.5v8h-2.5zM16.5 10H19v8h-2.5zM3 19h18v2.5H3z"/>',
+        social:  '<path d="M17 14.5a3 3 0 0 0-2.3 1.1l-5.3-2.7a3 3 0 0 0 0-1.8l5.3-2.7a3 3 0 1 0-.7-1.9l.1.6-5.3 2.7a3 3 0 1 0 0 4.4l5.3 2.7-.1.6a3 3 0 1 0 3-3z"/>',
         live:    '<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7.8 7.8l-1.4-1.4a8 8 0 0 0 0 11.2l1.4-1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l1.4 1.4a8 8 0 0 0 0-11.2zM5 5 3.6 3.6a12 12 0 0 0 0 16.8L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l1.4 1.4a12 12 0 0 0 0-16.8z"/>',
         nabu:    '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H18v3h1.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A2.5 2.5 0 0 1 4 17.5zM6.5 6a.5.5 0 0 0 0 1H16V6zM15 12a1.5 1.5 0 1 0 0 3h4v-3z"/>'
     };
@@ -234,7 +236,6 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             header.innerHTML =
                 '<a class="site_logo" href="index.html">LODGE</a>' +
                 (withSearch ? SEARCH_HTML : '') +
-                '<div class="site_social_top">' + socialLinks("soc_top", false) + '</div>' +
                 '<div id="burg_menu_button_div">' +
                     '<button type="button" popovertarget="pop_sidebar" class="burger_btn" aria-label="Open menu">' + BURGER_SVG + '</button>' +
                 '</div>' +
@@ -283,7 +284,6 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                 '<button type="button" id="nav_toggle" class="nav_toggle">' + TOGGLE_SVG + '</button></div><nav id="sidebar_nav" aria-label="Men\u00fa"><ul id="sidebar_nav_ul">' +
                 links("nav_list") +
                 '</ul></nav>' +
-                (socialLinks("soc_side", false) ? '<div class="nav_social"><p class="nav_social_h">Redes</p><div class="nav_social_row">' + socialLinks("soc_side", false) + '</div></div>' : '') +
                 '</div>';
             applySize();
             document.getElementById("nav_toggle").addEventListener("click", function () {
