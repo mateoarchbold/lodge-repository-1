@@ -233,6 +233,21 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             document.body.appendChild(wa);
         }
 
+        // phones: a bar at the bottom with every section, like YouTube's app (change 74)
+        if (!document.getElementById("site-tabbar")) {
+            var bar = document.createElement("nav");
+            bar.id = "site-tabbar";
+            bar.setAttribute("aria-label", "Secciones");
+            bar.innerHTML = NAV_LINKS.map(function (l) {
+                var here = l.href.toLowerCase() === current;
+                return '<a href="' + l.href + '" class="tab_item' + (here ? ' is-current' : '') + '"' + (here ? ' aria-current="page"' : '') + '>' +
+                       '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">' + (ART[l.art] || '') + '</svg>' +
+                       '<span>' + (l.short || l.title) + '</span></a>';
+            }).join("");
+            document.body.appendChild(bar);
+            document.documentElement.classList.add("has-tabbar");
+        }
+
         var sidebar = document.getElementById("site-sidebar");
         if (sidebar) {
             sidebar.className = "section section_sidebar";

@@ -77,4 +77,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 70 | 2026-12-13 | 253ae4d | Playlist en el celular: primero la lista de canciones y el video ("Sonando ahora") abajo |
 | 71 | 2026-12-13 | 29aba0a | Beats y Tu Logia quitados del menú por ahora (las páginas siguen existiendo; para volver a ponerlos, quitar las marcas de comentario en site-nav.js) |
 | 72 | 2026-12-13 | 93b231d | Netflix: la canción es la pantalla grande (izquierda); el tráiler sin sonido va pequeño a la derecha con "Tráiler con sonido"; cada serie ocupa toda la pantalla para ver una a la vez; créditos plegables |
-| 73 | 2026-12-13 | (este) | Página nueva "En vivo" (index14page9.html): shows en vivo, freestyles y videos de Instagram/TikTok/YouTube pegando el link; botones de redes sociales; aún fuera del menú hasta tener videos |
+| 73 | 2026-12-13 | bedfdb7 | Página nueva "En vivo" (index14page9.html): shows en vivo, freestyles y videos de Instagram/TikTok/YouTube pegando el link; botones de redes sociales; aún fuera del menú hasta tener videos |
+| 74 | 2026-12-13 | (este) | Celular: sin el botón de hamburguesa arriba; ahora hay una barra fija abajo con los íconos de cada sección (como la app de YouTube), la sección actual en rosado; WhatsApp sube encima de la barra |

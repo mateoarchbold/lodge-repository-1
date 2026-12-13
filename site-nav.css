@@ -573,3 +573,37 @@ html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
     html.nav-mini #site-sidebar .nav_item.is-current .nav_short { color: #f959ff; }
     html.nav-mini #site-sidebar #sidebar_nav_ul { display: flex; flex-direction: column; gap: 2px; }
 }
+
+/* ===== phones: menu bar at the bottom, like YouTube's app (change 74) =====
+   On phones the burger button is gone; every section is an icon with its
+   name in a bar fixed to the bottom of the screen. The page you're on is pink. */
+#site-tabbar { display: none; }
+@media (max-width: 768px) {
+    #site-tabbar {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 10000;
+        display: flex; justify-content: space-around; align-items: stretch;
+        height: calc(58px + env(safe-area-inset-bottom, 0px));
+        padding: 0 4px env(safe-area-inset-bottom, 0px);
+        box-sizing: border-box;
+        background: rgba(15, 15, 15, .97); border-top: 1px solid rgba(255,255,255,.1);
+        -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    }
+    #site-tabbar .tab_item {
+        flex: 1 1 0; min-width: 0;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+        color: #f1f1f1; text-decoration: none;
+        font-family: "SiteNavMenu", "SiteNavText", sans-serif; font-size: 11px; line-height: 13px; font-weight: 500;
+        -webkit-tap-highlight-color: transparent;
+    }
+    #site-tabbar .tab_item svg { display: block; fill: currentColor; }
+    #site-tabbar .tab_item span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #site-tabbar .tab_item.is-current { color: #f959ff; font-weight: 700; }
+    #site-tabbar .tab_item:active { background: rgba(255,255,255,.08); }
+
+    /* no burger button on phones any more */
+    html.has-tabbar #burg_menu_button_div { display: none; }
+    /* room at the end of the page so the bar doesn't cover the footer */
+    html.has-tabbar body { padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px)); }
+    /* WhatsApp button sits above the bar */
+    html.has-tabbar #site-whatsapp { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); right: 14px; }
+}
