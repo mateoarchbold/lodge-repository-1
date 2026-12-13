@@ -6,7 +6,7 @@
     <link rel="stylesheet" href="index14page4.css?v=10">
     <link rel="stylesheet" href="envivo.css?v=2">
     <link rel="stylesheet" href="site-nav.css?v=15">
-    <script src="site-nav.js?v=17" defer></script>
+    <script src="site-nav.js?v=18" defer></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SP1STYWSV1"></script>
     <script>
@@ -36,12 +36,12 @@
 
     <main class="section section_content" style="min-height: 80vh"><!-- content -->
 
-    <!-- "Social" page (changes 76 and 82): Lodge's social media. -->
+    <!-- "Social" page (changes 76, 82 and 83): Lodge's social media. -->
     <header class="lh lodge_font">
         <div class="lh_bg" aria-hidden="true"><img src="https://img.youtube.com/vi/t0U317Ow8QY/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/efZwrxFNGSI/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/gGY2FPfBvTU/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/SjRgiVDS4lc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/I6abKhuVI4Q/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/ADrE9e5cxHM/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/FBbIXZjiSU4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DST5Lc7qDfk/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/06b9h30rJ-U/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/LZL_XnhU_hg/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DJ_99BHzl3A/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/UZkSesP5Y64/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/YAxpMfNliw8/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/5-b2TLiSl0M/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/sarYJbn42L4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/0pxKHTmXGtc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/oziz7jDmIE0/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Eaz8EHiKNvQ/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/8HjUfhjZTpc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/-suC76DbpTA/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/64lqr4PPvrE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/1cAIR2tyhdo/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Ixfh3MFh4wE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/j6O32CO_ifw/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/mOi0siJAdkI/mqdefault.jpg" alt=""></div>
         <p class="lh_k">Lodge · Social</p>
         <h1 class="lh_t">Social</h1>
-        <p class="lh_sub">Lo que Lodge comparte en sus redes: adelantos de canciones nuevas, el estudio y más.</p>
+        <p class="lh_sub">Lo que Lodge comparte en sus redes: adelantos de canciones nuevas, el estudio y shows en vivo.</p>
         <div class="lh_row ev_social site_social_slot"></div>
     </header>
 
@@ -49,6 +49,12 @@
         <h2 class="ev_h" id="sp_h">Sneak peeks</h2>
         <p class="ev_note">Adelantos de canciones que todavía no han salido.</p>
         <div class="ev_grid" id="sp_grid"></div>
+    </section>
+
+    <section class="ev_sec lodge_font" aria-labelledby="lv_h">
+        <h2 class="ev_h" id="lv_h">En vivo</h2>
+        <p class="ev_note">Lodge en tarima: shows en vivo.</p>
+        <div class="ev_grid" id="lv_grid"></div>
     </section>
 
     <script>
@@ -59,7 +65,13 @@
      * Your profile links are set once for the whole site in site-nav.js (SOCIAL).
      */
     var SNEAK_PEEKS = [
-
+        "https://www.instagram.com/reel/DfOBExwpTi4/",
+        "https://www.instagram.com/reel/De8AcqEpH5U/",
+    ];
+    // Live shows: same idea, newest first.
+    var EN_VIVO = [
+        "https://www.instagram.com/reel/DehYI-PhO8E/",
+        "https://www.instagram.com/reel/DAhMXwIuAVt/",
     ];
     /* ============================================= */
     (function () {
@@ -81,16 +93,20 @@
             }
             return null;
         }
-        var grid = document.getElementById("sp_grid"), n = 0;
-        SNEAK_PEEKS.forEach(function (url) {
-            var e = embed(url || "");
-            if (!e) return;
-            var d = document.createElement("div");
-            d.className = "ev_item " + e.cls; d.innerHTML = e.html;
-            grid.appendChild(d); n++;
-        });
-        if (!n) grid.innerHTML = '<a class="ev_empty ev_empty_link" href="https://www.instagram.com/mateoarchbold/" target="_blank" rel="noopener">' +
-            'Mira los sneak peeks en Instagram: <b>@mateoarchbold</b> ›</a>';
+        function fill(id, list, emptyText) {
+            var grid = document.getElementById(id), n = 0;
+            list.forEach(function (url) {
+                var e = embed(url || "");
+                if (!e) return;
+                var d = document.createElement("div");
+                d.className = "ev_item " + e.cls; d.innerHTML = e.html;
+                grid.appendChild(d); n++;
+            });
+            if (!n) grid.innerHTML = '<a class="ev_empty ev_empty_link" href="https://www.instagram.com/mateoarchbold/" target="_blank" rel="noopener">' +
+                emptyText + ' <b>@mateoarchbold</b> ›</a>';
+        }
+        fill("sp_grid", SNEAK_PEEKS, "Mira los sneak peeks en Instagram:");
+        fill("lv_grid", EN_VIVO, "Mira los shows en vivo en Instagram:");
     })();
     </script>
 

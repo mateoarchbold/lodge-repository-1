@@ -25,7 +25,7 @@ var NAV_LINKS = [
     { href: "index14page9.html",            title: "En vivo",             sub: "Shows \u2022 Freestyles",      art: "live", short: "En vivo" }, */
     { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
-    { href: "index14page10.html",           title: "Social",              sub: "Sneak peeks \u2022 Instagram",       art: "social", short: "Social" },
+    { href: "index14page10.html",           title: "Social",              sub: "Sneak peeks \u2022 En vivo",       art: "social", short: "Social" },
 /*  Tu Logia is hidden for now (change 71). To bring it back, remove the comment marks around this line:
     { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:

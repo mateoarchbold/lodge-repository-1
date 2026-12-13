@@ -86,4 +86,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 79 | 2026-12-13 | 3d9ba12 | Netflix: cada serie empieza con su nombre en grande (mismo tipo de letra del título) y una línea debajo, para que cada sección se vea separada |
 | 80 | 2026-12-13 | de88e32 | Celular: toda la página baja como una sola (así el iPhone esconde sus barras y la web se ve más alta, como YouTube); la barra de LODGE con el buscador se esconde al bajar y vuelve a aparecer al subir |
 | 81 | 2026-12-13 | 7d47a8b | Playlist: fondo negro como Spotify (sin morado) |
-| 82 | 2026-12-13 | (este) | Social: sección "Sneak peeks" y botón a Instagram @mateoarchbold |
+| 82 | 2026-12-13 | fe62c58 | Social: sección "Sneak peeks" y botón a Instagram @mateoarchbold |
+| 83 | 2026-12-13 | (este) | Social: 2 sneak peeks y nueva sección "En vivo" con 2 shows (reels de Instagram) |
