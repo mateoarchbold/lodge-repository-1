@@ -43,6 +43,26 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
 
     var current = (location.pathname.split("/").pop() || "index.html").toLowerCase();
 
+    // side menu wide or thin (like YouTube). The visitor's choice is remembered;
+    // if they never chose, it's thin on medium screens (up to 1312px) and wide on big ones.
+    var NAV_KEY = "lodge_nav_size";
+    var medium = window.matchMedia("(max-width: 1312px)");
+    function savedSize() { try { return localStorage.getItem(NAV_KEY); } catch (e) { return null; } }
+    function applySize() {
+        var s = savedSize();
+        var mini = s ? s === "mini" : medium.matches;
+        document.documentElement.classList.toggle("nav-mini", mini);
+        var btn = document.getElementById("nav_toggle");
+        if (btn) {
+            btn.setAttribute("aria-expanded", mini ? "false" : "true");
+            btn.setAttribute("aria-label", mini ? "Agrandar menú" : "Achicar menú");
+            btn.title = mini ? "Agrandar menú" : "Achicar menú";
+        }
+    }
+    applySize();
+    if (medium.addEventListener) medium.addEventListener("change", applySize);
+    var TOGGLE_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2v16H3zm15.6 2.4L17.2 5 10.2 12l7 7 1.4-1.4L13 12z"/></svg>';
+
 
     // white icons drawn inside each colored square
     var ART = {
@@ -212,9 +232,16 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         if (sidebar) {
             sidebar.className = "section section_sidebar";
             sidebar.innerHTML =
-                '<div id="sidebar_div_nav"><p class="nav_heading">Men\u00fa</p><nav id="sidebar_nav" aria-label="Men\u00fa"><ul id="sidebar_nav_ul">' +
+                '<div id="sidebar_div_nav"><div class="nav_top"><p class="nav_heading">Men\u00fa</p>' +
+                '<button type="button" id="nav_toggle" class="nav_toggle">' + TOGGLE_SVG + '</button></div><nav id="sidebar_nav" aria-label="Men\u00fa"><ul id="sidebar_nav_ul">' +
                 links("nav_list") +
                 '</ul></nav></div>';
+            applySize();
+            document.getElementById("nav_toggle").addEventListener("click", function () {
+                var mini = !document.documentElement.classList.contains("nav-mini");
+                try { localStorage.setItem(NAV_KEY, mini ? "mini" : "full"); } catch (e) {}
+                applySize();
+            });
         }
 
         setupSearch();

@@ -530,28 +530,45 @@ html body .section_content .lh_row { display: flex; flex-wrap: wrap; align-items
     html body .section_content .lh_row { margin-top: 12px; }
 }
 
-/* ===== narrow side menu on medium screens (change 66) =====
-   Like YouTube: between 769px and 1312px wide the side menu turns into a thin
-   rail with just each section's icon and a tiny word under it, so the page
-   gets the space. On big screens it stays full; on phones it's the burger menu. */
+/* ===== narrow side menu, like YouTube (changes 66-67) =====
+   The button at the top of the side menu makes it thin (just each section's
+   icon and a tiny word) or wide again. The choice is remembered. If the visitor
+   never pressed it, the menu starts thin on medium screens (769-1312px) and
+   wide on big ones. On phones it's always the burger menu. */
 .nav_short { display: none; }
-@media (min-width: 769px) and (max-width: 1312px) {
-    :root { --nav-sidebar-width: 92px; }
-    html body #site-sidebar.section_sidebar,
-    html body .section_sidebar { padding: 6px 4px; }
-    #site-sidebar .nav_heading,
-    #site-sidebar .nav_txt { display: none; }
-    #site-sidebar .nav_item a {
+#site-sidebar .nav_top {
+    display: flex; align-items: center; justify-content: space-between;
+    margin: 0 0 8px;
+}
+#site-sidebar .nav_top .nav_heading { margin: 0 8px; }
+#site-sidebar .nav_toggle {
+    display: flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; padding: 0; margin: 0;
+    border: 0; border-radius: 50%; background: none; color: #b3b3b3; cursor: pointer;
+    transition: background-color .15s, color .15s;
+}
+#site-sidebar .nav_toggle:hover { background: #1f1f1f; color: #fff; }
+#site-sidebar .nav_toggle:focus-visible { outline: 2px solid #fff; }
+#site-sidebar .nav_toggle svg { display: block; width: 22px; height: 22px; fill: currentColor; transition: transform .2s; }
+html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
+@media (max-width: 768px) { #site-sidebar .nav_toggle { display: none; } }
+@media (min-width: 769px) {
+    html.nav-mini { --nav-sidebar-width: 92px; }
+    html.nav-mini body .section_sidebar { padding: 6px 4px; }
+    html.nav-mini #site-sidebar .nav_top { justify-content: center; margin: 2px 0 6px; }
+    html.nav-mini #site-sidebar .nav_heading,
+    html.nav-mini #site-sidebar .nav_txt { display: none; }
+    html.nav-mini #site-sidebar .nav_item a {
         flex-direction: column; justify-content: center; gap: 6px;
         padding: 10px 2px 8px; text-align: center;
     }
-    #site-sidebar .nav_art { flex: 0 0 auto; width: 40px; height: 40px; }
-    #site-sidebar .nav_art svg { width: 22px; height: 22px; }
-    #site-sidebar .nav_short {
+    html.nav-mini #site-sidebar .nav_art { flex: 0 0 auto; width: 40px; height: 40px; }
+    html.nav-mini #site-sidebar .nav_art svg { width: 22px; height: 22px; }
+    html.nav-mini #site-sidebar .nav_short {
         display: block; max-width: 100%;
         font-size: 11px; line-height: 14px; font-weight: 600; color: #e8e8e8;
         white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    #site-sidebar .nav_item.is-current .nav_short { color: #f959ff; }
-    #site-sidebar #sidebar_nav_ul { display: flex; flex-direction: column; gap: 2px; }
+    html.nav-mini #site-sidebar .nav_item.is-current .nav_short { color: #f959ff; }
+    html.nav-mini #site-sidebar #sidebar_nav_ul { display: flex; flex-direction: column; gap: 2px; }
 }
