@@ -33,3 +33,10 @@ html body .ev_h { margin: 0 0 14px; padding: 0; font-size: 26px; font-weight: 80
     html body .ev_h { font-size: 22px; }
     .ev_ig { height: 600px; }
 }
+
+/* Social page (change 82) */
+.ev_note { margin: -6px 0 14px; color: #b3b3b3; font-size: 15px; text-align: left; }
+a.ev_empty_link { display: block; text-decoration: none; transition: background-color .15s; }
+a.ev_empty_link b { color: #f959ff; }
+a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
+.ev_net_instagram svg { fill: currentColor; }

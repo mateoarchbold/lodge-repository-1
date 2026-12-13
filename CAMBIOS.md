@@ -85,4 +85,5 @@ Para volver a cualquier punto, pídelo por su número (por ejemplo: "vuelve al c
 | 78 | 2026-12-13 | 5b8bc89 | Home: en el celular el LODGE grande es blanco y grande como en computador; "my love" va primero con marco rosado y etiqueta "Nuevo lanzamiento"; orden: my love, Brunette y luego el resto |
 | 79 | 2026-12-13 | 3d9ba12 | Netflix: cada serie empieza con su nombre en grande (mismo tipo de letra del título) y una línea debajo, para que cada sección se vea separada |
 | 80 | 2026-12-13 | de88e32 | Celular: toda la página baja como una sola (así el iPhone esconde sus barras y la web se ve más alta, como YouTube); la barra de LODGE con el buscador se esconde al bajar y vuelve a aparecer al subir |
-| 81 | 2026-12-13 | (este) | Playlist: fondo negro como Spotify (sin morado) |
+| 81 | 2026-12-13 | 7d47a8b | Playlist: fondo negro como Spotify (sin morado) |
+| 82 | 2026-12-13 | (este) | Social: sección "Sneak peeks" y botón a Instagram @mateoarchbold |

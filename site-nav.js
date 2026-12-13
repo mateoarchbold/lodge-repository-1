@@ -25,7 +25,7 @@ var NAV_LINKS = [
     { href: "index14page9.html",            title: "En vivo",             sub: "Shows \u2022 Freestyles",      art: "live", short: "En vivo" }, */
     { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
-    { href: "index14page10.html",           title: "Social",              sub: "Instagram \u2022 TikTok",       art: "social", short: "Social" },
+    { href: "index14page10.html",           title: "Social",              sub: "Sneak peeks \u2022 Instagram",       art: "social", short: "Social" },
 /*  Tu Logia is hidden for now (change 71). To bring it back, remove the comment marks around this line:
     { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:
@@ -40,7 +40,7 @@ var SEARCH_PAGES = ["index14page3.html", "index14page2.html"];
 // Social networks (change 75): paste the link to each profile. Empty ones don't show.
 // They appear as buttons on any page that has <div class="site_social_slot"></div> (En vivo, Social).
 var SOCIAL = {
-    instagram: "",   // e.g. "https://www.instagram.com/yourname/"
+    instagram: "https://www.instagram.com/mateoarchbold/",
     tiktok:    "",   // e.g. "https://www.tiktok.com/@yourname"
     youtube:   "",   // e.g. "https://www.youtube.com/@yourname"
     spotify:   ""
