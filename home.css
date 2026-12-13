@@ -841,3 +841,37 @@ html, body, .section_content { overflow-anchor: none; }
 @media (max-width: 768px) {
     .home .home_bio_text .home_credits p { font-size: 19px; text-align: left; }
 }
+
+/* ===== change 78 ===== */
+/* phone: the big LODGE looks like on computers (white, big) */
+@media (max-width: 768px) {
+    .home .home_hero h1 {
+        margin: 0 0 10px;
+        font-size: clamp(56px, 17vw, 80px);
+        line-height: .95;
+        letter-spacing: -.02em;
+        color: #fff;
+    }
+}
+/* the newest release: pink frame + "Nuevo lanzamiento" tag */
+.home #youtube_grid .video_cell.home_new {
+    position: relative;
+    padding: 10px 10px 4px;
+    margin: -10px -10px 0;
+    border-radius: 18px;
+    border: 2px solid #f959ff;
+    background: linear-gradient(180deg, rgba(249, 89, 255, .16), rgba(249, 89, 255, .03));
+    box-shadow: 0 0 0 4px rgba(249, 89, 255, .12), 0 0 32px rgba(249, 89, 255, .35);
+}
+.home #youtube_grid .video_cell.home_new > a { position: relative; display: block; }
+.home .home_new_tag {
+    position: absolute; z-index: 3; top: 10px; left: 10px;
+    padding: 5px 10px; border-radius: 6px;
+    background: #f959ff; color: #000;
+    font-family: "SiteNavMenu", sans-serif; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+    box-shadow: 0 4px 14px rgba(0,0,0,.4);
+}
+.home #youtube_grid .video_cell.home_new > h2 { color: #f959ff; }
+@media (max-width: 768px) {
+    .home #youtube_grid .video_cell.home_new { margin: 0 -6px; padding: 8px 8px 2px; }
+}
