@@ -51,3 +51,5 @@ a.ev_empty_link:hover { background: rgba(0,0,0,.45); }
 .ev_ig { --ig-top: 56px; --ig-ratio: 9 / 16; height: auto; aspect-ratio: var(--ig-ratio); background: #000; max-width: 400px; width: 100%; }
 .ev_ig iframe { top: calc(-1 * var(--ig-top)); height: calc(100% + var(--ig-top) + 600px); }
 @media (max-width: 768px) { .ev_ig { height: auto; max-width: none; } }
+/* Change 85: Instagram posts (/p/) are 4:5, not tall like reels */
+.ev_ig.ev_ig_post { --ig-ratio: 4 / 5; }

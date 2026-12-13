@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14page4.css?v=10">
-    <link rel="stylesheet" href="envivo.css?v=3">
+    <link rel="stylesheet" href="envivo.css?v=4">
     <link rel="stylesheet" href="site-nav.css?v=15">
     <script src="site-nav.js?v=18" defer></script>
     <!-- Google tag (gtag.js) -->
@@ -72,6 +72,7 @@
     var EN_VIVO = [
         "https://www.instagram.com/reel/DehYI-PhO8E/",
         "https://www.instagram.com/reel/DAhMXwIuAVt/",
+        "https://www.instagram.com/p/C_dlirTO2An/?img_index=2",
     ];
     /* ============================================= */
     (function () {
@@ -80,7 +81,9 @@
             var m;
             if ((m = url.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/))) {
                 var kind = m[1] === "reels" ? "reel" : m[1];
-                return { cls: "ev_ig", html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
+                // a post (/p/) is usually 4:5 (not tall like a reel); img_index opens a carousel on that slide
+                var idx = url.match(/img_index=(\d+)/), q = idx ? "?img_index=" + idx[1] : "";
+                return { cls: "ev_ig" + (kind === "p" ? " ev_ig_post" : ""), html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/' + q + '" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
             }
             if ((m = url.match(/tiktok\.com\/.*video\/(\d+)/))) {
                 return { cls: "ev_tall", html: '<iframe src="https://www.tiktok.com/player/v1/' + m[1] + '?rel=0" loading="lazy" allow="fullscreen" title="TikTok"></iframe>' };
