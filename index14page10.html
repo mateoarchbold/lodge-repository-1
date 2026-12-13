@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14page4.css?v=10">
-    <link rel="stylesheet" href="envivo.css?v=9">
+    <link rel="stylesheet" href="envivo.css?v=10">
     <link rel="stylesheet" href="site-nav.css?v=15">
     <script src="site-nav.js?v=18" defer></script>
     <!-- Google tag (gtag.js) -->
@@ -36,7 +36,7 @@
 
     <main class="section section_content" style="min-height: 80vh"><!-- content -->
 
-    <!-- "Social" page (changes 76, 82 and 83): Lodge's social media. -->
+    <!-- "Social" page (changes 76, 82, 83 and 88): Lodge's social media. -->
     <header class="lh lodge_font">
         <div class="lh_bg" aria-hidden="true"><img src="https://img.youtube.com/vi/t0U317Ow8QY/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/efZwrxFNGSI/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/gGY2FPfBvTU/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/SjRgiVDS4lc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/I6abKhuVI4Q/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/ADrE9e5cxHM/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/FBbIXZjiSU4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DST5Lc7qDfk/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/06b9h30rJ-U/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/LZL_XnhU_hg/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/DJ_99BHzl3A/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/UZkSesP5Y64/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/YAxpMfNliw8/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/5-b2TLiSl0M/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/sarYJbn42L4/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/0pxKHTmXGtc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/oziz7jDmIE0/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Eaz8EHiKNvQ/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/8HjUfhjZTpc/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/-suC76DbpTA/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/64lqr4PPvrE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/1cAIR2tyhdo/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/Ixfh3MFh4wE/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/j6O32CO_ifw/mqdefault.jpg" alt=""><img src="https://img.youtube.com/vi/mOi0siJAdkI/mqdefault.jpg" alt=""></div>
         <p class="lh_k">Lodge · Social</p>
@@ -69,7 +69,9 @@
         "https://www.instagram.com/reel/De8AcqEpH5U/",
     ];
     // Live shows: same idea, newest first.
+    // A video file on this site (videos/...mp4) also works; it plays in our own player.
     var EN_VIVO = [
+        "videos/envivo-1.mp4",
         "https://www.instagram.com/reel/DehYI-PhO8E/",
         "https://www.instagram.com/reel/DAhMXwIuAVt/",
         "https://www.instagram.com/p/C_dlirTO2An/?img_index=2",
@@ -84,6 +86,9 @@
                 // a post (/p/) is usually 4:5 (not tall like a reel); img_index opens a carousel on that slide
                 var idx = url.match(/img_index=(\d+)/), q = idx ? "?img_index=" + idx[1] : "";
                 return { cls: "ev_ig" + (kind === "p" ? " ev_ig_post" : ""), html: '<iframe src="https://www.instagram.com/' + kind + '/' + m[2] + '/embed/' + q + '" loading="lazy" scrolling="no" allowtransparency="true" allow="encrypted-media; fullscreen" title="Instagram"></iframe>' };
+            }
+            if (/\.mp4(\?|$)/.test(url)) {   // our own video file; a .jpg with the same name is the cover
+                return { cls: "ev_vid", html: '<video src="' + url + '" poster="' + url.replace(/\.mp4.*$/, ".jpg") + '" controls playsinline preload="metadata"></video>' };
             }
             if ((m = url.match(/tiktok\.com\/.*video\/(\d+)/))) {
                 return { cls: "ev_tall", html: '<iframe src="https://www.tiktok.com/player/v1/' + m[1] + '?rel=0" loading="lazy" allow="fullscreen" title="TikTok"></iframe>' };
@@ -104,7 +109,8 @@
                 var d = document.createElement("div");
                 d.className = "ev_item " + e.cls; d.innerHTML = e.html;
                 var ig = url.match(/instagram\.com\/(?:[^\/]+\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/);
-                if (ig) {   // Instagram: our own link under the video (Instagram's is cropped away)
+                if (e.cls === "ev_vid") { var vb = document.createElement("div"); vb.className = "ev_igbox"; vb.appendChild(d); d = vb; }
+                else if (ig) {   // Instagram: our own link under the video (Instagram's is cropped away)
                     var box = document.createElement("div"); box.className = "ev_igbox";
                     var a = document.createElement("a"); a.className = "ev_iglink"; a.target = "_blank"; a.rel = "noopener";
                     a.href = "https://www.instagram.com/" + (ig[1] === "reels" ? "reel" : ig[1]) + "/" + ig[2] + "/";
