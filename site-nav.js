@@ -19,10 +19,12 @@ var NAV_LINKS = [
     { href: "index14page3.html",            title: "Songwriter/Producer", sub: "YouTube \u2022 Videos",         art: "youtube", short: "YouTube" },
     { href: "index14page4.html",            title: "Netflix",             sub: "Series \u2022 Canciones",       art: "netflix", short: "Netflix" },
     { href: "index14page2.html",            title: "Songwriter/Producer", sub: "Playlist \u2022 Escuchar todo",       art: "spotify", short: "Playlist" },
-    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" },
+/*  Beats is hidden for now (change 71). To bring it back, remove the comment marks around this line:
+    { href: "index14page5.html",            title: "Beats",               sub: "Beats \u2022 A la venta",       art: "beats", short: "Beats" }, */
     { href: "index14_page6.html",           title: "Servicios/Contacto",  sub: "Composici\u00f3n \u2022 Producci\u00f3n", art: "mic", short: "Servicios" },
  /* { href: "index14page7.html",            title: "Clothing",            sub: "Ropa \u2022 Pr\u00f3ximamente",   art: "beats" }, */
-    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" }
+/*  Tu Logia is hidden for now (change 71). To bring it back, remove the comment marks around this line:
+    { href: "index14page8.html",            title: "Tu Logia",            sub: "Servicio \u2022 Artistas",      art: "logia", short: "Tu Logia" } */
 /*  Nabu is kept separate from the music site for now. To bring it back, put a comma after the Tu Logia line and remove these comment marks:
     { href: "index15budgetingapphtml.html", title: "Nabu",                sub: "App \u2022 Finanzas",           art: "nabu" } */
 ];
