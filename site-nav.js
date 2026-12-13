@@ -36,6 +36,15 @@ var NAV_LINKS = [
 var SEARCH_PAGE = "index14page3.html";      // where the search goes from other pages
 var SEARCH_PAGES = ["index14page3.html", "index14page2.html"];
 
+// Social networks (change 75): paste the link to each profile. Empty ones don't show.
+// They appear in the side menu (computers), in the top bar (phones) and on the En vivo page.
+var SOCIAL = {
+    instagram: "",   // e.g. "https://www.instagram.com/yourname/"
+    tiktok:    "",   // e.g. "https://www.tiktok.com/@yourname"
+    youtube:   "",   // e.g. "https://www.youtube.com/@yourname"
+    spotify:   "https://open.spotify.com/playlist/232E193pty487DDFKdu75L"
+};
+
 // WhatsApp button shown on every page (bottom right). Change the number here.
 var WHATSAPP_URL = "https://wa.me/573183621565";
 
@@ -80,6 +89,23 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         live:    '<path d="M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM7.8 7.8l-1.4-1.4a8 8 0 0 0 0 11.2l1.4-1.4a6 6 0 0 1 0-8.4zm8.4 0a6 6 0 0 1 0 8.4l1.4 1.4a8 8 0 0 0 0-11.2zM5 5 3.6 3.6a12 12 0 0 0 0 16.8L5 19A10 10 0 0 1 5 5zm14 0a10 10 0 0 1 0 14l1.4 1.4a12 12 0 0 0 0-16.8z"/>',
         nabu:    '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4H18v3h1.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-13A2.5 2.5 0 0 1 4 17.5zM6.5 6a.5.5 0 0 0 0 1H16V6zM15 12a1.5 1.5 0 1 0 0 3h4v-3z"/>'
     };
+
+    var SOCIAL_ICON = {
+        instagram: '<path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.6c2.4 0 2.7 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.7-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.7 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.7.1-3.6C4.8 6 6 4.8 8.4 4.7c1-.1 1.2-.1 3.6-.1zM12 3c-2.4 0-2.8 0-3.7.1C5 3.2 3.2 5 3.1 8.3 3 9.2 3 9.6 3 12s0 2.8.1 3.7c.1 3.3 1.9 5.1 5.2 5.2.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c3.3-.1 5.1-1.9 5.2-5.2.1-.9.1-1.3.1-3.7s0-2.8-.1-3.7c-.1-3.3-1.9-5.1-5.2-5.2C14.8 3 14.4 3 12 3z"/>',
+        tiktok:    '<path d="M16.6 3h-3.1v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V9.1a7.5 7.5 0 0 0 4.4 1.4V7.4a4.4 4.4 0 0 1-4.4-4.4z"/>',
+        youtube:   '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/>',
+        spotify:   '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.4-.6 11.5 1.3.4.3.5.8.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a1 1 0 1 1-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a1 1 0 0 1-1 1.7z"/>'
+    };
+    var SOCIAL_NAME = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify" };
+    // withNames: pill buttons with the network's name (En vivo page); otherwise icons only
+    function socialLinks(cls, withNames) {
+        return Object.keys(SOCIAL).filter(function (k) { return SOCIAL[k]; }).map(function (k) {
+            return '<a class="' + cls + ' ' + cls + '_' + k + '" href="' + SOCIAL[k] + '" target="_blank" rel="noopener"' +
+                   (withNames ? '' : ' aria-label="Lodge en ' + SOCIAL_NAME[k] + '" title="' + SOCIAL_NAME[k] + '"') + '>' +
+                   '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + SOCIAL_ICON[k] + '</svg>' +
+                   (withNames ? SOCIAL_NAME[k] : '') + '</a>';
+        }).join("");
+    }
 
     function links(itemClass) {
         return NAV_LINKS.map(function (l) {
@@ -208,6 +234,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
             header.innerHTML =
                 '<a class="site_logo" href="index.html">LODGE</a>' +
                 (withSearch ? SEARCH_HTML : '') +
+                '<div class="site_social_top">' + socialLinks("soc_top", false) + '</div>' +
                 '<div id="burg_menu_button_div">' +
                     '<button type="button" popovertarget="pop_sidebar" class="burger_btn" aria-label="Open menu">' + BURGER_SVG + '</button>' +
                 '</div>' +
@@ -255,7 +282,9 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                 '<div id="sidebar_div_nav"><div class="nav_top"><p class="nav_heading">Men\u00fa</p>' +
                 '<button type="button" id="nav_toggle" class="nav_toggle">' + TOGGLE_SVG + '</button></div><nav id="sidebar_nav" aria-label="Men\u00fa"><ul id="sidebar_nav_ul">' +
                 links("nav_list") +
-                '</ul></nav></div>';
+                '</ul></nav>' +
+                (socialLinks("soc_side", false) ? '<div class="nav_social"><p class="nav_social_h">Redes</p><div class="nav_social_row">' + socialLinks("soc_side", false) + '</div></div>' : '') +
+                '</div>';
             applySize();
             document.getElementById("nav_toggle").addEventListener("click", function () {
                 var mini = !document.documentElement.classList.contains("nav-mini");
@@ -263,6 +292,8 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
                 applySize();
             });
         }
+
+        document.querySelectorAll(".site_social_slot").forEach(function (el) { el.innerHTML = socialLinks("ev_net", true); });
 
         setupSearch();
     }

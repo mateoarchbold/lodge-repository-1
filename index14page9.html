@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14page4.css?v=8">
     <link rel="stylesheet" href="envivo.css?v=1">
-    <link rel="stylesheet" href="site-nav.css?v=12">
-    <script src="site-nav.js?v=13" defer></script>
+    <link rel="stylesheet" href="site-nav.css?v=13">
+    <script src="site-nav.js?v=14" defer></script>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-SP1STYWSV1"></script>
     <script>
@@ -41,7 +41,7 @@
         <p class="lh_k">Lodge · Shows · Freestyles</p>
         <h1 class="lh_t">En vivo</h1>
         <p class="lh_sub">Lodge en tarima y en freestyle: shows en vivo y canciones que no salieron como sencillo, solo como posts en sus redes.</p>
-        <div class="lh_row ev_social" id="ev_social"></div>
+        <div class="lh_row ev_social site_social_slot" id="ev_social"></div>
     </header>
 
     <section class="ev_sec lodge_font" aria-labelledby="ev_h_live">
@@ -59,14 +59,8 @@
 
     <script>
     /* ================= EDIT HERE (change 73) =================
-     * Your social networks: paste the link to your profile. Empty ones don't show.
+     * Your social networks are set once for the whole site, in site-nav.js (SOCIAL).
      */
-    var REDES = {
-        instagram: "",   // e.g. "https://www.instagram.com/yourname/"
-        tiktok:    "",   // e.g. "https://www.tiktok.com/@yourname"
-        youtube:   "",   // e.g. "https://www.youtube.com/@yourname"
-        spotify:   "https://open.spotify.com/playlist/232E193pty487DDFKdu75L"
-    };
     /* Your videos. Paste the link of each post (Instagram post or reel,
      * TikTok video, YouTube video or short) and put it under "vivo" or "freestyle".
      * The newest ones go first. Example:
@@ -78,22 +72,6 @@
     /* ========================================================= */
 
     (function () {
-        var ICON = {
-            instagram: '<path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm6-7.9a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0zM12 4.6c2.4 0 2.7 0 3.6.1 2.4.1 3.6 1.3 3.7 3.7.1 1 .1 1.2.1 3.6s0 2.7-.1 3.6c-.1 2.4-1.3 3.6-3.7 3.7-1 .1-1.2.1-3.6.1s-2.7 0-3.6-.1c-2.4-.1-3.6-1.3-3.7-3.7-.1-1-.1-1.2-.1-3.6s0-2.7.1-3.6C4.8 6 6 4.8 8.4 4.7c1-.1 1.2-.1 3.6-.1zM12 3c-2.4 0-2.8 0-3.7.1C5 3.2 3.2 5 3.1 8.3 3 9.2 3 9.6 3 12s0 2.8.1 3.7c.1 3.3 1.9 5.1 5.2 5.2.9.1 1.3.1 3.7.1s2.8 0 3.7-.1c3.3-.1 5.1-1.9 5.2-5.2.1-.9.1-1.3.1-3.7s0-2.8-.1-3.7c-.1-3.3-1.9-5.1-5.2-5.2C14.8 3 14.4 3 12 3z"/>',
-            tiktok:    '<path d="M16.6 3h-3.1v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V9.1a7.5 7.5 0 0 0 4.4 1.4V7.4a4.4 4.4 0 0 1-4.4-4.4z"/>',
-            youtube:   '<path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2C2 8.8 2 12 2 12s0 3.2.4 4.8a2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8c.4-1.6.4-4.8.4-4.8s0-3.2-.4-4.8zM10 15V9l5.2 3z"/>',
-            spotify:   '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.6 14.4a.6.6 0 0 1-.9.2c-2.4-1.5-5.4-1.8-8.9-1a.6.6 0 1 1-.3-1.2c3.9-.9 7.2-.5 9.9 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 0 1-1.1.3c-2.7-1.7-6.9-2.2-10.2-1.2a.8.8 0 1 1-.5-1.5c3.7-1.1 8.4-.6 11.5 1.3.4.3.5.8.3 1.1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a1 1 0 1 1-.5-1.8c3.5-1.1 9.4-.9 13.1 1.3a1 1 0 0 1-1 1.7z"/>'
-        };
-        var NAME = { instagram: "Instagram", tiktok: "TikTok", youtube: "YouTube", spotify: "Spotify" };
-        var social = document.getElementById("ev_social");
-        Object.keys(REDES).forEach(function (k) {
-            if (!REDES[k]) return;
-            var a = document.createElement("a");
-            a.className = "ev_net ev_net_" + k; a.href = REDES[k]; a.target = "_blank"; a.rel = "noopener";
-            a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">' + ICON[k] + '</svg>' + NAME[k];
-            social.appendChild(a);
-        });
-
         // turn a link into something that plays on the page
         function embed(url) {
             var m;
@@ -122,8 +100,7 @@
                 d.className = "ev_item " + e.cls; d.innerHTML = e.html;
                 grid.appendChild(d); n++;
             });
-            if (!n) grid.innerHTML = '<p class="ev_empty">Muy pronto aquí.' +
-                (REDES.instagram ? ' Mientras tanto, míralos en <a href="' + REDES.instagram + '" target="_blank" rel="noopener">Instagram</a>.' : '') + '</p>';
+            if (!n) grid.innerHTML = '<p class="ev_empty">Muy pronto aquí.</p>';
         });
     })();
     </script>

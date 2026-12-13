@@ -458,7 +458,7 @@ html body main.section_content .lh { margin: -32px -32px 24px; }   /* edge to ed
    Each section is as tall as the screen, so only one series is in view at a time. */
 #nf_list { display: flex; flex-direction: column; gap: 24px; font-family: "SiteNavMenu", sans-serif; }
 .nf_show {
-    display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; align-items: center;
+    display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 28px; align-items: center;
     min-height: calc(100vh - 150px); box-sizing: border-box;
     padding: 24px; border-radius: 14px; background: rgba(0, 0, 0, .35);
     border: 1px solid rgba(255, 255, 255, .06);
@@ -549,3 +549,21 @@ html body .nf_name { margin: 0 0 8px; padding: 0; font-size: 30px; line-height: 
     .nf_cover_play::after { left: 25px; top: 19px; border-width: 13px 0 13px 21px; }
     .nf_scene { flex-basis: 48%; }
 }
+
+/* ===== change 75: series screen bigger (the song is still the biggest),
+   and YouTube's title/logo on the silent trailer are cropped out ===== */
+.nf_scene_wrap { display: block; padding-top: 14px; }
+.nf_scene { width: 100%; flex: none; }
+/* zoom in so YouTube's title bar (top) and logo (bottom) fall outside the frame */
+.nf_scene iframe.nf_loop { inset: auto; top: -30%; left: -30%; width: 160%; height: 160%; }
+.nf_scene::after {   /* soft dark edge on top, like a TV picture */
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30%; z-index: 1; pointer-events: none;
+    background: linear-gradient(rgba(0,0,0,.45), rgba(0,0,0,0));
+}
+.nf_scene_tag { z-index: 2; }
+.nf_scene_txt {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; margin-top: 10px;
+}
+.nf_scene_k { grid-column: 1; grid-row: 1; }
+.nf_scene_s { grid-column: 1; grid-row: 2; margin: 0; }
+.nf_scene_txt .nf_trailer_btn { grid-column: 2; grid-row: 1 / 3; }

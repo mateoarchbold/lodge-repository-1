@@ -607,3 +607,29 @@ html.nav-mini #site-sidebar .nav_toggle svg { transform: scaleX(-1); }
     /* WhatsApp button sits above the bar */
     html.has-tabbar #site-whatsapp { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); right: 14px; }
 }
+
+/* ===== social networks in the menu (change 75) ===== */
+#site-sidebar .nav_social { margin: 14px 4px 4px; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.1); }
+#site-sidebar .nav_social_h { margin: 0 4px 8px; font-family: "SiteNavMenu", sans-serif; font-size: 13px; font-weight: 700; color: #b3b3b3; }
+#site-sidebar .nav_social_row { display: flex; flex-wrap: wrap; gap: 8px; }
+.soc_side, .soc_top {
+    display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+    border-radius: 50%; background: #242424; color: #fff; text-decoration: none; transition: background-color .15s, color .15s;
+}
+.soc_side svg, .soc_top svg { display: block; fill: currentColor; }
+.soc_side:hover, .soc_top:hover { background: #333; }
+.soc_side_instagram:hover, .soc_top_instagram:hover { color: #ff5fa2; }
+.soc_side_tiktok:hover, .soc_top_tiktok:hover { color: #25f4ee; }
+.soc_side_youtube:hover, .soc_top_youtube:hover { color: #ff4e45; }
+.soc_side_spotify:hover, .soc_top_spotify:hover { color: #1ed760; }
+.site_social_top { display: none; }
+@media (min-width: 769px) {
+    html.nav-mini #site-sidebar .nav_social { margin: 10px 0 4px; }
+    html.nav-mini #site-sidebar .nav_social_h { display: none; }
+    html.nav-mini #site-sidebar .nav_social_row { flex-direction: column; align-items: center; }
+}
+@media (max-width: 768px) {
+    /* phones: the icons go top right, where the burger button used to be */
+    html.has-tabbar .site_social_top { display: flex; gap: 8px; margin-left: auto; padding-right: 12px; align-items: center; }
+    .soc_top { width: 36px; height: 36px; }
+}
