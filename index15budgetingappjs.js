@@ -3481,6 +3481,14 @@ function renderTodayStrip() {
     // child of dayWrap) so the line visually sits on top of the column.
     dayWrap.insertBefore(dayColEl, nowLine);
 
+    // #102 the same daily totals under Today's calendar
+    const sumBox = document.getElementById('today-strip-sum');
+    if (sumBox) {
+        sumBox.innerHTML = '';
+        if (dayTotalsOn('today')) { const el = buildDaySummaryEl(todayKey); el.classList.add('mx-sum-today'); sumBox.appendChild(el); }
+    }
+    updateDayTotalsToggles();
+
     updateTodayNowLine();
 }
 
@@ -3559,7 +3567,11 @@ function renderVisualMatrix() {
             header.style.color = 'var(--accent)';
             header.style.fontWeight = 'bold';
         }
-        header.innerText = `${days[i]} ${d.getDate()}`;
+        if (document.documentElement.classList.contains('beta-rail')) { // #91 polished day header (Beta look B)
+            header.classList.add('mh-split');
+            if (formatDateKey(d) === formatDateKey(new Date())) header.classList.add('mh-today');
+            header.innerHTML = `<span class="mh-dow">${days[i]}</span><span class="mh-num">${d.getDate()}</span>`;
+        } else header.innerText = `${days[i]} ${d.getDate()}`;
         matrixGrid.appendChild(header);
     }
 
@@ -3604,6 +3616,57 @@ function renderVisualMatrix() {
         timeColRight.appendChild(slot);
     }
     matrixGrid.appendChild(timeColRight);
+
+    // #99 Daily totals row under each day (sum per category + day total)
+    updateDayTotalsToggles();
+    if (!dayTotalsOn('big')) return;
+    matrixGrid.appendChild(Object.assign(document.createElement('div'), { className: 'mx-sum-edge' }));
+    for (let i = 0; i < 7; i++) {
+        const d = new Date(sunday);
+        d.setDate(sunday.getDate() + i);
+        matrixGrid.appendChild(buildDaySummaryEl(formatDateKey(d)));
+    }
+    matrixGrid.appendChild(Object.assign(document.createElement('div'), { className: 'mx-sum-edge' }));
+
+    // #103 Week totals: one extra row under the days, everything added up
+    const weekKeys = [];
+    for (let i = 0; i < 7; i++) { const d = new Date(sunday); d.setDate(sunday.getDate() + i); weekKeys.push(formatDateKey(d)); }
+    const weekEl = buildDaySummaryEl(weekKeys);
+    weekEl.classList.add('mx-sum-week');
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    weekEl.insertAdjacentHTML('afterbegin', `<div class="mx-sum-week-label">${es ? 'Total de la semana' : 'Week total'}</div>`);
+    matrixGrid.appendChild(weekEl);
+}
+
+function daySumHours(b) {
+    if (b.liveTimer && !b.liveTimer.finished) {
+        return ((b.liveTimer.accumulatedMs || 0) + (b.liveTimer.runningSince ? Date.now() - b.liveTimer.runningSince : 0)) / 3600000;
+    }
+    return countedHours(b);
+}
+function fmtSumHours(h) { const m = Math.round(h * 60); const hh = Math.floor(m / 60), mm = m % 60; return hh ? (mm ? `${hh}h ${mm}m` : `${hh}h`) : `${mm}m`; }
+function buildDaySummaryEl(dateKey) {
+    const el = document.createElement('div');
+    el.className = 'mx-sum';
+    const totals = {};
+    (Array.isArray(dateKey) ? dateKey : [dateKey]).flatMap(k => timeData[k] || []).forEach(b => {
+        if ((b.type || 'actual') !== 'actual') return;
+        const h = daySumHours(b);
+        if (h < 1 / 60) return;
+        const c = b.category || 'General', k = c.toLowerCase();
+        (totals[k] = totals[k] || { c, h: 0 }).h += h;
+    });
+    const rows = Object.values(totals).sort((a, b) => b.h - a.h);
+    const total = rows.reduce((s, r) => s + r.h, 0);
+    const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    if (!rows.length) { el.innerHTML = '<div class="mx-sum-total mx-sum-none">–</div>'; return el; }
+    // #103 just the category pills (same style as the day's activity list) + total
+    const pills = rows.map(r => {
+        const col = getCategoryColor(r.c);
+        return `<div class="category-day-total-pill mx-sum-pill" style="border-color:${col};" title="${esc(r.c)} · ${fmtSumHours(r.h)}"><span class="mx-sum-pill-name" style="color:${col};">${esc(r.c)}</span><span class="mx-sum-pill-sep">&nbsp;·&nbsp;</span><span class="mx-sum-pill-h">${fmtSumHours(r.h)}</span></div>`;
+    }).join('');
+    el.innerHTML = `<div class="mx-sum-pills">${pills}</div><div class="mx-sum-total">${fmtSumHours(total)}</div>`;
+    return el;
 }
 
 // --- KEYBOARD LISTENER FOR DELETE / SUPR KEY / COPY / PASTE ---
@@ -9518,6 +9581,7 @@ async function handleAuthSession(session) {
     currentUser = session ? session.user : null;
     currentAccessToken = session ? session.access_token : null;
     updateAuthUI(currentUser);
+    refreshBetaAccess(); // #88
     if (!currentUser) {
         unsubscribeFromRealtimeSync();
         setProStatus(null);
@@ -13583,4 +13647,156 @@ function richJoin(a, b) {
     }
     while (other.firstChild) root.appendChild(other.firstChild);
     return { html: root.innerHTML, text: richTextOf(root) };
+}
+
+
+// =========================================================
+// #88 BETA LOOKS - only the owner's account sees this. Lets the owner
+// try different ways the whole app could look on a computer before
+// anything changes for everyone. The choice is saved on this device.
+//   wide - uses the whole screen: chronometer and today side by side,
+//          stats in two columns
+//   rail - a side menu on the left, one section at a time, full width
+// =========================================================
+var BETA_OWNER_HASHES = ['d695681889ace673a3bde2e3dca2f9490c9e972e88aebddc3bee4e6977dd58bf', 'a369727eef4af74854a08e2e6793c952e077c4ad338c8bf8cb7a9c0c68fbde30'];
+var BETA_LOOKS = [
+    { id: '', name: 'Current look', desc: 'How everyone sees Nabu today.' },
+    { id: 'wide', name: 'A · Whole screen', desc: 'Uses the full width of the screen. Chronometer and Today sit side by side, Stats in two columns, bigger Kanban and Notes.' },
+    { id: 'rail', name: 'B · Side menu', desc: 'A menu on the left like a desktop app. You see one section at a time, using the whole screen, with a calmer, flatter style.' }
+];
+var betaIsOwner = false;
+async function sha256Hex(text) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+async function refreshBetaAccess() {
+    if (!BETA_LOOKS || !BETA_OWNER_HASHES || !BETA_RAIL_ITEMS) { setTimeout(refreshBetaAccess, 0); return; } // app still loading
+    let ok = false;
+    try {
+        // every email the account is known by (login email, Google/Apple sign-in, profile)
+        const u = currentUser || {};
+        const emails = new Set([u.email, u.user_metadata && u.user_metadata.email, ...((u.identities || []).map(i => i && i.identity_data && i.identity_data.email))]
+            .filter(Boolean).map(e => String(e).trim().toLowerCase()));
+        if (window.crypto && crypto.subtle) for (const em of emails) { if (BETA_OWNER_HASHES.includes(await sha256Hex(em))) { ok = true; break; } }
+    } catch (e) {}
+    betaIsOwner = ok;
+    const btn = document.getElementById('beta-looks-btn');
+    if (btn) btn.style.display = ok ? '' : 'none';
+    applyBetaLook(ok ? getBetaLook() : '');
+}
+function getBetaLook() { try { return localStorage.getItem('nabuBetaLook') || ''; } catch (e) { return ''; } }
+function setBetaLook(id) {
+    try { if (id) localStorage.setItem('nabuBetaLook', id); else localStorage.removeItem('nabuBetaLook'); } catch (e) {}
+    applyBetaLook(id);
+    document.querySelectorAll('.beta-look-option').forEach(o => o.classList.toggle('on', o.dataset.look === id));
+}
+function applyBetaLook(id) {
+    const root = document.documentElement;
+    BETA_LOOKS.forEach(l => { if (l.id) root.classList.toggle('beta-' + l.id, l.id === id); });
+    if (id === 'rail') { buildBetaRail(); betaRailGo(betaRailSection || (function(){ try { return localStorage.getItem('nabuBetaRailSection'); } catch (e) { return null; } })() || 'plan'); }
+    else document.querySelectorAll('.beta-rail-hidden').forEach(el => el.classList.remove('beta-rail-hidden'));
+    syncBetaTimerBar();
+    try { if (typeof refreshApp === 'function' && document.getElementById('matrix-grid')) refreshApp(); } catch (e) {}
+    window.dispatchEvent(new Event('resize')); // let the calendar and charts re-measure
+}
+function openBetaLooks() {
+    if (typeof closeHeaderMenu === 'function') closeHeaderMenu();
+    document.getElementById('beta-looks-modal')?.remove();
+    const cur = getBetaLook();
+    const m = document.createElement('div');
+    m.id = 'beta-looks-modal';
+    m.className = 'beta-looks-overlay';
+    m.innerHTML = `<div class="beta-looks-card">
+        <div class="beta-looks-head"><strong>🧪 Beta looks</strong><button type="button" class="beta-looks-close" onclick="document.getElementById('beta-looks-modal').remove()">✕</button></div>
+        <div class="beta-looks-sub">Only you can see this. Try a look on your computer; nothing changes for anyone else. Pick “Current look” to go back.</div>
+        ${BETA_LOOKS.map(l => `<button type="button" class="beta-look-option ${l.id === cur ? 'on' : ''}" data-look="${l.id}" onclick="setBetaLook('${l.id}')"><span class="beta-look-name">${l.name}</span><span class="beta-look-desc">${l.desc}</span></button>`).join('')}
+        <div class="beta-looks-foot">${isMobileNavViewport() ? 'These looks are for the computer; on the phone the app stays the same.' : 'Your choice is remembered on this computer.'}</div>
+    </div>`;
+    m.addEventListener('click', (e) => { if (e.target === m) m.remove(); });
+    document.body.appendChild(m);
+}
+
+// --- Look B: side menu ---
+var betaRailSection = null;
+var BETA_RAIL_ITEMS = [
+    ['timer', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>', 'Timer'],
+    ['plan', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>', 'Plan'],
+    ['log', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', 'Log'],
+    ['stats', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', 'Stats'],
+    ['board', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>', 'Kanban'],
+    ['notes', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>', 'Notes']
+];
+var BETA_RAIL_MENU_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+function buildBetaRail() {
+    if (document.getElementById('beta-rail')) return;
+    const rail = document.createElement('nav');
+    rail.id = 'beta-rail';
+    rail.innerHTML = `<div class="beta-rail-logo"><img src="nabu-favicon.svg" alt="">Nabu</div><div class="beta-rail-label">Workspace</div>` +
+        BETA_RAIL_ITEMS.map(([id, ic, label]) => `<button type="button" class="beta-rail-item" data-sec="${id}" onclick="betaRailGo('${id}')"><span class="beta-rail-ic">${ic}</span><span>${label}</span></button>`).join('') +
+        `<div class="beta-rail-spacer"></div><button type="button" class="beta-rail-item" onclick="toggleHeaderMenu()"><span class="beta-rail-ic">${BETA_RAIL_MENU_ICON}</span><span>Settings & more</span></button>`;
+    document.body.appendChild(rail);
+}
+function betaRailGo(sec) {
+    betaRailSection = sec;
+    try { localStorage.setItem('nabuBetaRailSection', sec); } catch (e) {}
+    if (!document.documentElement.classList.contains('beta-rail')) return;
+    document.querySelectorAll('[data-mobile-section]').forEach(el => {
+        if (el.closest('#beta-rail')) return;
+        el.classList.toggle('beta-rail-hidden', el.dataset.mobileSection !== sec);
+    });
+    document.querySelectorAll('#beta-rail .beta-rail-item[data-sec]').forEach(b => b.classList.toggle('on', b.dataset.sec === sec));
+    window.scrollTo(0, 0);
+    window.dispatchEvent(new Event('resize'));
+}
+// #90 show the Beta looks button right away, even before logging in
+setTimeout(refreshBetaAccess, 0);
+
+// #94 Look B: the "Category / Description / Start" bar sits at the bottom
+// of the Chronometer (computer only). Moved back to its usual place for
+// every other look and on the phone.
+var betaTimerBarHome = null;
+function syncBetaTimerBar() {
+    const bottom = document.getElementById('timer-page-bottom');
+    const card = document.querySelector('#timer-page-top .card.stopwatch');
+    if (!bottom || !card) return;
+    if (!betaTimerBarHome) {
+        const bar = bottom.querySelector(':scope > .live-timer-bar');
+        if (!bar) return;
+        betaTimerBarHome = { bar, next: bar.nextElementSibling };
+    }
+    const { bar, next } = betaTimerBarHome;
+    const wantInCard = document.documentElement.classList.contains('beta-rail') && !isMobileNavViewport();
+    if (wantInCard && bar.parentElement !== card) { card.appendChild(bar); bar.classList.add('in-chrono'); }
+    else if (!wantInCard && bar.parentElement !== bottom) { bottom.insertBefore(bar, next && next.parentElement === bottom ? next : bottom.firstChild); bar.classList.remove('in-chrono'); }
+}
+window.addEventListener('resize', () => { if (betaTimerBarHome) syncBetaTimerBar(); });
+
+// #100 Big calendar keys (computer): ← / → = previous / next week,
+// Ctrl + ← / → (Cmd on Mac) = previous / next month.
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    if (e.altKey || e.shiftKey || e.defaultPrevented) return;
+    if (typeof isMobileNavViewport === 'function' && isMobileNavViewport()) return;
+    const a = document.activeElement;
+    if (a && (['INPUT', 'TEXTAREA', 'SELECT'].includes(a.tagName) || a.isContentEditable)) return;
+    const planner = document.getElementById('planner-section');
+    if (!planner || !planner.open || !planner.getClientRects().length) return;
+    if ([...document.querySelectorAll('.modal-overlay')].some(m => getComputedStyle(m).display !== 'none' && m.getClientRects().length)) return;
+    const dir = e.key === 'ArrowLeft' ? -1 : 1;
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) shiftPlannerMonth(dir); else shiftPlannerWeek(dir);
+});
+
+// #102 Show / hide the daily totals (big calendar and Today, separately)
+function dayTotalsOn(which) { try { return localStorage.getItem('nabuDayTotals_' + which) !== 'off'; } catch (_) { return true; } }
+function toggleDayTotals(which) {
+    try { localStorage.setItem('nabuDayTotals_' + which, dayTotalsOn(which) ? 'off' : 'on'); } catch (_) {}
+    if (which === 'big') renderVisualMatrix(); else renderTodayStrip();
+}
+function updateDayTotalsToggles() {
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const big = document.getElementById('big-sum-toggle');
+    if (big) { const on = dayTotalsOn('big'); big.textContent = on ? (es ? 'Ocultar totales' : 'Hide totals') : (es ? 'Mostrar totales' : 'Show totals'); big.classList.toggle('on', on); }
+    const td = document.getElementById('today-sum-toggle');
+    if (td) { const on = dayTotalsOn('today'); td.textContent = on ? (es ? 'Ocultar totales' : 'Hide totals') : (es ? 'Mostrar totales del día' : 'Show day totals'); }
 }
