@@ -817,12 +817,14 @@ html, body, .section_content { overflow-anchor: none; }
 /* ===== credits list in the bio (change 60) ===== */
 @font-face {
     font-family: "CreditsScript";
-    src: url("index_14_fonts/PlayfairDisplay-Italic-VariableFont_wght.ttf") format("truetype");
+    src: url("index_14_fonts/PlayfairDisplay-Italic-latin.woff2") format("woff2");
     font-style: italic;
+    font-display: swap;
 }
 @font-face {
     font-family: "CreditsNames";
-    src: url("index_14_fonts/Anton-Regular.ttf") format("truetype");
+    src: url("index_14_fonts/Anton-Regular-latin.woff2") format("woff2");
+    font-display: swap;
 }
 .home_credits { margin-top: 36px; padding-top: 28px; border-top: 1px solid rgba(255,255,255,.12); }
 .home .home_credits h3 {

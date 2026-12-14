@@ -17,21 +17,25 @@ html, body {
 @font-face {
     font-family: "MyCustomFont1";
     src: url("index_14_fonts/Rights.ttf") format("truetype");
+    font-display: swap;
 }
 
 @font-face {
     font-family: "MyCustomFont2";
-    src: url("index_14_fonts/Inter_18pt-Regular.ttf") format("truetype");
+    src: url("index_14_fonts/Inter-Regular-latin.woff2") format("woff2");
+    font-display: swap;
 }
 
 @font-face {
     font-family: "MyCustomFont3";
-    src: url("index_14_fonts/Inter_18pt-Regular.ttf") format("truetype");
+    src: url("index_14_fonts/Inter-Regular-latin.woff2") format("woff2");
+    font-display: swap;
 }
 
 @font-face {
     font-family: "MyCustomFont4";
     src: url("index_14_fonts/Spanish\ Adventure\ Mag.ttf") format("truetype");
+    font-display: swap;
 }
 
 body {
