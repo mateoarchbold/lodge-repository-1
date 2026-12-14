@@ -46,7 +46,7 @@
         b.className = "pl_row";
         b.setAttribute("data-i", i);
         b.innerHTML = '<span class="pl_n">' + (i + 1) + '</span><span class="pl_eq" aria-hidden="true"><i></i><i></i><i></i></span>' +
-            '<img loading="lazy" alt="" src="' + thumb(s[0]) + '"><span class="pl_name"></span>';
+            '<img loading="lazy" decoding="async" alt="" src="https://img.youtube.com/vi/' + s[0] + '/default.jpg"><span class="pl_name"></span>';
         b.querySelector(".pl_name").textContent = s[1];
         b.addEventListener("click", function () {
             if (shuffle) { pos = order.indexOf(i); } else { pos = i; }

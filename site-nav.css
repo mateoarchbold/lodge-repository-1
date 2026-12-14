@@ -7,10 +7,12 @@
 @font-face {
     font-family: "SiteNavTitle";
     src: url("index_14_fonts/Rights.ttf") format("truetype");
+    font-display: swap;
 }
 @font-face {
     font-family: "SiteNavText";
-    src: url("index_14_fonts/Inter_18pt-Regular.ttf") format("truetype");
+    src: url("index_14_fonts/Inter-Regular-latin.woff2") format("woff2");
+    font-display: swap;
 }
 
 /* ---------- top header: LODGE + burger button ---------- */
