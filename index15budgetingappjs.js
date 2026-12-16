@@ -154,7 +154,7 @@ const LANG_STRINGS = {
         'notes.newNotebookHint': 'New notebook',
         'notes.sortCustom': 'My order (drag to reorder)',
         'notes.sortAlpha': 'Alphabetical (A–Z)',
-        'notes.untitled': 'Untitled note',
+        'notes.untitled': 'Untitled note', 'notes.viewList': 'List', 'notes.viewCards': 'Cards',
         'notes.notebookPlaceholder': 'Notebook',
         'notes.writeHere': 'Write here...',
         'notes.emptyNoNotes': 'No notes yet. Click "+ New note" to start writing.',
@@ -341,7 +341,7 @@ const LANG_STRINGS = {
         'notes.newNotebookHint': 'Nuevo cuaderno',
         'notes.sortCustom': 'Mi orden (arrastra para reordenar)',
         'notes.sortAlpha': 'Alfabético (A–Z)',
-        'notes.untitled': 'Nota sin título',
+        'notes.untitled': 'Nota sin título', 'notes.viewList': 'Lista', 'notes.viewCards': 'Tarjetas',
         'notes.notebookPlaceholder': 'Cuaderno',
         'notes.writeHere': 'Escribe aquí...',
         'notes.emptyNoNotes': 'Aún no hay notas. Toca "+ Nota nueva" para empezar a escribir.',
@@ -1038,6 +1038,7 @@ function refreshApp() {
     renderMobileCategoryOptions();
     renderCategoryStats();
     if (typeof renderActivityInsights === 'function') renderActivityInsights();
+    if (typeof renderPlanVsDone === 'function') renderPlanVsDone(); // #117
     renderNotesList();
     refreshAllCategoryDropdowns();
     activeLiveTimerRef = findActiveLiveTimer();
@@ -1067,6 +1068,9 @@ function refreshApp() {
 // jumps. Keeps currentDate (the small calendar's month) in sync too, so
 // both calendars always agree on where you're looking.
 function shiftPlannerWeek(direction) {
+    const pv = plannerViewMode(); // #113 in Month / Year view the arrows move by month / year
+    if (pv === 'month') return shiftPlannerMonth(direction);
+    if (pv === 'year') return shiftPlannerMonth(direction * 12);
     const parts = selectedDateStr.split('-');
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
     d.setDate(d.getDate() + (direction * 7));
@@ -1078,7 +1082,10 @@ function shiftPlannerWeek(direction) {
 function shiftPlannerMonth(direction) {
     const parts = selectedDateStr.split('-');
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    d.setMonth(d.getMonth() + direction);
+    if (plannerViewMode() === 'year' && Math.abs(direction) < 12) direction *= 12; // #113 Ctrl+arrow in Year view = year
+    const want = d.getMonth() + direction;
+    d.setDate(1); d.setMonth(want);
+    d.setDate(Math.min(Number(parts[2]), new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); // #113 no skipping months on the 31st
     selectedDateStr = formatDateKey(d);
     currentDate = new Date(d);
     refreshApp();
@@ -1403,6 +1410,113 @@ function handleMobileCategorySelect(value) {
     }
 }
 
+// #129 Nabu's own category picker (replaces the browser's plain list):
+// colored squares, type to filter, ↑/↓ + Enter, "+ Create", delete or hide
+// a category with the trash icon, and "Manage categories" at the bottom.
+const CAT_PICKER_SEL = '.live-timer-category-input-el, #pcp-cat, #goal-category, .category-combo-input';
+const catPick = { input: null, el: null, idx: -1, items: [] };
+function hiddenPickerCats() { try { return JSON.parse(localStorage.getItem('nabuHiddenCats') || '[]'); } catch (_) { return []; } }
+function setHiddenPickerCats(a) { try { localStorage.setItem('nabuHiddenCats', JSON.stringify(a)); } catch (_) {} }
+function closeCatPicker() { if (catPick.el) catPick.el.style.display = 'none'; catPick.input = null; catPick.idx = -1; }
+function openCatPicker(input, showAll) {
+    if (!input) return;
+    if (!catPick.el) {
+        const el = document.createElement('div');
+        el.id = 'cat-picker'; el.className = 'cat-picker';
+        el.addEventListener('mousedown', e => e.preventDefault()); // keep typing focus in the field
+        el.addEventListener('click', e => {
+            const del = e.target.closest('.cp-del');
+            if (del) { e.stopPropagation(); catPickerDelete(del.dataset.c); return; }
+            if (e.target.closest('.cp-manage')) { closeCatPicker(); if (typeof openCategoryManageModal === 'function') openCategoryManageModal(); return; }
+            const row = e.target.closest('.cp-row');
+            if (row) pickCatPicker(+row.dataset.i);
+        });
+        document.body.appendChild(el);
+        catPick.el = el;
+    }
+    catPick.input = input;
+    catPick.idx = -1;
+    renderCatPicker(showAll);
+}
+function renderCatPicker(showAll) {
+    const input = catPick.input, el = catPick.el;
+    if (!input || !el) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const q = showAll ? '' : (input.value || '').trim().toLowerCase();
+    const hidden = hiddenPickerCats();
+    const cats = getAllKnownCategories().filter(c => !hidden.includes(c) || c === q);
+    const matches = q ? cats.filter(c => c.includes(q)).sort((a, b) => (b.startsWith(q) - a.startsWith(q)) || a.localeCompare(b)) : cats;
+    catPick.items = [];
+    matches.forEach(c => catPick.items.push({ c }));
+    if (q && !getAllKnownCategories().includes(q)) catPick.items.push({ c: q, isNew: true });
+    const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const hl = c => { if (!q) return esc(c); const i = c.indexOf(q); return i < 0 ? esc(c) : esc(c.slice(0, i)) + '<b>' + esc(c.slice(i, i + q.length)) + '</b>' + esc(c.slice(i + q.length)); };
+    const trash = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
+    el.innerHTML = `<div class="cp-head">${q ? (es ? 'Resultados' : 'Results') : (es ? 'Categorías' : 'Categories')}<span>${matches.length}</span></div><div class="cp-list">`
+        + (catPick.items.length ? catPick.items.map((it, i) => it.isNew
+            ? `<div class="cp-row cp-new${i === catPick.idx ? ' active' : ''}" data-i="${i}"><span class="cp-plus">+</span>${es ? 'Crear' : 'Create'} “${esc(it.c)}”</div>`
+            : `<div class="cp-row${i === catPick.idx ? ' active' : ''}" data-i="${i}"><span class="cp-sq" style="background:${getCategoryColor(it.c)}"></span><span class="cp-name">${hl(it.c)}</span><button type="button" class="cp-del" data-c="${esc(it.c)}" title="${es ? 'Eliminar de la lista' : 'Remove from the list'}">${trash}</button></div>`).join('')
+            : `<div class="cp-empty">${es ? 'Escribe un nombre para crear una categoría' : 'Type a name to create a category'}</div>`)
+        + `</div><button type="button" class="cp-manage">${es ? 'Administrar categorías…' : 'Manage categories…'}${hidden.length ? ` <span>· ${hidden.length} ${es ? 'ocultas' : 'hidden'}</span>` : ''}</button>`;
+    el.style.display = 'flex';
+    positionCatPicker();
+    const act = el.querySelector('.cp-row.active'); if (act) act.scrollIntoView({ block: 'nearest' });
+}
+function positionCatPicker() {
+    const input = catPick.input, el = catPick.el;
+    if (!input || !el) return;
+    const r = input.getBoundingClientRect();
+    const w = Math.max(r.width, 240);
+    el.style.width = w + 'px';
+    el.style.left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8)) + 'px';
+    const below = window.innerHeight - r.bottom - 12, above = r.top - 12;
+    const h = Math.min(360, el.scrollHeight);
+    if (below >= Math.min(h, 220) || below >= above) { el.style.top = (r.bottom + 4) + 'px'; el.style.bottom = 'auto'; el.style.maxHeight = Math.max(160, below) + 'px'; }
+    else { el.style.top = 'auto'; el.style.bottom = (window.innerHeight - r.top + 4) + 'px'; el.style.maxHeight = Math.max(160, above) + 'px'; }
+}
+function pickCatPicker(i) {
+    const it = catPick.items[i], input = catPick.input;
+    if (!it || !input) return;
+    input.value = it.c;
+    if (!manualCategories.includes(it.c) && !getAllKnownCategories().includes(it.c)) { manualCategories.push(it.c); saveManualCategories(); refreshAllCategoryDropdowns(); }
+    const hidden = hiddenPickerCats(); if (hidden.includes(it.c)) setHiddenPickerCats(hidden.filter(x => x !== it.c));
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    closeCatPicker();
+}
+function catPickerDelete(c) {
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    if (isCategoryInUse(c)) {
+        if (!confirm(es ? `"${c}" tiene actividades guardadas.\n\n¿Ocultarla de esta lista? Tus actividades NO se borran y puedes volver a usarla escribiéndola.` : `"${c}" has saved activities.\n\nHide it from this list? Your activities are NOT deleted and you can use it again by typing it.`)) return;
+        const h = hiddenPickerCats(); if (!h.includes(c)) { h.push(c); setHiddenPickerCats(h); }
+    } else {
+        if (!confirm(es ? `¿Eliminar la categoría "${c}"?` : `Delete the category "${c}"?`)) return;
+        manualCategories = manualCategories.filter(x => x !== c); saveManualCategories();
+        if (customCategoryColors[c]) { delete customCategoryColors[c]; saveCustomCategoryColors(); }
+        refreshAllCategoryDropdowns();
+    }
+    const keep = catPick.input;
+    if (keep) { catPick.input = keep; renderCatPicker(!keep.value); keep.focus(); }
+}
+document.addEventListener('focusin', e => { const t = e.target; if (t && t.matches && t.matches(CAT_PICKER_SEL)) { t.setAttribute('autocomplete', 'off'); openCatPicker(t, !t.value); } });
+document.addEventListener('input', e => { const t = e.target; if (t && t.matches && t.matches(CAT_PICKER_SEL)) { catPick.input = t; catPick.idx = -1; if (!catPick.el) openCatPicker(t); else renderCatPicker(false); } });
+document.addEventListener('focusout', e => { if (catPick.input && e.target === catPick.input) setTimeout(() => { if (document.activeElement !== catPick.input) closeCatPicker(); }, 120); });
+document.addEventListener('keydown', e => {
+    if (!catPick.input || e.target !== catPick.input || !catPick.el || catPick.el.style.display === 'none') return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const n = catPick.items.length; if (!n) return;
+        catPick.idx = e.key === 'ArrowDown' ? (catPick.idx + 1) % n : (catPick.idx <= 0 ? n - 1 : catPick.idx - 1);
+        const keep = catPick.idx; renderCatPicker(!catPick.input.value); catPick.idx = keep;
+        catPick.el.querySelectorAll('.cp-row').forEach(r => r.classList.toggle('active', +r.dataset.i === keep));
+        const act = catPick.el.querySelector('.cp-row.active'); if (act) act.scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && catPick.idx >= 0) {
+        e.preventDefault(); e.stopImmediatePropagation(); pickCatPicker(catPick.idx);
+    } else if (e.key === 'Escape') { closeCatPicker(); }
+    else if (e.key === 'Enter') closeCatPicker();
+}, true);
+window.addEventListener('resize', () => { if (catPick.input) positionCatPicker(); });
+window.addEventListener('scroll', () => { if (catPick.input) positionCatPicker(); }, true);
+
 // --- CATEGORY COMBOBOX (shared by every "Category" field) ---
 // Type a letter and matching categories show up live; leaving it empty (or
 // clicking the ▾ arrow) lists every known category so you never have to type
@@ -1419,6 +1533,7 @@ function getCategoryComboEls(inputId) {
 
 function showCategoryCombo(inputId, forceShowAll) {
     const { input, list } = getCategoryComboEls(inputId);
+    if (input) { openCatPicker(input, forceShowAll || !input.value); return; } // #129
     if (!input || !list) return;
 
     const query = forceShowAll ? '' : input.value.trim().toLowerCase();
@@ -1456,6 +1571,8 @@ function selectCategoryCombo(inputId, value) {
 // (ignoring whatever's currently typed) so clicking the arrow is a reliable
 // "show me everything" action even if you'd typed a filter first.
 function toggleCategoryCombo(inputId) {
+    const ci = document.getElementById(inputId); // #129
+    if (ci) { if (catPick.input === ci && catPick.el && catPick.el.style.display !== 'none') closeCatPicker(); else { ci.focus(); openCatPicker(ci, true); } return; }
     const { list } = getCategoryComboEls(inputId);
     if (!list) return;
 
@@ -1817,7 +1934,13 @@ if (resetBtn) {
         // the activity for real, same as pressing Finish on the Live
         // Timer bar would.
         if (stopwatchLinkedToToday && activeLiveTimerRef) {
-            finishLiveTimer();
+            // #127 Reset on a session started from a planned block (or one
+            // that ran under a minute) cancels it: nothing is logged and the
+            // plan goes back to 0%.
+            const lb = timeData[activeLiveTimerRef.dateKey] && timeData[activeLiveTimerRef.dateKey][activeLiveTimerRef.index];
+            const ms = lb && lb.liveTimer ? (lb.liveTimer.accumulatedMs || 0) + (lb.liveTimer.runningSince ? Date.now() - lb.liveTimer.runningSince : 0) : 0;
+            if (lb && (lb.planId || ms < 60000)) cancelLiveTimer();
+            else finishLiveTimer();
         }
     });
 }
@@ -2055,6 +2178,164 @@ function buildExampleActivityCard() {
 }
 
 // --- DAY SCHEDULE STACK ---
+// #120/#121 Summary page (look B): what you did inside your activities, for a
+// day, week, month or year. Descriptions are optional - an empty session
+// keeps the last topic you wrote for that category, so "By topic" can show
+// e.g. "Chapter 1: 12 sessions, 14h, Dec 1-9" even if you wrote it once.
+function sumPeriod() { try { const v = localStorage.getItem('nabuSumPeriod'); return ['day', 'week', 'month', 'year'].includes(v) ? v : 'day'; } catch (_) { return 'day'; } }
+function sumMode() { try { const v = localStorage.getItem('nabuSumMode'); return ['all', 'text', 'topic'].includes(v) ? v : 'all'; } catch (_) { return 'all'; } }
+function setSumPeriod(v) { try { localStorage.setItem('nabuSumPeriod', v); } catch (_) {} renderDayJournal(); }
+function setSumMode(v) { try { localStorage.setItem('nabuSumMode', v); } catch (_) {} renderDayJournal(); }
+function shiftSumPeriod(dir) {
+    const p = selectedDateStr.split('-'); const d = new Date(p[0], p[1] - 1, p[2]);
+    const per = sumPeriod();
+    if (per === 'day') d.setDate(d.getDate() + dir);
+    else if (per === 'week') d.setDate(d.getDate() + 7 * dir);
+    else { d.setDate(1); d.setMonth(d.getMonth() + (per === 'year' ? 12 : 1) * dir); }
+    selectedDateStr = formatDateKey(d); currentDate = new Date(d);
+    refreshApp();
+}
+function setSumSort(v) { try { localStorage.setItem('nabuSumSort', v); } catch (_) {} renderDayJournal(); }
+function setSumCategory(cat) {
+    const f = document.getElementById('day-category-filter');
+    if (!f) return;
+    f.value = f.value.trim().toLowerCase() === cat.toLowerCase() ? '' : cat;
+    renderDayScheduleStack();
+}
+function renderDayJournal() {
+    const box = document.getElementById('day-journal');
+    if (!box) return;
+    const headOld = document.getElementById('day-journal-head');
+    if (!document.documentElement.classList.contains('beta-rail')) { box.innerHTML = ''; if (headOld) headOld.innerHTML = ''; return; }
+    if (box.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') return; // never redraw while you type
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const per = sumPeriod(), mode = sumMode();
+    const p = selectedDateStr.split('-'); const sel = new Date(p[0], p[1] - 1, p[2]);
+    const loc = es ? 'es-ES' : 'en-US';
+    // Days in the period
+    let from, to;
+    if (per === 'day') { from = new Date(sel); to = new Date(sel); }
+    else if (per === 'week') { from = new Date(sel); from.setDate(sel.getDate() - sel.getDay()); to = new Date(from); to.setDate(from.getDate() + 6); }
+    else if (per === 'month') { from = new Date(sel.getFullYear(), sel.getMonth(), 1); to = new Date(sel.getFullYear(), sel.getMonth() + 1, 0); }
+    else { from = new Date(sel.getFullYear(), 0, 1); to = new Date(sel.getFullYear(), 11, 31); }
+    const keys = []; for (const d = new Date(from); d <= to; d.setDate(d.getDate() + 1)) keys.push(formatDateKey(d));
+    const fromKey = keys[0], toKey = keys[keys.length - 1];
+    const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+    const fmtD = (d, o) => d.toLocaleDateString(loc, o);
+    let title;
+    if (per === 'day') title = cap(fmtD(sel, { weekday: 'long', day: 'numeric', month: 'long' }));
+    else if (per === 'week') title = `${fmtD(from, { day: 'numeric', month: 'short' })} – ${fmtD(to, { day: 'numeric', month: 'short' })} · ${weekOfMonthLabel(sel)}`;
+    else if (per === 'month') title = cap(fmtD(sel, { month: 'long', year: 'numeric' }));
+    else title = String(sel.getFullYear());
+    const esc = v => String(v == null ? '' : v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const q = ((document.getElementById('day-category-filter') || {}).value || '').trim().toLowerCase();
+    const startOf = b => { const t = blockMinutes(b); return t ? t[0] : 9999; };
+    const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+    const dayLabel = k => { const x = k.split('-'); return cap(fmtD(new Date(x[0], x[1] - 1, x[2]), per === 'year' ? { day: 'numeric', month: 'short' } : { weekday: 'short', day: 'numeric', month: 'short' })); };
+
+    // Sessions in the period (planned ones only in Day view)
+    const all = [];
+    keys.forEach(k => (timeData[k] || []).forEach((b, i) => {
+        if (!b) return;
+        const kind = isUntimed(b) ? 'other' : (b.type === 'projected' ? 'plan' : 'done');
+        all.push({ k, i, b, kind, cat: b.category || 'General' });
+    }));
+    all.sort((a, b) => a.k < b.k ? -1 : a.k > b.k ? 1 : startOf(a.b) - startOf(b.b));
+    const totals = {};
+    all.forEach(x => { const c = x.cat.toLowerCase(); const t = (totals[c] = totals[c] || { c: x.cat, h: 0, ph: 0 }); if (x.kind === 'done') t.h += daySumHours(x.b); else if (x.kind === 'plan') t.ph += daySumHours(x.b); });
+    let sortMode = 'az'; try { sortMode = localStorage.getItem('nabuSumSort') === 'hours' ? 'hours' : 'az'; } catch (_) {}
+    const shown = all.filter(x => !q || x.cat.toLowerCase().includes(q));
+    const total = shown.reduce((s, x) => x.kind === 'done' ? s + daySumHours(x.b) : s, 0);
+
+    // Header: title, arrows, period + view switches, category pills
+    let head = headOld;
+    if (!head) { head = document.createElement('div'); head.id = 'day-journal-head'; head.className = 'day-journal dj-headwrap'; const card = document.getElementById('day-schedule-card'); card && card.insertBefore(head, card.firstChild); }
+    const P = es ? { day: 'Día', week: 'Semana', month: 'Mes', year: 'Año' } : { day: 'Day', week: 'Week', month: 'Month', year: 'Year' };
+    const M = es ? { all: 'Todo', text: 'Con descripción', topic: 'Por tema' } : { all: 'All', text: 'With description', topic: 'By topic' };
+    const seg = (obj, cur, fn) => `<div class="dj-seg">${Object.keys(obj).map(v => `<button type="button" class="${v === cur ? 'active' : ''}" onclick="${fn}('${v}')">${obj[v]}</button>`).join('')}</div>`;
+    const pillList = Object.values(totals).sort((a, b) => sortMode === 'hours' ? (b.h - a.h) || (b.ph - a.ph) : a.c.localeCompare(b.c, loc, { sensitivity: 'base' }));
+    const pills = pillList.map(t => `<button type="button" class="dj-pill${q && t.c.toLowerCase() === q ? ' on' : ''}${!t.h && t.ph ? ' dj-pill-plan' : ''}" onclick="setSumCategory(${esc(JSON.stringify(t.c))})"><span class="pm-sq" style="--pc:${getCategoryColor(t.c)}"></span>${esc(t.c)}${t.h ? `<b>${fmtSumHours(t.h)}</b>` : ''}${t.ph ? `<i>${fmtSumHours(t.ph)} ${es ? 'plan' : 'plan'}</i>` : ''}${!t.h && !t.ph ? '<b>–</b>' : ''}</button>`).join('');
+    const sortBtns = `<div class="dj-sort"><span>${es ? 'Ordenar' : 'Sort'}</span><button type="button" class="${sortMode === 'az' ? 'active' : ''}" onclick="setSumSort('az')">A–Z</button><button type="button" class="${sortMode === 'hours' ? 'active' : ''}" onclick="setSumSort('hours')">${es ? 'Horas' : 'Hours'}</button></div>`;
+    head.innerHTML = `<div class="dj-bar">${seg(P, per, 'setSumPeriod')}${seg(M, mode, 'setSumMode')}</div>
+        <div class="dj-head"><div class="dj-title"><button type="button" class="dj-arrow" onclick="shiftSumPeriod(-1)">‹</button><span class="dj-day">${esc(title)}</span><button type="button" class="dj-arrow" onclick="shiftSumPeriod(1)">›</button></div>
+        <div class="dj-total">${total ? fmtSumHours(total) : '0h'} <span>${q ? esc(q) : (es ? 'registradas' : 'logged')}</span></div></div>
+        ${pills ? `<div class="dj-pills-wrap">${sortBtns}<div class="dj-pills">${pills}</div></div>` : ''}`;
+
+    const editBtn = x => `<button type="button" class="dj-edit" title="${es ? 'Editar o eliminar' : 'Edit or delete'}" data-k="${x.k}" data-i="${x.i}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></button>`;
+    const linkCache = {}; const linksFor = k => linkCache[k] || (linkCache[k] = planLinksForDay(k));
+    const row = x => {
+        const b = x.b, t = blockMinutes(b), live = b.liveTimer && !b.liveTimer.finished;
+        const time = t ? `${hm(t[0])}–${live ? (es ? 'ahora' : 'now') : hm(t[1])}` : '';
+        const h = x.kind === 'other' ? '' : fmtSumHours(daySumHours(b));
+        let extra = '';
+        if (x.kind === 'plan') { const a = linksFor(x.k).plans.get(x.i); const r = a && a.length ? planReport(b, a) : null; extra = r ? `<span class="dj-pct">${r.pct}% ${es ? 'hecho' : 'done'}</span>` : `<span class="dj-pct dj-pct-none">${es ? 'sin empezar' : 'not started'}</span>`; }
+        return `<div class="dj-item dj-${x.kind}">
+            <div class="dj-top"><span class="dj-cat"><span class="pm-sq" style="--pc:${getCategoryColor(x.cat)}"></span>${esc(x.cat)}</span>
+            <span class="dj-meta">${time}${h ? ` · <b>${h}</b>` : ''}${live ? ` <span class="dj-live">${es ? 'en curso' : 'running'}</span>` : ''}${extra}</span>
+            <button type="button" class="dj-desc-btn" title="${es ? 'Editar descripción' : 'Edit description'}"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg></button>${editBtn(x)}</div>
+            <textarea class="dj-text${(b.name || '').trim() ? '' : ' dj-text-empty'}" rows="1" readonly data-k="${x.k}" data-i="${x.i}">${esc(b.name || '')}</textarea></div>`;
+    };
+    let html = '';
+    if (!shown.length) html = `<div class="dj-empty">${es ? 'Nada registrado en este periodo.' : 'Nothing logged in this period.'}</div>`;
+    else if (mode === 'topic') {
+        // Topic stretches per category: an empty session continues the last topic
+        const lastTopic = {};
+        Object.keys(timeData).filter(k => k < fromKey).sort().forEach(k => (timeData[k] || []).forEach(b => { if (b && b.type !== 'projected' && b.name && b.name.trim()) lastTopic[(b.category || 'General').toLowerCase()] = b.name.trim(); }));
+        const byCat = {};
+        shown.filter(x => x.kind === 'done').forEach(x => {
+            const c = x.cat.toLowerCase();
+            const g = byCat[c] = byCat[c] || { c: x.cat, h: 0, stretches: [], cur: null };
+            const named = (x.b.name || '').trim();
+            const topic = named || g.cur?.topic || lastTopic[c] || '';
+            if (!g.cur || g.cur.topic !== topic) { g.cur = { topic, sessions: 0, h: 0, from: x.k, to: x.k, written: 0, carried: !named && !!topic && !g.stretches.length }; g.stretches.push(g.cur); }
+            g.cur.sessions++; g.cur.h += daySumHours(x.b); g.cur.to = x.k; if (named) g.cur.written++;
+            g.h += daySumHours(x.b);
+        });
+        const groups = Object.values(byCat).sort((a, b) => b.h - a.h);
+        html = groups.map(g => `<div class="dj-group"><div class="dj-topic-cat"><span class="pm-sq" style="--pc:${getCategoryColor(g.c)}"></span>${esc(g.c)}<b>${fmtSumHours(g.h)}</b></div>
+            ${g.stretches.map(st => { const share = g.h ? Math.round(st.h / g.h * 100) : 0; return `<div class="dj-topic">
+                <div class="dj-topic-name${st.topic ? '' : ' dj-none'}">${st.topic ? esc(st.topic) : (es ? 'Sin descripción' : 'No description')}${st.carried ? `<span class="dj-carry">${es ? 'desde antes' : 'from before'}</span>` : ''}</div>
+                <div class="dj-topic-meta">${st.from === st.to ? dayLabel(st.from) : `${dayLabel(st.from)} – ${dayLabel(st.to)}`} · ${st.sessions} ${es ? (st.sessions === 1 ? 'sesión' : 'sesiones') : (st.sessions === 1 ? 'session' : 'sessions')} · <b>${fmtSumHours(st.h)}</b>${st.sessions - st.written > 0 && st.topic ? ` · ${st.sessions - st.written} ${es ? 'sin escribir' : 'unwritten'}` : ''}</div>
+                <div class="dj-topic-bar"><span style="width:${share}%;background:${getCategoryColor(g.c)}"></span></div></div>`; }).join('')}</div>`).join('')
+            || `<div class="dj-empty">${es ? 'Nada registrado en este periodo.' : 'Nothing logged in this period.'}</div>`;
+    } else {
+        const list = mode === 'text' ? shown.filter(x => (x.b.name || '').trim()) : shown;
+        if (!list.length) html = `<div class="dj-empty">${es ? 'Ninguna actividad tiene descripción en este periodo.' : 'No activity has a description in this period.'}</div>`;
+        else if (mode === 'text') {
+            html = `<div class="dj-textlist">${list.map(x => `<div class="dj-line"><span class="dj-line-date">${dayLabel(x.k)}</span><span class="dj-cat"><span class="pm-sq" style="--pc:${getCategoryColor(x.cat)}"></span>${esc(x.cat)}</span><span class="dj-line-text">${esc(x.b.name)}</span><span class="dj-line-h">${x.kind === 'other' ? '' : fmtSumHours(daySumHours(x.b))}</span></div>`).join('')}</div>`;
+        } else if (per === 'day') {
+            const grp = (label, kind) => { const a = list.filter(x => x.kind === kind); return a.length ? `<div class="dj-group"><div class="dj-group-h">${label}<span>${a.length}</span></div>${a.map(row).join('')}</div>` : ''; };
+            html = grp(es ? 'Hecho' : 'Done', 'done') + grp(es ? 'Planeado' : 'Planned', 'plan') + grp(es ? 'Sin horas' : 'No time', 'other');
+        } else {
+            const byDay = {}; list.forEach(x => (byDay[x.k] = byDay[x.k] || []).push(x));
+            html = Object.keys(byDay).sort().map(k => { const h = byDay[k].reduce((s, x) => x.kind === 'done' ? s + daySumHours(x.b) : s, 0); return `<div class="dj-group"><div class="dj-group-h">${dayLabel(k)}<span>${h ? fmtSumHours(h) : ''}</span></div>${byDay[k].map(row).join('')}</div>`; }).join('');
+        }
+    }
+    box.innerHTML = html;
+    const grow = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+    box.querySelectorAll('.dj-desc-btn').forEach(btn => btn.addEventListener('click', e => {
+        e.stopPropagation();
+        const ta = btn.closest('.dj-item').querySelector('.dj-text');
+        ta.readOnly = false; ta.classList.remove('dj-text-empty'); ta.classList.add('dj-editing'); grow(ta); ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+    }));
+    box.querySelectorAll('.dj-text').forEach(ta => {
+        grow(ta);
+        ta.addEventListener('blur', () => { ta.readOnly = true; ta.classList.remove('dj-editing'); if (!ta.value.trim()) ta.classList.add('dj-text-empty'); });
+        ta.addEventListener('input', () => grow(ta));
+        ta.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ta.blur(); } });
+        ta.addEventListener('change', () => {
+            const b = (timeData[ta.dataset.k] || [])[+ta.dataset.i];
+            if (!b) return;
+            b.name = ta.value.trim();
+            saveData();
+            if (typeof renderVisualMatrix === 'function') renderVisualMatrix();
+            if (typeof renderAnalytics === 'function') renderAnalytics();
+        });
+    });
+    box.querySelectorAll('.dj-edit').forEach(btn => btn.addEventListener('click', e => { e.stopPropagation(); openEditModal(btn.dataset.k, +btn.dataset.i, e); }));
+}
+
 function renderDayScheduleStack() {
     const desktopContainer = document.getElementById('timeline-container');
     const desktopSummary = document.getElementById('hours-summary');
@@ -2202,6 +2483,7 @@ function renderDayScheduleStack() {
         const fullDayTotal = blocks.reduce((s, b) => s + countedHours(b), 0);
         sheetSub.innerText = `${fullDayTotal.toFixed(2)} / 24 Hours`;
     }
+    renderDayJournal(); // #120
 }
 
 // --- MOBILE DAILY MODAL CONTROLS ---
@@ -2305,7 +2587,7 @@ function findActiveLiveTimer() {
 // category/notes you'd already filled in there - so you get to choose
 // exactly where it lands, the same way any other activity you add gets
 // placed wherever you clicked.
-function beginLiveTimer(dateKey, startHour, startMin, category, name) {
+function beginLiveTimer(dateKey, startHour, startMin, category, name, planId) {
     if (activeLiveTimerRef) {
         showSaveToast('⚠️ Finish your current activity first', false);
         setTimeout(() => showSaveToast('', false), 2000);
@@ -2319,6 +2601,7 @@ function beginLiveTimer(dateKey, startHour, startMin, category, name) {
         category: category || 'General',
         name: name || '',
         type: 'actual',
+        ...(planId ? { planId } : {}), // #117 done inside this planned block
         liveTimer: {
             sid, // unique session id: a new session is never mistaken for an older one
             startHour,
@@ -2402,6 +2685,25 @@ function pauseResumeLiveTimer() {
     syncStopwatchWithLiveTimer();
 }
 
+// #127 Throw away the running session without logging anything
+function cancelLiveTimer() {
+    if (!activeLiveTimerRef) return;
+    const { dateKey, index } = activeLiveTimerRef;
+    const block = timeData[dateKey] && timeData[dateKey][index];
+    if (block && block.liveTimer) {
+        const sid = block.liveTimer.sid;
+        Object.keys(timeData).forEach(d => {
+            timeData[d] = (timeData[d] || []).filter(b => !(b && b.liveTimer && !b.liveTimer.finished && (b === block || (sid && b.liveTimer.sid === sid))));
+            if (!timeData[d].length) delete timeData[d];
+        });
+    }
+    activeLiveTimerRef = null;
+    saveData();
+    refreshApp();
+    renderLiveTimerWidget();
+    if (typeof syncStopwatchWithLiveTimer === 'function') syncStopwatchWithLiveTimer();
+}
+
 function finishLiveTimer() {
     if (!activeLiveTimerRef) return;
     const block = timeData[activeLiveTimerRef.dateKey] && timeData[activeLiveTimerRef.dateKey][activeLiveTimerRef.index];
@@ -2437,6 +2739,7 @@ function finishLiveTimer() {
     syncStopwatchWithLiveTimer();
     showSaveToast(`Logged ${timeToString(totalMs).slice(0, 8)} to ${block.category} ✓`, false);
     setTimeout(() => showSaveToast('', false), 2500);
+    if (block.planId) celebrateIfPlanKept(block.planId); // #128
 }
 
 // Single shared interval driving both the widget's live elapsed-time
@@ -3033,6 +3336,23 @@ function buildDayColumnEl(dateKey) {
 
         const blocks = timeData[dateKey] || [];
         let autoHourOffset = 9;
+        const planLinks = planLinksForDay(dateKey); // #117
+        const isTodayCol = dateKey === formatDateKey(new Date());
+        // #128 A plan and what you did become ONE block: kept plans (90%+) turn
+        // solid with a gold border and a check; partly kept plans fill up
+        // like a progress bar. Finished activities inside a plan are drawn
+        // as that fill instead of as separate blocks.
+        const planState = new Map(), absorbed = new Set();
+        planLinks.plans.forEach((acts, pIdx) => {
+            const plan = blocks[pIdx];
+            if (!plan || acts.some(a => a.liveTimer && !a.liveTimer.finished)) return;
+            const pt = blockMinutes(plan); if (!pt) return;
+            const ts = acts.map(blockMinutes);
+            if (ts.some(t => !t || t[0] < pt[0] - 10 || t[1] > pt[1] + 10)) return; // sticks out of the plan: keep it separate
+            const rep = planReport(plan, acts); if (!rep) return;
+            planState.set(pIdx, { rep, kept: rep.pct >= 90, segs: ts.map(t => [Math.max(t[0], pt[0]), Math.min(t[1], pt[1])]), pt });
+            acts.forEach(a => { const i = blocks.indexOf(a); if (i >= 0) absorbed.add(i); });
+        });
 
         blocks.forEach((block, index) => {
             const blockType = block.type || 'actual';
@@ -3049,6 +3369,7 @@ function buildDayColumnEl(dateKey) {
             // timer computes its own position/height from the timer's
             // fields directly, instead of a fixed timeRange - see
             // startLiveTimerActivity()/tickLiveTimers() further down.
+            if (absorbed.has(index)) return; // #128 drawn inside its plan
             const isLiveTimer = !!(block.liveTimer && !block.liveTimer.finished);
             let topPx, heightPx;
             // Declared here (not nested inside the else branch below) on
@@ -3305,13 +3626,48 @@ function buildDayColumnEl(dateKey) {
                 document.addEventListener('touchend', onTouchEnd);
             });
 
-            vBlock.innerHTML = `
-                <div class="visual-block-title">${blockType === 'projected' ? '🌫️ ' : ''}${escapeHtml(block.category)}${(block.remind !== undefined && block.remind !== null) ? ` <span class="block-reminder-bell" title="Reminder ${block.remind ? block.remind + ' min before' : 'when it starts'}">🔔</span>` : ''}</div>
+            // #117 planned vs done: actual blocks done inside a plan sit inside it,
+            // the plan shows how much of it you did
+            let planBadge = '', planStartBtn = '';
+            if (blockType === 'actual' && planLinks.linked.has(index)) vBlock.classList.add('in-plan');
+            if (blockType === 'projected') {
+                const acts = planLinks.plans.get(index);
+                const pst = planState.get(index);
+                if (block.id) vBlock.dataset.planId = block.id;
+                if (pst) {
+                    vBlock.title = planReportText(pst.rep);
+                    if (pst.kept) {
+                        vBlock.classList.add('plan-kept');
+                        planBadge = ` <span class="plan-seal" title="${currentLang === 'es' ? 'Plan cumplido' : 'Plan kept'}">✓</span>`;
+                    } else {
+                        vBlock.classList.add('plan-filling');
+                        const dur = pst.pt[1] - pst.pt[0];
+                        planStartBtn = pst.segs.map(sg => `<div class="plan-fill" style="top:${((sg[0] - pst.pt[0]) / dur * 100).toFixed(2)}%;height:${((sg[1] - sg[0]) / dur * 100).toFixed(2)}%"></div>`).join('');
+                        planBadge = ` <span class="plan-pct ${pst.rep.pct >= 50 ? 'pct-mid' : 'pct-low'}">${pst.rep.pct}%</span>`;
+                    }
+                } else if (acts && acts.length) {
+                    const rep = planReport(block, acts);
+                    if (rep) {
+                        vBlock.classList.add('plan-has-done');
+                        planBadge = ` <span class="plan-pct ${rep.pct >= 90 ? 'pct-good' : rep.pct >= 50 ? 'pct-mid' : 'pct-low'}">${rep.pct}%</span>`;
+                        vBlock.title = planReportText(rep);
+                    }
+                } else if (isTodayCol && !isUntimed(block)) {
+                    planStartBtn = `<button type="button" class="plan-start-btn" title="${currentLang === 'es' ? 'Empezar esta actividad ahora' : 'Start this now'}">▶</button>`;
+                }
+            }
+            vBlock.innerHTML = `${planStartBtn}
+                <div class="visual-block-title">${blockType === 'projected' ? '🌫️ ' : ''}${escapeHtml(block.category)}${planBadge}${(block.remind !== undefined && block.remind !== null) ? ` <span class="block-reminder-bell" title="Reminder ${block.remind ? block.remind + ' min before' : 'when it starts'}">🔔</span>` : ''}</div>
                 <div style="font-size:0.65rem; line-height:1.1;">${escapeHtml(block.name || '')}</div>
                 <div class="visual-block-time">${escapeHtml(block.timeRange)}</div>
                 <div class="resize-handle"></div>
             `;
 
+            const psb = vBlock.querySelector('.plan-start-btn'); // #117
+            if (psb) {
+                ['mousedown', 'touchstart', 'dblclick'].forEach(ev => psb.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
+                psb.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); startPlannedBlock(dateKey, index); });
+            }
             // Resize handle
             const handle = vBlock.querySelector('.resize-handle');
             handle.addEventListener('mousedown', (e) => {
@@ -3527,6 +3883,9 @@ function updateTodayNowLine() {
 function renderVisualMatrix() {
     const matrixGrid = document.getElementById('matrix-grid');
     if (!matrixGrid) return;
+    applyPlannerWidth(); // #115
+    updatePlannerChronoBtn(); // #125
+    if (renderPlannerAltView()) return; // #113 Month / Year view
 
     matrixGrid.innerHTML = '';
 
@@ -3549,6 +3908,7 @@ function renderVisualMatrix() {
             ? `${saturday.getDate()}`
             : `${monthNamesShort[saturday.getMonth()]} ${saturday.getDate()}`;
         weekNavLabel.innerText = `${startLabel} – ${endLabel}, ${saturday.getFullYear()}`;
+        weekNavLabel.insertAdjacentHTML('beforeend', `<span class="wk-of">${weekOfMonthLabel(selDate)}</span>`); // #118
     }
 
     // Corner Header
@@ -3667,6 +4027,251 @@ function buildDaySummaryEl(dateKey) {
     }).join('');
     el.innerHTML = `<div class="mx-sum-pills">${pills}</div><div class="mx-sum-total">${fmtSumHours(total)}</div>`;
     return el;
+}
+
+// #113 Big calendar Week / Month / Year views (Beta look B).
+// Same calendar, three zoom levels. Month: every day with its total and
+// its top categories. Year: 12 small months, each day shaded by hours.
+// Click a day to open its week. Remembered in localStorage.
+// #118 "3rd week of December" / "3ª semana de diciembre"
+function weekOfMonthLabel(d, short) {
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const n = Math.ceil((d.getDate() + new Date(d.getFullYear(), d.getMonth(), 1).getDay()) / 7);
+    const MN = es ? ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre']
+                  : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const ord = es ? `${n}ª` : n + (['th','st','nd','rd'][n] || 'th');
+    if (short) return es ? `${ord} semana` : `${ord} week`;
+    return es ? `${ord} semana de ${MN[d.getMonth()]}` : `${ord} week of ${MN[d.getMonth()]}`;
+}
+// #125 Live chronometer from the big calendar header (look B): start one
+// right now with a category, then pause / finish it from the same button.
+function plannerChronoElapsed() {
+    if (!activeLiveTimerRef) return null;
+    const b = timeData[activeLiveTimerRef.dateKey] && timeData[activeLiveTimerRef.dateKey][activeLiveTimerRef.index];
+    if (!b || !b.liveTimer || b.liveTimer.finished) return null;
+    return { b, ms: (b.liveTimer.accumulatedMs || 0) + (b.liveTimer.runningSince ? Date.now() - b.liveTimer.runningSince : 0), running: !!b.liveTimer.runningSince };
+}
+function updatePlannerChronoBtn() {
+    const btn = document.getElementById('planner-chrono-btn');
+    if (!btn) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const st = plannerChronoElapsed();
+    const esc = v => String(v || '').replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    if (!st) { btn.classList.remove('on', 'paused'); btn.innerHTML = `<span class="pcb-play">▶</span>${es ? 'Cronómetro' : 'Chronometer'}`; return; }
+    btn.classList.add('on'); btn.classList.toggle('paused', !st.running);
+    btn.innerHTML = `<span class="pcb-dot"></span><span class="pcb-cat">${esc(st.b.category)}</span><span class="pcb-time">${timeToString(st.ms).slice(0, 8)}</span>`;
+}
+function closePlannerChronoPop() { const pop = document.getElementById('planner-chrono-pop'); if (pop) pop.style.display = 'none'; }
+function togglePlannerChronoPop() {
+    const pop = document.getElementById('planner-chrono-pop');
+    if (!pop) return;
+    if (pop.style.display !== 'none') { closePlannerChronoPop(); return; }
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const st = plannerChronoElapsed();
+    if (!st) {
+        pop.innerHTML = `<div class="pcp-title">${es ? 'Empezar ahora' : 'Start now'}</div>
+            <input type="text" id="pcp-cat" placeholder="${es ? 'Categoría' : 'Category'}" autocomplete="off">
+            <input type="text" id="pcp-desc" placeholder="${es ? 'Descripción (opcional)' : 'Description (optional)'}" autocomplete="off">
+            <button type="button" class="pcp-start" onclick="startPlannerChrono()">▶ ${es ? 'Empezar' : 'Start'}</button>`;
+        pop.style.display = '';
+        const cat = pop.querySelector('#pcp-cat'); cat.focus();
+        pop.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') startPlannerChrono(); if (e.key === 'Escape') closePlannerChronoPop(); }));
+    } else {
+        pop.innerHTML = `<div class="pcp-title">${es ? 'En curso' : 'Running'}: ${String(st.b.category || '').replace(/[&<>"]/g, '')}</div>
+            <div class="pcp-row"><button type="button" class="pcp-sec" onclick="pauseResumeLiveTimer(); closePlannerChronoPop(); updatePlannerChronoBtn();">${st.running ? (es ? '⏸ Pausar' : '⏸ Pause') : (es ? '▶ Seguir' : '▶ Resume')}</button>
+            <button type="button" class="pcp-start" onclick="finishLiveTimer(); closePlannerChronoPop(); updatePlannerChronoBtn();">✓ ${es ? 'Terminar' : 'Finish'}</button></div>`;
+        pop.style.display = '';
+    }
+}
+function startPlannerChrono() {
+    const cat = (document.getElementById('pcp-cat') || {}).value || '';
+    const desc = (document.getElementById('pcp-desc') || {}).value || '';
+    const now = new Date();
+    if (beginLiveTimer(formatDateKey(now), now.getHours(), now.getMinutes(), cat.trim() || 'General', desc.trim())) closePlannerChronoPop();
+    updatePlannerChronoBtn();
+}
+document.addEventListener('click', e => { if (!e.target.closest('#planner-chrono-wrap')) closePlannerChronoPop(); });
+setInterval(() => { if (activeLiveTimerRef) updatePlannerChronoBtn(); }, 1000);
+
+function plannerViewMode() {
+    if (!document.documentElement.classList.contains('beta-rail')) return 'week';
+    try { const v = localStorage.getItem('nabuPlannerView'); return v === 'month' || v === 'year' ? v : 'week'; } catch (_) { return 'week'; }
+}
+function setPlannerView(v) {
+    try { localStorage.setItem('nabuPlannerView', v); } catch (_) {}
+    renderVisualMatrix();
+}
+// #115 Compact / Wide big calendar (look B). Compact = the old, narrower
+// size: the whole week sits together like a planner page.
+function plannerWidthMode() { try { return localStorage.getItem('nabuPlannerWidth') === 'compact' ? 'compact' : 'wide'; } catch (_) { return 'wide'; } }
+function applyPlannerWidth() {
+    const compact = plannerWidthMode() === 'compact';
+    document.documentElement.classList.toggle('planner-compact', compact);
+    const b = document.getElementById('planner-width-btn');
+    if (!b) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const ic = compact
+        ? '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3"/></svg>'
+        : '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>';
+    b.innerHTML = ic + `<span>${compact ? (es ? 'Compacto' : 'Compact') : (es ? 'Ancho' : 'Wide')}</span>`;
+    b.title = compact ? (es ? 'Calendario compacto · clic para ancho' : 'Compact calendar · click for wide') : (es ? 'Calendario ancho · clic para compacto' : 'Wide calendar · click for compact');
+}
+function togglePlannerWidth() {
+    try { localStorage.setItem('nabuPlannerWidth', plannerWidthMode() === 'compact' ? 'wide' : 'compact'); } catch (_) {}
+    applyPlannerWidth();
+    window.dispatchEvent(new Event('resize'));
+}
+function openPlannerWeekOf(dateKey) {
+    selectedDateStr = dateKey;
+    const p = dateKey.split('-');
+    currentDate = new Date(p[0], p[1] - 1, p[2]);
+    try { localStorage.setItem('nabuPlannerView', 'week'); } catch (_) {}
+    refreshApp();
+}
+function openPlannerMonthOf(dateKey) {
+    selectedDateStr = dateKey;
+    const p = dateKey.split('-');
+    currentDate = new Date(p[0], p[1] - 1, p[2]);
+    try { localStorage.setItem('nabuPlannerView', 'month'); } catch (_) {}
+    refreshApp();
+}
+function plannerDayHours(key) {
+    return (timeData[key] || []).reduce((s, b) => (b.type || 'actual') === 'actual' ? s + daySumHours(b) : s, 0);
+}
+function renderPlannerAltView() {
+    const mode = plannerViewMode();
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const alt = document.getElementById('planner-alt-view');
+    const cont = document.querySelector('.visual-matrix-container');
+    const bar = document.querySelector('.calendar-week-nav-bar');
+    const sw = document.getElementById('planner-view-switch');
+    if (sw) {
+        const L = es ? { week: 'Semana', month: 'Mes', year: 'Año' } : { week: 'Week', month: 'Month', year: 'Year' };
+        sw.querySelectorAll('button').forEach(b => { b.textContent = L[b.dataset.v]; b.classList.toggle('active', b.dataset.v === mode); });
+    }
+    if (bar) { bar.classList.toggle('pv-alt', mode !== 'week'); }
+    const prev = document.getElementById('planner-prev-btn'), next = document.getElementById('planner-next-btn');
+    const unit = mode === 'month' ? (es ? 'Mes' : 'Month') : mode === 'year' ? (es ? 'Año' : 'Year') : (es ? 'Semana' : 'Week');
+    if (prev) { prev.textContent = '◀ ' + unit; prev.title = (es ? 'Anterior' : 'Previous') + ' (←)'; }
+    if (next) { next.textContent = unit + ' ▶'; next.title = (es ? 'Siguiente' : 'Next') + ' (→)'; }
+    if (mode === 'week') {
+        if (alt) { alt.style.display = 'none'; alt.innerHTML = ''; }
+        if (cont) cont.style.display = '';
+        return false;
+    }
+    if (!alt) return false;
+    if (cont) cont.style.display = 'none';
+    alt.style.display = '';
+    const p = selectedDateStr.split('-');
+    const year = Number(p[0]), month = Number(p[1]) - 1;
+    const todayKey = formatDateKey(new Date());
+    const MN = es ? ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre']
+                  : ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const DN = es ? ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'] : ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const label = document.getElementById('week-nav-label');
+    alt.innerHTML = '';
+    alt.className = 'planner-alt-view pv-' + mode;
+
+    if (mode === 'month') {
+        if (label) label.innerText = `${MN[month]} ${year}`;
+        const first = new Date(year, month, 1);
+        const dim = new Date(year, month + 1, 0).getDate();
+        const weeks = Math.ceil((first.getDay() + dim) / 7);
+        const start = new Date(year, month, 1 - first.getDay());
+        const grid = document.createElement('div');
+        grid.className = 'pm-grid';
+        grid.innerHTML = DN.map(d => `<div class="pm-head">${d}</div>`).join('') + `<div class="pm-head pm-head-week">${es ? 'Semana' : 'Week'}</div>`;
+        const monthKeys = [];
+        for (let w = 0; w < weeks; w++) {
+            let weekSum = 0;
+            for (let i = 0; i < 7; i++) {
+                const d = new Date(start); d.setDate(start.getDate() + w * 7 + i);
+                const key = formatDateKey(d);
+                const inMonth = d.getMonth() === month;
+                if (inMonth) monthKeys.push(key);
+                // #114 done (filled) + planned (dashed) per category
+                const totals = {}, plans = {};
+                (timeData[key] || []).forEach(b => {
+                    const h = daySumHours(b); if (h < 1 / 60) return;
+                    const c = b.category || 'General', k = c.toLowerCase();
+                    const bag = (b.type || 'actual') === 'actual' ? totals : plans;
+                    (bag[k] = bag[k] || { c, h: 0 }).h += h;
+                });
+                const rows = Object.values(totals).sort((a, b) => b.h - a.h);
+                const prow = Object.values(plans).sort((a, b) => b.h - a.h);
+                const total = rows.reduce((s, r) => s + r.h, 0);
+                const ptotal = prow.reduce((s, r) => s + r.h, 0);
+                weekSum += total;
+                const all = rows.map(r => ({ ...r, plan: false })).concat(prow.map(r => ({ ...r, plan: true })));
+                const show = all.slice(0, 3);
+                const cell = document.createElement('div');
+                cell.className = 'pm-cell' + (inMonth ? '' : ' pm-out') + (key === todayKey ? ' pm-today' : '') + (key === selectedDateStr ? ' pm-sel' : '');
+                cell.dataset.key = key;
+                cell.title = es ? 'Abrir esta semana' : 'Open this week';
+                const topTotal = total ? `<span class="pm-total">${fmtSumHours(total)}</span>` : ptotal ? `<span class="pm-total pm-total-plan" title="${es ? 'Planeado' : 'Planned'}">${fmtSumHours(ptotal)}</span>` : '';
+                cell.innerHTML = `<div class="pm-top"><span class="pm-num">${d.getDate()}</span>${topTotal}</div>`
+                    + `<div class="pm-cats">${show.map(r => { const col = getCategoryColor(r.c); return `<div class="pm-cat${r.plan ? ' pm-plan' : ''}" style="--pc:${col}" title="${esc(r.c)} · ${fmtSumHours(r.h)}${r.plan ? (es ? ' · planeado' : ' · planned') : ''}"><span class="pm-sq"></span><span class="pm-cat-name">${esc(r.c)}</span><span class="pm-cat-h">${fmtSumHours(r.h)}</span></div>`; }).join('')}${all.length > 3 ? `<div class="pm-more">+${all.length - 3} ${es ? 'más' : 'more'}</div>` : ''}</div>`;
+                cell.addEventListener('click', () => openPlannerWeekOf(key));
+                grid.appendChild(cell);
+            }
+            const wk = document.createElement('div');
+            wk.className = 'pm-week-total';
+            const ref = new Date(start); ref.setDate(start.getDate() + w * 7); if (ref.getMonth() !== month) ref.setTime(new Date(year, month, 1).getTime());
+            wk.innerHTML = `<span class="pm-wk-label">${weekOfMonthLabel(ref, true)}</span><span class="pm-wk-sum">${weekSum ? fmtSumHours(weekSum) : '–'}</span>`;
+            grid.appendChild(wk);
+        }
+        alt.appendChild(grid);
+        alt.insertAdjacentHTML('beforeend', `<div class="py-legend pm-legend"><span class="pm-cat pm-key" style="--pc:var(--ink-3, #888)"><span class="pm-sq"></span><span class="pm-cat-name">${es ? 'Hecho' : 'Done'}</span></span><span class="pm-cat pm-plan pm-key" style="--pc:var(--ink-3, #888)"><span class="pm-sq"></span><span class="pm-cat-name">${es ? 'Planeado' : 'Planned'}</span></span></div>`);
+        const sum = buildDaySummaryEl(monthKeys);
+        sum.classList.add('mx-sum-week', 'pv-sum');
+        sum.insertAdjacentHTML('afterbegin', `<div class="mx-sum-week-label">${es ? 'Total del mes' : 'Month total'}</div>`);
+        alt.appendChild(sum);
+        return true;
+    }
+
+    // Year view
+    if (label) label.innerText = String(year);
+    const yearKeys = [], hoursByKey = {}, plannedDays = new Set();
+    let maxH = 0;
+    for (let d = new Date(year, 0, 1); d.getFullYear() === year; d.setDate(d.getDate() + 1)) {
+        const k = formatDateKey(d); yearKeys.push(k);
+        const h = plannerDayHours(k); hoursByKey[k] = h; if (h > maxH) maxH = h;
+        if (h < 1 / 60 && (timeData[k] || []).some(b => b.type === 'projected')) plannedDays.add(k);
+    }
+    const level = h => h < 1 / 60 ? 0 : maxH <= 0 ? 0 : Math.min(4, Math.max(1, Math.ceil((h / maxH) * 4)));
+    const ini = es ? ['D','L','M','X','J','V','S'] : ['S','M','T','W','T','F','S'];
+    const wrap = document.createElement('div');
+    wrap.className = 'py-grid';
+    for (let m = 0; m < 12; m++) {
+        const first = new Date(year, m, 1), dim = new Date(year, m + 1, 0).getDate();
+        let mSum = 0;
+        let cells = '';
+        for (let i = 0; i < first.getDay(); i++) cells += '<span class="py-day py-blank"></span>';
+        for (let dd = 1; dd <= dim; dd++) {
+            const k = formatDateKey(new Date(year, m, dd));
+            const h = hoursByKey[k] || 0; mSum += h;
+            cells += `<span class="py-day py-l${level(h)}${k === todayKey ? ' py-today' : ''}${plannedDays.has(k) ? ' py-plan' : ''}" data-key="${k}" title="${MN[m].slice(0, 3)} ${dd} · ${h >= 1 / 60 ? fmtSumHours(h) : plannedDays.has(k) ? (es ? 'planeado' : 'planned') : (es ? 'sin horas' : 'no time')}">${dd}</span>`;
+        }
+        const box = document.createElement('div');
+        box.className = 'py-month' + (m === month ? ' py-cur' : '');
+        box.innerHTML = `<div class="py-mhead"><button type="button" class="py-mname" data-m="${m}" title="${es ? 'Abrir mes' : 'Open month'}">${MN[m]}</button><span class="py-msum">${mSum >= 1 / 60 ? fmtSumHours(mSum) : ''}</span></div>`
+            + `<div class="py-days">${ini.map(x => `<span class="py-dow">${x}</span>`).join('')}${cells}</div>`;
+        wrap.appendChild(box);
+    }
+    wrap.addEventListener('click', e => {
+        const day = e.target.closest('.py-day[data-key]');
+        if (day) return openPlannerWeekOf(day.dataset.key);
+        const mn = e.target.closest('.py-mname');
+        if (mn) openPlannerMonthOf(formatDateKey(new Date(year, Number(mn.dataset.m), 1)));
+    });
+    alt.appendChild(wrap);
+    alt.insertAdjacentHTML('beforeend', `<div class="py-legend"><span>${es ? 'Menos' : 'Less'}</span>${[0,1,2,3,4].map(l => `<span class="py-day py-l${l}"></span>`).join('')}<span>${es ? 'Más' : 'More'}</span></div>`);
+    const sum = buildDaySummaryEl(yearKeys);
+    sum.classList.add('mx-sum-week', 'pv-sum');
+    sum.insertAdjacentHTML('afterbegin', `<div class="mx-sum-week-label">${es ? 'Total del año' : 'Year total'}</div>`);
+    alt.appendChild(sum);
+    return true;
 }
 
 // --- KEYBOARD LISTENER FOR DELETE / SUPR KEY / COPY / PASTE ---
@@ -3849,7 +4454,9 @@ function openBlockContextMenu(e, dateKey, index, category, currentType) {
     if (remText) {
         const blk = timeData[dateKey] && timeData[dateKey][index];
         const r = blk && blk.remind;
-        remText.innerText = (r === undefined || r === null) ? 'Add reminder' : `Reminder: ${r ? r + ' min before' : 'at start'}`;
+        remText.innerText = currentLang === 'es'
+            ? ((r === undefined || r === null) ? 'Agregar recordatorio' : `Recordatorio: ${r ? r + ' min antes' : 'al empezar'}`)
+            : ((r === undefined || r === null) ? 'Add reminder' : `Reminder: ${r ? r + ' min before' : 'at start'}`);
     }
 
     // #62 Offer the two types this activity isn't already
@@ -3871,6 +4478,26 @@ function openBlockContextMenu(e, dateKey, index, category, currentType) {
         btnB.querySelector('.ctx-type-text').innerText = un ? (es ? 'Contar horas' : 'Count hours') : (es ? 'No contar horas' : "Don't count hours");
     }
 
+    // #117 planned block: show how it went + "Start this now" (today only)
+    const ctxStart = document.getElementById('context-start-plan');
+    const ctxInfo = document.getElementById('context-plan-info');
+    if (ctxStart) ctxStart.style.display = (cur === 'projected' && dateKey === formatDateKey(new Date()) && !isUntimed(blkNow)) ? '' : 'none';
+    if (ctxStart) ctxStart.querySelector('.ctx-start-text').innerText = es ? 'Empezar ahora' : 'Start this now';
+    if (ctxInfo) {
+        let txt = '';
+        if (cur === 'projected' && blkNow) {
+            const acts = planLinksForDay(dateKey).plans.get(index);
+            const rep = acts && acts.length ? planReport(blkNow, acts) : null;
+            if (rep) txt = planReportText(rep);
+        }
+        ctxInfo.textContent = '';
+        ctxInfo.style.display = 'none'; // #126 no plan text in the menu (keeps it short)
+    }
+
+    if (btnA) btnA.dataset.ico = cur === 'projected' ? 'done' : 'plan';
+    if (btnB) btnB.dataset.ico = 'clock';
+    decorateBlockContextMenu(); // #118
+
     menu.style.display = 'block';
 
     // #62 Always fully on screen: measure the real menu size and keep it
@@ -3888,6 +4515,222 @@ function openBlockContextMenu(e, dateKey, index, category, currentType) {
     content.style.top = `${Math.max(margin, top)}px`;
 }
 
+// #117 Planned vs done -------------------------------------------------
+// Start a planned block and the real activity grows inside it. Nabu then
+// measures how much of the plan you did and what changed (late start,
+// early end...). Actual blocks also count for a plan when they're the
+// same category and overlap its time, so activities logged by hand work too.
+function blockMinutes(b) {
+    if (!b) return null;
+    if (b.liveTimer && !b.liveTimer.finished) {
+        const s = b.liveTimer.startHour * 60 + b.liveTimer.startMin;
+        const el = ((b.liveTimer.accumulatedMs || 0) + (b.liveTimer.runningSince ? Date.now() - b.liveTimer.runningSince : 0)) / 60000;
+        return [s, s + Math.max(el, 1)];
+    }
+    if (!b.timeRange) return null;
+    const r = b.timeRange.split(' to ');
+    if (r.length !== 2) return null;
+    const [sh, sm] = r[0].split(':').map(Number), [eh, em] = r[1].split(':').map(Number);
+    if ([sh, sm, eh, em].some(Number.isNaN)) return null;
+    const s = sh * 60 + sm, e = eh * 60 + em;
+    return e > s ? [s, e] : null;
+}
+function planLinksForDay(dateKey) {
+    const blocks = timeData[dateKey] || [];
+    const res = { plans: new Map(), linked: new Set() };
+    const plans = [];
+    blocks.forEach((b, i) => { if (b && b.type === 'projected' && !isUntimed(b)) { const t = blockMinutes(b); if (t) plans.push({ b, i, t }); } });
+    if (!plans.length) return res;
+    blocks.forEach((b, i) => {
+        if (!b || (b.type || 'actual') !== 'actual') return;
+        const t = blockMinutes(b); if (!t) return;
+        let p = b.planId ? plans.find(x => x.b.id && x.b.id === b.planId) : null;
+        if (!p) {
+            const cat = (b.category || 'General').toLowerCase();
+            p = plans.find(x => (x.b.category || 'General').toLowerCase() === cat && t[0] < x.t[1] && t[1] > x.t[0]);
+        }
+        if (!p) return;
+        if (!res.plans.has(p.i)) res.plans.set(p.i, []);
+        res.plans.get(p.i).push(b);
+        res.linked.add(i);
+    });
+    return res;
+}
+function planReport(plan, acts) {
+    const pt = blockMinutes(plan); if (!pt) return null;
+    const ts = acts.map(blockMinutes).filter(Boolean); if (!ts.length) return null;
+    const planMin = pt[1] - pt[0];
+    const doneMin = acts.reduce((s, b) => s + daySumHours(b) * 60, 0);
+    const first = Math.min(...ts.map(t => t[0])), last = Math.max(...ts.map(t => t[1]));
+    const running = acts.some(b => b.liveTimer && !b.liveTimer.finished);
+    return { planMin, doneMin, pct: Math.round(doneMin / planMin * 100), startDiff: Math.round(first - pt[0]), endDiff: Math.round(last - pt[1]), first, last, ps: pt[0], pe: pt[1], running };
+}
+function planReportText(r) {
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const hm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(Math.round(m % 60)).padStart(2, '0')}`;
+    const dur = m => fmtSumHours(Math.abs(m) / 60);
+    const parts = [];
+    parts.push(`${es ? 'Planeado' : 'Planned'} ${hm(r.ps)}–${hm(r.pe)} · ${es ? 'Hecho' : 'Did'} ${hm(r.first)}–${r.running ? (es ? 'ahora' : 'now') : hm(r.last)} (${fmtSumHours(r.doneMin / 60)})`);
+    parts.push(`${r.pct}% ${es ? 'del plan' : 'of the plan'}`);
+    if (Math.abs(r.startDiff) <= 5) parts.push(es ? 'empezaste a tiempo' : 'started on time');
+    else parts.push(r.startDiff > 0 ? (es ? `empezaste ${dur(r.startDiff)} tarde` : `started ${dur(r.startDiff)} late`) : (es ? `empezaste ${dur(r.startDiff)} antes` : `started ${dur(r.startDiff)} early`));
+    if (!r.running && Math.abs(r.endDiff) > 5) parts.push(r.endDiff < 0 ? (es ? `terminaste ${dur(r.endDiff)} antes` : `ended ${dur(r.endDiff)} early`) : (es ? `terminaste ${dur(r.endDiff)} después` : `ended ${dur(r.endDiff)} late`));
+    if (r.pct > 100) parts.push(es ? 'hiciste más de lo planeado' : 'did more than planned');
+    return parts.join(' · ');
+}
+// #128 Short reward when you finish a plan you kept: the block glows and a
+// few sparks fly out (about 1 second, once - nothing moves the page).
+function celebrateIfPlanKept(planId) {
+    let found = null;
+    Object.keys(timeData).some(k => (timeData[k] || []).some((b, i) => { if (b && b.id === planId && b.type === 'projected') { found = { k, b }; return true; } return false; }));
+    if (!found) return;
+    const acts = planLinksForDay(found.k).plans.get(timeData[found.k].indexOf(found.b)) || [];
+    const r = acts.length ? planReport(found.b, acts) : null;
+    if (!r || r.pct < 90) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    setTimeout(() => {
+        showSaveToast(es ? '✓ ¡Plan cumplido!' : '✓ Plan kept!', false);
+        setTimeout(() => showSaveToast('', false), 2500);
+        document.querySelectorAll(`.visual-block[data-plan-id="${CSS.escape(planId)}"]`).forEach(el => {
+            const rc = el.getBoundingClientRect();
+            if (!rc.width || rc.bottom < 0 || rc.top > window.innerHeight) return;
+            el.classList.add('plan-celebrate');
+            setTimeout(() => el.classList.remove('plan-celebrate'), 1400);
+            const cx = rc.left + rc.width / 2, cy = rc.top + Math.min(rc.height / 2, 60);
+            const cols = ['#E3B341', '#F5D27A', '#ffffff', '#C9962B'];
+            for (let n = 0; n < 14; n++) {
+                const sp = document.createElement('span');
+                sp.className = 'plan-spark';
+                const ang = (n / 14) * Math.PI * 2, dist = 40 + Math.random() * 40;
+                sp.style.left = cx + 'px'; sp.style.top = cy + 'px';
+                sp.style.background = cols[n % cols.length];
+                sp.style.setProperty('--dx', Math.cos(ang) * dist + 'px');
+                sp.style.setProperty('--dy', Math.sin(ang) * dist + 'px');
+                document.body.appendChild(sp);
+                setTimeout(() => sp.remove(), 950);
+            }
+        });
+    }, 120);
+}
+function startPlannedBlock(dateKey, index) {
+    const plan = timeData[dateKey] && timeData[dateKey][index];
+    if (!plan || plan.type !== 'projected') return;
+    if (dateKey !== formatDateKey(new Date())) return;
+    if (!plan.id) plan.id = 'pl_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    const now = new Date();
+    beginLiveTimer(dateKey, now.getHours(), now.getMinutes(), plan.category, plan.name || '', plan.id);
+}
+function startContextPlan() {
+    if (!contextBlockInfo) return;
+    const { dateKey, index } = contextBlockInfo;
+    closeBlockContextMenu();
+    startPlannedBlock(dateKey, index);
+}
+
+// "Plan vs done" card in Stats: last 30 days of plans whose time has passed.
+function renderPlanVsDone() {
+    const box = document.getElementById('plan-vs-done');
+    if (!box) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const days = typeof planVsDoneRange !== 'undefined' ? planVsDoneRange : 30;
+    const now = new Date(), todayKey = formatDateKey(now), nowMin = now.getHours() * 60 + now.getMinutes();
+    const cats = {};
+    let plans = 0, started = 0, planMin = 0, keptMin = 0, delaySum = 0;
+    for (let i = 0; i < days; i++) {
+        const d = new Date(now); d.setDate(now.getDate() - i);
+        const key = formatDateKey(d);
+        const blocks = timeData[key]; if (!blocks) continue;
+        const links = planLinksForDay(key);
+        blocks.forEach((b, idx) => {
+            if (!b || b.type !== 'projected' || isUntimed(b)) return;
+            const t = blockMinutes(b); if (!t) return;
+            if (key === todayKey && t[1] > nowMin) return; // not over yet
+            const acts = links.plans.get(idx) || [];
+            const rep = acts.length ? planReport(b, acts) : null;
+            const c = b.category || 'General', k = c.toLowerCase();
+            const g = cats[k] = cats[k] || { c, plans: 0, started: 0, planMin: 0, keptMin: 0, delay: 0 };
+            const pm = t[1] - t[0], kept = rep ? Math.min(rep.doneMin, pm) : 0;
+            plans++; g.plans++; planMin += pm; g.planMin += pm; keptMin += kept; g.keptMin += kept;
+            if (rep) { started++; g.started++; delaySum += rep.startDiff; g.delay += rep.startDiff; }
+        });
+    }
+    const L = es ? { title: 'Plan vs hecho', sub: `Últimos ${days} días`, none: 'Aún no hay planes terminados. Planea una actividad (🌫️) y pulsa ▶ cuando la empieces: aquí verás cuánto cumpliste.', kept: 'del tiempo planeado lo hiciste', started: 'planes empezados', late: 'empiezas en promedio', cat: 'Categoría', of: 'de' }
+                 : { title: 'Plan vs done', sub: `Last ${days} days`, none: 'No finished plans yet. Plan an activity (🌫️) and press ▶ when you start it: here you\'ll see how much you kept.', kept: 'of your planned time you actually did', started: 'plans started', late: 'you start, on average,', cat: 'Category', of: 'of' };
+    const late = m => Math.abs(m) <= 5 ? (es ? 'a tiempo' : 'on time') : (m > 0 ? `${fmtSumHours(m / 60)} ${es ? 'tarde' : 'late'}` : `${fmtSumHours(-m / 60)} ${es ? 'antes' : 'early'}`);
+    const esc = v => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const tt = document.querySelector('.pvd-title-text'); if (tt) tt.textContent = L.title;
+    if (!plans) { box.innerHTML = `<div class="pvd-empty">${L.none}</div>`; return; }
+    const pct = Math.round(keptMin / planMin * 100);
+    const rows = Object.values(cats).sort((a, b) => b.planMin - a.planMin);
+    // Patterns worth telling you about
+    const tips = [];
+    rows.forEach(g => {
+        if (g.started >= 2 && g.delay / g.started >= 15) tips.push(es ? `Sueles empezar <b>${esc(g.c)}</b> ${fmtSumHours(g.delay / g.started / 60)} tarde.` : `You usually start <b>${esc(g.c)}</b> ${fmtSumHours(g.delay / g.started / 60)} late.`);
+        if (g.plans >= 3 && g.started / g.plans <= 0.5) tips.push(es ? `Te saltas ${Math.round((1 - g.started / g.plans) * 100)}% de tus planes de <b>${esc(g.c)}</b>.` : `You skip ${Math.round((1 - g.started / g.plans) * 100)}% of your <b>${esc(g.c)}</b> plans.`);
+        if (g.plans >= 3 && g.keptMin / g.planMin >= 0.9) tips.push(es ? `Cumples casi siempre <b>${esc(g.c)}</b> (${Math.round(g.keptMin / g.planMin * 100)}%).` : `You almost always keep <b>${esc(g.c)}</b> (${Math.round(g.keptMin / g.planMin * 100)}%).`);
+    });
+    box.innerHTML = `
+        <div class="pvd-head">
+            <div class="pvd-big"><span class="pvd-pct">${pct}%</span><span class="pvd-big-l">${L.kept}</span></div>
+            <div class="pvd-stat"><b>${started} ${L.of} ${plans}</b><span>${L.started}</span></div>
+            ${started ? `<div class="pvd-stat"><b>${late(delaySum / started)}</b><span>${L.late.replace(/,$/, '')}</span></div>` : ''}
+        </div>
+        ${tips.length ? `<ul class="pvd-tips">${tips.slice(0, 4).map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        <div class="pvd-rows">${rows.map(g => { const gp = Math.round(g.keptMin / g.planMin * 100); const col = getCategoryColor(g.c); return `
+            <div class="pvd-row"><span class="pvd-name"><span class="pm-sq" style="--pc:${col}"></span>${esc(g.c)}</span>
+            <span class="pvd-meter"><span style="width:${Math.min(100, gp)}%;background:${col}"></span></span>
+            <span class="pvd-num">${gp}%</span><span class="pvd-meta">${g.started}/${g.plans}${g.started ? ' · ' + late(g.delay / g.started) : ''}</span></div>`; }).join('')}</div>
+        <div class="pvd-foot">${L.sub}</div>`;
+}
+
+// #118 Cleaner right-click menu: line icons, shortcuts on the right, Spanish
+const CTX_ICONS = {
+    start: '<path d="M7 5l12 7-12 7z"/>',
+    move: '<path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',
+    copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
+    cut: '<circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.6 7.6L20 18M8.6 16.4L20 6"/>',
+    bell: '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+    resize: '<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',
+    trash: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    done: '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+    plan: '<circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/>',
+    clock: '<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/>',
+    palette: '<path d="M12 3a9 9 0 1 0 0 18c1 0 1.5-.7 1.5-1.5S13 18 13 17a2 2 0 0 1 2-2h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/>'
+};
+function decorateBlockContextMenu() {
+    const menu = document.getElementById('block-context-menu'); if (!menu) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform || '');
+    const K = mac ? '⌘' : 'Ctrl+';
+    const map = [
+        ['startContextPlan', 'start', null, null],
+        ['moveContextBlock', 'move', es ? 'Mover' : 'Move', null],
+        ['copyContextBlock', 'copy', es ? 'Copiar' : 'Copy', K + 'C'],
+        ['cutContextBlock', 'cut', es ? 'Cortar' : 'Cut', K + 'X'],
+        ['openBlockReminderPicker', 'bell', null, null],
+        ['resizeContextBlock', 'resize', es ? 'Cambiar duración' : 'Resize', null],
+        ['deleteContextBlock', 'trash', es ? 'Eliminar' : 'Delete', es ? 'Supr' : 'Del'],
+        ['editContextBlock', 'edit', es ? 'Editar detalles' : 'Edit details', null]
+    ];
+    menu.querySelectorAll('.context-menu-item').forEach(btn => {
+        const oc = btn.getAttribute('onclick') || '';
+        const m = map.find(x => oc.startsWith(x[0]));
+        const ico = btn.dataset.ico || (m && m[1]);
+        if (!ico) return;
+        let sv = btn.querySelector('svg.ctx-svg');
+        if (!sv) { sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); sv.setAttribute('class', 'ctx-svg'); sv.setAttribute('viewBox', '0 0 24 24'); btn.insertBefore(sv, btn.firstChild); }
+        sv.innerHTML = CTX_ICONS[ico] || '';
+        if (m && m[2]) { const spans = [...btn.querySelectorAll(':scope > span')]; const txt = spans[1]; if (txt) txt.textContent = m[2]; }
+        let kb = btn.querySelector('.ctx-kbd');
+        if (m && m[3]) { if (!kb) { kb = document.createElement('span'); kb.className = 'ctx-kbd'; btn.appendChild(kb); } kb.textContent = m[3]; }
+        else if (kb) kb.remove();
+    });
+    const ph = menu.querySelector('.context-palette-header');
+    if (ph) { const sp = ph.querySelectorAll('span'); if (sp[1]) sp[1].textContent = es ? 'Color de la categoría' : 'Category color'; }
+    const def = menu.querySelector('.context-default-btn span:last-child');
+    if (def) def.textContent = es ? 'Color predeterminado' : 'Default color';
+}
 function setContextBlockType(type) {
     if (!contextBlockInfo || !type) return;
     const { dateKey, index } = contextBlockInfo;
@@ -4095,7 +4938,7 @@ function openQuickAddModal(dateKey, hour, clickEvent) {
     const deleteBtn = document.getElementById('modal-delete-btn');
     const chronoBtn = document.getElementById('modal-start-chronometer-btn');
     if (label) label.innerText = t('activity.addTitle');
-    if (submitBtn) { submitBtn.innerText = '+'; submitBtn.title = 'Add Time Block'; }
+    if (submitBtn) { submitBtn.innerText = '+'; submitBtn.title = 'Add Time Block'; submitBtn.dataset.label = currentLang === 'es' ? 'Agregar' : 'Add'; }
     if (deleteBtn) deleteBtn.style.display = 'none';
     if (chronoBtn) chronoBtn.style.display = activeLiveTimerRef ? 'none' : 'flex';
 
@@ -4144,7 +4987,7 @@ function openEditModal(dateKey, index, clickEvent) {
     const deleteBtn = document.getElementById('modal-delete-btn');
     const chronoBtn = document.getElementById('modal-start-chronometer-btn');
     if (label) label.innerText = t('activity.editTitle');
-    if (submitBtn) { submitBtn.innerText = '✓'; submitBtn.title = 'Save changes'; }
+    if (submitBtn) { submitBtn.innerText = '✓'; submitBtn.title = 'Save changes'; submitBtn.dataset.label = currentLang === 'es' ? 'Guardar' : 'Save'; }
     if (deleteBtn) deleteBtn.style.display = 'flex';
     if (chronoBtn) chronoBtn.style.display = 'none';
 
@@ -4207,7 +5050,7 @@ function openBacklogEditModal(backlogId, clickEvent) {
     const deleteBtn = document.getElementById('modal-delete-btn');
     const chronoBtn = document.getElementById('modal-start-chronometer-btn');
     if (label) label.innerText = t('activity.editBacklogTitle');
-    if (submitBtn) { submitBtn.innerText = '✓'; submitBtn.title = 'Save changes'; }
+    if (submitBtn) { submitBtn.innerText = '✓'; submitBtn.title = 'Save changes'; submitBtn.dataset.label = currentLang === 'es' ? 'Guardar' : 'Save'; }
     if (deleteBtn) deleteBtn.style.display = 'flex';
     if (chronoBtn) chronoBtn.style.display = 'none';
 
@@ -5684,6 +6527,7 @@ let notesNotebooks = [];
 let boardProjects = [];
 let activeBoardProject = localStorage.getItem('activeBoardProject') || '';
 let activeNotebookFilter = '';
+const NO_NOTEBOOK = '__none__'; // #111 the "No notebook" row: notes that aren't in any notebook
 let notesSearchQuery = '';
 // 'custom' keeps whatever order notes sit in notesData (drag to
 // reorder them there); 'alpha' sorts the visible list by title without
@@ -7073,10 +7917,13 @@ function purgeExpiredTrash() {
 }
 
 function purgeTrashItemMedia(t) {
+    // #107 a pasted copy can share the same file - only delete it if no note still uses it
+    const inUse = (p) => notesData.some(n => (n.blocks || []).some(b => b.storagePath === p));
+    const del = (p) => { if (p && !inUse(p)) deleteNoteMediaPath(p); };
     if (t.type === 'note' && t.data.blocks) {
-        t.data.blocks.forEach(b => { if (b.storagePath) deleteNoteMediaPath(b.storagePath); });
+        t.data.blocks.forEach(b => del(b.storagePath));
     } else if (t.type === 'block' && t.data.storagePath) {
-        deleteNoteMediaPath(t.data.storagePath);
+        del(t.data.storagePath);
     }
 }
 
@@ -7252,9 +8099,22 @@ document.addEventListener('keydown', (e) => {
         deleteSelectedBlocks();
     } else if (e.key === 'Escape') {
         clearBlockSelection();
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'x') {
+        e.preventDefault();
+        copySelectedNoteBlocks(true); // #107
+    } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'v' && noteBlocksClipboard) {
+        e.preventDefault();
+        noteBlocksPasteHandled = true; setTimeout(() => { noteBlocksPasteHandled = false; }, 300);
+        pasteNoteBlocks(); // #107
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
         const note = notesData.find(n => n.id === currentNoteId);
         if (!note) return;
+        if (selectedBlockIds.length > 1 || note.blocks.some(b => selectedBlockIds.includes(b.id) && b.type !== 'text' && b.type !== 'image')) {
+            e.preventDefault();
+            copySelectedNoteBlocks(false); // #107 text + photos + voice notes together
+            return;
+        }
+        rememberNoteBlocks(note, false);
         if (selectedBlockIds.length === 1) {
             const soleBlock = note.blocks.find(b => b.id === selectedBlockIds[0]);
             if (soleBlock && soleBlock.type === 'image') {
@@ -8602,7 +9462,7 @@ window.addEventListener('beforeunload', () => {
 // it, and focuses the title field - no category prompt, no confirm step.
 // You just start typing and it's saved a moment later.
 function createNote() {
-    const notebook = activeNotebookFilter || '';
+    const notebook = (activeNotebookFilter && activeNotebookFilter !== NO_NOTEBOOK) ? activeNotebookFilter : '';
     // Auto-title new notes inside a notebook as "Notebook N" (Coding 1,
     // Coding 2, ...) so notes in a group are pre-organized without typing
     // - still just a starting title, fully editable like any other.
@@ -8655,7 +9515,7 @@ function renderNotebookSelector() {
     }
 
     const delBtn = document.getElementById('notebook-del-menu-item');
-    if (delBtn) delBtn.style.display = activeNotebookFilter ? 'flex' : 'none';
+    if (delBtn) delBtn.style.display = (activeNotebookFilter && activeNotebookFilter !== NO_NOTEBOOK) ? 'flex' : 'none';
 }
 
 // The "Notebooks" trigger button + the panel it opens - a plain click
@@ -8726,7 +9586,7 @@ function submitNewNotebook() {
 // Deletes a notebook grouping itself (not the notes in it - they just lose
 // their notebook tag and fall back into "All Notes").
 async function deleteCurrentNotebook() {
-    if (!activeNotebookFilter) return;
+    if (!activeNotebookFilter || activeNotebookFilter === NO_NOTEBOOK) return;
     const ok = await showConfirmDialog(`Delete the notebook "${activeNotebookFilter}"? Notes inside it will stay, just ungrouped.`);
     if (!ok) return;
 
@@ -8769,7 +9629,7 @@ function renderNotesListLabel(count) {
     const listLabel = document.getElementById('notes-list-label');
     if (!listLabel) return;
     if (typeof count === 'number') listLabel.dataset.count = count;
-    const name = activeNotebookFilter ? t('notes.notesInLabel', { name: activeNotebookFilter }) : t('notes.allNotesOption');
+    const name = activeNotebookFilter === NO_NOTEBOOK ? noNotebookLabel() : activeNotebookFilter ? t('notes.notesInLabel', { name: activeNotebookFilter }) : t('notes.allNotesOption');
     const n = listLabel.dataset.count;
     listLabel.innerHTML = `<span class="notes-list-chevron">${notesListVisible ? '▾' : '▸'}</span> ${escapeHtml(name)}${n !== undefined ? ` <span class="notes-list-count">(${n})</span>` : ''}`;
     listLabel.classList.add('notes-list-label-toggle');
@@ -8841,11 +9701,12 @@ function renderNotebooksSidebar() {
     if (!wrap) return;
     // If the remembered notebook was deleted (or came from another
     // device), fall back to "All notes" instead of an empty list.
-    if (activeNotebookFilter && !notesNotebooks.includes(activeNotebookFilter)) {
+    if (activeNotebookFilter && activeNotebookFilter !== NO_NOTEBOOK && !notesNotebooks.includes(activeNotebookFilter)) {
         activeNotebookFilter = '';
         localStorage.setItem('activeNotebookFilter', '');
     }
-    const rows = [{ value: '', label: t('notes.allNotesOption'), count: notesData.length, color: null }]
+    const rows = [{ value: '', label: t('notes.allNotesOption'), count: notesData.length, color: null },
+                  { value: NO_NOTEBOOK, label: noNotebookLabel(), count: notesData.filter(n => !n.notebook).length, color: null }]
         .concat([...notesNotebooks].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true })).map((nb, i) => ({ // A-Z, numbered
             value: nb,
             label: `${i + 1}. ${nb}`,
@@ -8857,7 +9718,9 @@ function renderNotebooksSidebar() {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'notes-notebook-row' + (row.value === activeNotebookFilter ? ' active' : '');
-        const icon = row.value
+        const icon = row.value === NO_NOTEBOOK
+            ? `<span class="notes-notebook-dot notes-notebook-dot-none"></span>`
+            : row.value
             ? `<span class="notes-notebook-dot" style="background:${row.color};"></span>`
             : `<svg class="notes-notebook-all-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>`;
         btn.innerHTML = `${icon}<span class="notes-notebook-name">${escapeHtml(row.label)}</span><span class="notes-notebook-count">${row.count}</span>`;
@@ -8874,13 +9737,14 @@ function renderNotebooksSidebar() {
             btn.classList.remove('note-drop-target');
             const note = notesData.find(n => n.id === draggedNoteId);
             draggedNoteId = null;
-            if (!note || note.notebook === row.value) return;
-            note.notebook = row.value;
+            const target = row.value === NO_NOTEBOOK ? '' : row.value;
+            if (!note || (note.notebook || '') === target) return;
+            note.notebook = target;
             note.updatedAt = Date.now();
             saveNotesData();
             if (note.id === currentNoteId) {
                 const nbInput = document.getElementById('note-category-input');
-                if (nbInput) nbInput.value = row.value;
+                if (nbInput) nbInput.value = target;
             }
             renderNotesList();
         });
@@ -8918,7 +9782,9 @@ function renderNotesList() {
     document.getElementById('notes-sort-btn')?.classList.toggle('sorted-alpha', notesSortMode === 'alpha');
 
     let visibleNotes = notesData;
-    if (activeNotebookFilter) {
+    if (activeNotebookFilter === NO_NOTEBOOK) {
+        visibleNotes = visibleNotes.filter(n => !n.notebook);
+    } else if (activeNotebookFilter) {
         visibleNotes = visibleNotes.filter(n => n.notebook === activeNotebookFilter);
     }
     if (notesSearchQuery) {
@@ -8933,7 +9799,7 @@ function renderNotesList() {
     // Automatic order:
     //  - inside a notebook: by number/title (1, 2, 3 ... 10 - real number order)
     //  - All notes: most recently used first (opened or edited)
-    if (activeNotebookFilter) {
+    if (activeNotebookFilter && activeNotebookFilter !== NO_NOTEBOOK) {
         // #76 newest first: highest number at the top, the first one at the bottom
         visibleNotes = [...visibleNotes].sort((a, b) =>
             (b.title || 'Untitled note').localeCompare(a.title || 'Untitled note', undefined, { sensitivity: 'base', numeric: true })
@@ -8944,6 +9810,7 @@ function renderNotesList() {
         const used = (n) => Math.max(n.updatedAt || 0, opened[n.id] || 0);
         visibleNotes = [...visibleNotes].sort((a, b) => used(b) - used(a));
     }
+    notesLastVisible = visibleNotes; // #104 the cards view shows these same notes
     const lastOpenedId = (() => { try { return localStorage.getItem('lastOpenedNoteId'); } catch (_) { return null; } })();
     const openedMapForList = getNotesLastOpenedMap(); // #77
 
@@ -8990,6 +9857,8 @@ function renderNotesList() {
     visibleNotes.forEach(note => {
         const item = document.createElement('div');
         item.className = 'note-list-item';
+        const emptyNote = isNoteEmpty(note); // #108
+        if (emptyNote) item.classList.add('note-is-empty');
         if (note.id === currentNoteId) item.classList.add('active');
         if (note.id === lastOpenedId) item.classList.add('last-opened');
 
@@ -9031,6 +9900,7 @@ function renderNotesList() {
             <div class="note-list-item-title">${formatNoteListTitle(note.title)}</div>
             ${note.id === lastOpenedId ? `<div class="note-list-item-last-opened">${currentLang === 'es' ? 'Última abierta' : 'Last opened'}</div>` : ''}
             ${openedLabel ? `<div class="note-list-item-opened-at">👁 ${currentLang === 'es' ? 'Abierta' : 'Opened'} ${escapeHtml(openedLabel)}</div>` : ''}
+            ${emptyNote ? `<div class="note-empty-row"><span class="note-empty-tag">${currentLang === 'es' ? 'Vacía' : 'Empty'}</span><button type="button" class="note-empty-del" title="${currentLang === 'es' ? 'Mover a la papelera' : 'Move to Trash'}" onclick="event.stopPropagation(); deleteNoteFromGrid('${note.id}')">🗑 ${currentLang === 'es' ? 'Borrar' : 'Delete'}</button></div>` : ''}
             <div class="note-list-item-preview">${escapeHtml(getNotePreviewText(note))}</div>
             ${voiceBadge}
             ${photoBadge}
@@ -12719,7 +13589,10 @@ function dedupeOverlappingCopies() {
                 if (!b || !rb || (b.liveTimer && !b.liveTimer.finished)) continue;
                 const same = (a.category || '') === (b.category || '') && (a.name || '').trim() === (b.name || '').trim() && (a.type || 'actual') === (b.type || 'actual');
                 const overlap = ra[0] < rb[1] && rb[0] < ra[1];
-                if (same && overlap) drop.add(j);
+                // #124 only real copies of ONE activity: same id, or (no ids) the exact same time.
+                // Two different activities that just overlap are kept - you can stack them now.
+                const sameOne = (a.id && b.id) ? a.id === b.id : (ra[0] === rb[0] && ra[1] === rb[1]);
+                if (same && overlap && sameOne) drop.add(j);
             }
         }
         if (drop.size) { timeData[d] = arr.filter((_, i) => !drop.has(i)); changed = true; }
@@ -13489,7 +14362,7 @@ function noteFormat(cmd, arg) {
     const keepX = window.scrollX, keepY = window.scrollY;
     const scroller = (typeof findScrollParent === 'function') ? findScrollParent(ed) : null;
     const keepInner = scroller ? scroller.scrollTop : 0;
-    document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor');
+    document.execCommand('styleWithCSS', false, cmd === 'foreColor' || cmd === 'hiliteColor' || cmd === 'hiliteSet');
     if (cmd === 'heading') {
         const line = richCurrentLine(ed);
         document.execCommand('formatBlock', false, line && line.tagName === arg ? 'DIV' : arg);
@@ -13502,6 +14375,9 @@ function noteFormat(cmd, arg) {
         const cur = document.queryCommandValue('backColor');
         const on = cur && !/rgba\(0, 0, 0, 0\)|transparent/.test(cur) && cur !== 'rgb(255, 255, 255)';
         document.execCommand('hiliteColor', false, on ? 'transparent' : (arg || '#fff3a3'));
+    } else if (cmd === 'hiliteSet') { // #110 a chosen highlight color (or none)
+        document.execCommand('hiliteColor', false, arg || 'transparent');
+        if (arg) { try { localStorage.setItem('nabuHiliteColor', arg); } catch (_) {} updateHiliteButton(); }
     } else if (cmd === 'check') {
         richToggleChecklist(ed);
     } else if (cmd === 'clear') {
@@ -13516,6 +14392,7 @@ function noteFormat(cmd, arg) {
     if (window.scrollX !== keepX || window.scrollY !== keepY) window.scrollTo(keepX, keepY);
     updateRichToolbarState();
     closeNoteTextColors();
+    closeNoteHiliteColors();
 }
 
 // Checklist: puts a tick box at the start of the line (or removes it)
@@ -13696,6 +14573,7 @@ function applyBetaLook(id) {
     if (id === 'rail') { buildBetaRail(); betaRailGo(betaRailSection || (function(){ try { return localStorage.getItem('nabuBetaRailSection'); } catch (e) { return null; } })() || 'plan'); }
     else document.querySelectorAll('.beta-rail-hidden').forEach(el => el.classList.remove('beta-rail-hidden'));
     syncBetaTimerBar();
+    syncBetaMenuIcons();
     try { if (typeof refreshApp === 'function' && document.getElementById('matrix-grid')) refreshApp(); } catch (e) {}
     window.dispatchEvent(new Event('resize')); // let the calendar and charts re-measure
 }
@@ -13721,7 +14599,7 @@ var betaRailSection = null;
 var BETA_RAIL_ITEMS = [
     ['timer', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6"/></svg>', 'Timer'],
     ['plan', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>', 'Plan'],
-    ['log', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', 'Log'],
+    ['log', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg>', 'Summary'], // #121 was Log
     ['stats', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', 'Stats'],
     ['board', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>', 'Kanban'],
     ['notes', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>', 'Notes']
@@ -13800,3 +14678,351 @@ function updateDayTotalsToggles() {
     const td = document.getElementById('today-sum-toggle');
     if (td) { const on = dayTotalsOn('today'); td.textContent = on ? (es ? 'Ocultar totales' : 'Hide totals') : (es ? 'Mostrar totales del día' : 'Show day totals'); }
 }
+
+// #104 Notes "Cards" view: see many notes at once in the big white area,
+// each as a taller card with more of its text. Click one to open it.
+// Switch between List / Cards in the notes sidebar (computer only).
+var notesLastVisible = [];
+var notesGridOpen = false;
+function getNotesViewMode() { try { return localStorage.getItem('nabuNotesView') === 'cards' ? 'cards' : 'list'; } catch (_) { return 'list'; } }
+function notesCardsActive() { return getNotesViewMode() === 'cards' && !(typeof isMobileNavViewport === 'function' && isMobileNavViewport()); }
+function setNotesViewMode(mode) {
+    try { localStorage.setItem('nabuNotesView', mode); } catch (_) {}
+    notesGridOpen = mode === 'cards';
+    renderNotesGrid();
+}
+function showNotesGrid() { if (!notesCardsActive()) return; flushNoteSave(); notesGridOpen = true; renderNotesGrid(); }
+function openNoteFromGrid(id) { notesGridOpen = false; renderNotesGrid(); selectNote(id); }
+function noteCardText(note) {
+    ensureNoteBlocks(note);
+    return note.blocks.filter(b => b.type === 'text').map(b => (b.content || '').trim()).filter(Boolean).join('\n').slice(0, 900);
+}
+function renderNotesGrid() {
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const cards = notesCardsActive();
+    document.querySelectorAll('.notes-view-switch button').forEach(b => b.classList.toggle('on', b.dataset.v === (cards ? 'cards' : 'list')));
+    const allBtn = document.getElementById('notes-show-grid-btn');
+    if (allBtn) allBtn.style.display = cards ? '' : 'none';
+    const pane = document.querySelector('#notes-section .notes-editor-pane');
+    const grid = document.getElementById('notes-grid-view');
+    if (!pane || !grid) return;
+    const open = cards && notesGridOpen;
+    pane.classList.toggle('grid-open', open);
+    if (!open) { grid.querySelectorAll('audio').forEach(a => a.pause()); grid.innerHTML = ''; return; }
+    if (!notesGridForce && [...grid.querySelectorAll('audio')].some(a => !a.paused)) return; // never cut a voice note that's playing
+    notesGridForce = false;
+    // rebuilding must never move the page
+    const keepY = window.scrollY, keepH = grid.offsetHeight;
+    grid.style.minHeight = keepH + 'px';
+    const label = activeNotebookFilter === NO_NOTEBOOK ? noNotebookLabel() : (activeNotebookFilter || (es ? 'Todas las notas' : 'All notes'));
+    const fmt = ts => ts ? new Date(ts).toLocaleDateString(es ? 'es' : undefined, { month: 'short', day: 'numeric' }) : '';
+    const cardsHtml = notesLastVisible.map(note => {
+        const col = getNoteColor(note.notebook);
+        // #105 the card is painted with the page color chosen for the note
+        let paint = '';
+        if (note.color) {
+            paint = note.colorStrength === 'full'
+                ? `--ncbg:${note.color};--nct:${getReadableTextColor(note.color)};`
+                : `--ncbg:color-mix(in srgb, ${note.color} 22%, var(--card-bg));`;
+        }
+        const img = (note.blocks || []).find(b => b.type === 'image' && typeof b.imageData === 'string' && /^(data:|https?:|blob:)/.test(b.imageData));
+        const v = getNoteVoiceCount(note), ph = getNoteImageCount(note);
+        const vOpen = v && notesGridVoicesOpen.has(note.id);
+        const voiceBtn = v ? `<button type="button" class="note-card-voice-btn${vOpen ? ' on' : ''}" onclick="event.stopPropagation(); toggleCardVoices('${note.id}')">🎙️ ${v} <span class="nc-caret">▾</span></button>` : '';
+        const badges = [voiceBtn, ph ? `<span>📷 ${ph}</span>` : ''].filter(Boolean).join('<span class="nc-sep">·</span>');
+        let voicesHtml = '';
+        if (vOpen) {
+            assignVoiceNumbers(note);
+            voicesHtml = `<div class="note-card-voices" onclick="event.stopPropagation()">` + note.blocks.filter(b => b.type === 'audio').map((b, i) => {
+                const name = (b.memo || '').trim() || (b.label && b.label !== 'Voice note' ? b.label : `${es ? 'Nota de voz' : 'Voice note'} ${b.voiceNo || i + 1}`);
+                const src = b.audioData ? getAudioPlaybackUrl(b) : '';
+                return `<div class="ncv-row"><div class="ncv-name"><span>${escapeHtml(name)}</span>${b.duration ? `<span class="ncv-dur">${formatAudioDuration(b.duration)}</span>` : ''}</div>${src ? `<audio controls preload="none" src="${escapeHtml(src)}"></audio>` : `<div class="ncv-missing">${es ? 'Audio no disponible' : 'Audio not available'}</div>`}</div>`;
+            }).join('') + `</div>`;
+        }
+        const text = noteCardText(note);
+        const emptyNote = isNoteEmpty(note); // #108
+        return `<div class="note-card${note.color ? ' painted' : ''}${vOpen ? ' voices-open' : ''}${emptyNote ? ' note-is-empty' : ''}" style="--nc:${col};${paint}" onclick="openNoteFromGrid('${note.id}')">
+            <div class="note-card-title">${formatNoteListTitle(note.title)}</div>
+            <div class="note-card-meta">${note.notebook ? `<span class="note-card-nb" style="color:${getNoteColor(note.notebook)};border-color:${getNoteColor(note.notebook)}">${escapeHtml(note.notebook)}</span>` : ''}<span>${fmt(note.updatedAt || note.createdAt)}</span></div>
+            ${img ? `<div class="note-card-img"><img src="${escapeHtml(img.imageData)}" alt="" loading="lazy"></div>` : ''}
+            ${emptyNote ? `<div class="note-card-empty"><span>${es ? 'Nota vacía' : 'Empty note'}</span><button type="button" onclick="event.stopPropagation(); deleteNoteFromGrid('${note.id}')">🗑 ${es ? 'Borrar' : 'Delete'}</button></div>` : `<div class="note-card-text${img ? ' short' : ''}">${text ? escapeHtml(text) : `<span class="note-card-blank">${es ? 'Sin texto' : 'No text yet'}</span>`}</div>`}
+            ${badges ? `<div class="note-card-badges">${badges}</div>` : ''}
+            ${voicesHtml}
+            <button type="button" class="note-card-del" title="${es ? 'Mover a la papelera' : 'Move to Trash'}" onclick="event.stopPropagation(); deleteNoteFromGrid('${note.id}')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg></button>
+        </div>`;
+    }).join('');
+    grid.innerHTML = `<div class="notes-grid-head"><span>${escapeHtml(label)}</span><span class="notes-grid-count">${notesLastVisible.length}</span></div>`
+        + (notesLastVisible.length ? `<div class="notes-grid">${cardsHtml}</div>` : `<div class="notes-grid-empty">${notesSearchQuery ? (es ? 'Ninguna nota coincide.' : 'No notes match.') : (es ? 'No hay notas aquí.' : 'No notes here yet.')}</div>`);
+    setTimeout(() => { grid.style.minHeight = ''; }, 0);
+    if (window.scrollY !== keepY) window.scrollTo(0, keepY);
+}
+(function () {
+    const origList = renderNotesList;
+    renderNotesList = function () { const r = origList.apply(this, arguments); try { renderNotesGrid(); } catch (_) {} return r; };
+    const origSearch = handleNotesSearch;
+    handleNotesSearch = function () { if (notesCardsActive()) notesGridOpen = true; return origSearch.apply(this, arguments); };
+    const origNb = selectNotebookFilter;
+    selectNotebookFilter = function () { if (notesCardsActive()) notesGridOpen = true; return origNb.apply(this, arguments); };
+    const origCreate = createNote;
+    createNote = function () { notesGridOpen = false; try { renderNotesGrid(); } catch (_) {} return origCreate.apply(this, arguments); };
+    // picking a note in the sidebar list also leaves the cards
+    document.addEventListener('click', (e) => {
+        if (notesGridOpen && e.target.closest && e.target.closest('#notes-list .note-list-item') && !e.target.closest('.note-list-item-category')) {
+            notesGridOpen = false; renderNotesGrid();
+        }
+    }, true);
+    window.addEventListener('resize', () => { try { renderNotesGrid(); } catch (_) {} });
+    notesGridOpen = getNotesViewMode() === 'cards';
+})();
+
+// #106 cards: voice notes dropdown + delete
+var notesGridVoicesOpen = new Set();
+var notesGridForce = false;
+function toggleCardVoices(id) {
+    if (notesGridVoicesOpen.has(id)) notesGridVoicesOpen.delete(id); else notesGridVoicesOpen.add(id);
+    notesGridForce = true;
+    renderNotesGrid();
+}
+async function deleteNoteFromGrid(id) {
+    const note = notesData.find(n => n.id === id);
+    if (!note) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    const ok = await showConfirmDialog(es ? `¿Mover "${note.title || 'Nota sin título'}" a la papelera? Puedes recuperarla durante 30 días.` : `Move "${note.title || 'Untitled note'}" to Trash? You can restore it for 30 days.`);
+    if (!ok) return;
+    if (id === currentNoteId) stopNoteRecordingIfActive();
+    pushNotesUndoSnapshot();
+    if (note.blocks) note.blocks.forEach(b => { if (b.type === 'audio') releaseAudioObjectUrl(b.id); });
+    pushToTrash({ type: 'note', data: JSON.parse(JSON.stringify(note)), noteTitle: note.title || 'Untitled note' });
+    notesData = notesData.filter(n => n.id !== id);
+    notesGridVoicesOpen.delete(id);
+    saveNotesData();
+    if (id === currentNoteId) {
+        currentNoteId = null;
+        const editor = document.getElementById('notes-editor');
+        const emptyState = document.getElementById('notes-empty-state');
+        if (editor) editor.style.display = 'none';
+        if (emptyState) emptyState.style.display = 'flex';
+        applyNotePageColor(null);
+    }
+    notesGridForce = true;
+    renderNotesList();
+}
+
+// #107 Select text AND photos (and voice notes) together, then copy, cut
+// or paste them as one piece:
+//  - drag with the mouse from one block into another (like Word) to
+//    select every block in between, or Shift+click the ⋮⋮ grips;
+//  - Ctrl+C copies, Ctrl+X cuts (it goes to Trash too, so nothing is
+//    lost), Ctrl+V pastes them at the cursor - in this note or another.
+var noteBlocksClipboard = null;
+var noteBlocksPasteHandled = false;
+function noteBlocksPlainText(blocks) {
+    return blocks.map(b => b.type === 'text' ? (b.content || '') : b.type === 'image' ? '[photo]' : b.type === 'audio' ? '[voice note]' : b.type === 'divider' ? '----------' : '').join('\n\n');
+}
+function rememberNoteBlocks(note, cut) {
+    const blocks = note.blocks.filter(b => selectedBlockIds.includes(b.id));
+    if (!blocks.length) return null;
+    noteBlocksClipboard = { blocks: JSON.parse(JSON.stringify(blocks)), text: noteBlocksPlainText(blocks) };
+    return blocks;
+}
+function noteClipStatus(msg) { setVoiceStatus(msg); setTimeout(() => setVoiceStatus(''), 2200); }
+function copySelectedNoteBlocks(cut) {
+    const note = notesData.find(n => n.id === currentNoteId);
+    if (!note) return;
+    const blocks = rememberNoteBlocks(note, cut);
+    if (!blocks) return;
+    const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(noteBlocksClipboard.text).catch(() => {});
+    const n = blocks.length;
+    if (cut) {
+        pushNotesUndoSnapshot();
+        blocks.forEach(block => {
+            if (block.type === 'audio') releaseAudioObjectUrl(block.id);
+            pushToTrash({ type: 'block', data: JSON.parse(JSON.stringify(block)), noteId: note.id, noteTitle: note.title || 'Untitled note' });
+        });
+        note.blocks = note.blocks.filter(b => !selectedBlockIds.includes(b.id));
+        if (note.blocks.length === 0) note.blocks.push({ id: genBlockId(), type: 'text', content: '' });
+        selectedBlockIds = [];
+        renderNoteBlocks(note);
+        scheduleNoteSave(note);
+        renderNotesList();
+        noteClipStatus(es ? `Cortado (${n}) – pégalo con Ctrl+V` : `Cut ${n} item${n > 1 ? 's' : ''} – paste with Ctrl+V`);
+    } else {
+        noteClipStatus(es ? `Copiado (${n})` : `Copied ${n} item${n > 1 ? 's' : ''}`);
+    }
+}
+function pasteNoteBlocks() {
+    const note = notesData.find(n => n.id === currentNoteId);
+    if (!note || !noteBlocksClipboard) return;
+    ensureNoteBlocks(note);
+    pushNotesUndoSnapshot();
+    const copies = noteBlocksClipboard.blocks.map(b => {
+        const c = JSON.parse(JSON.stringify(b));
+        c.id = genBlockId();
+        if (c.type === 'audio') delete c.voiceNo; // gets its own number in this note
+        return c;
+    });
+    let insertAt;
+    const selIdx = note.blocks.map((b, i) => selectedBlockIds.includes(b.id) ? i : -1).filter(i => i >= 0);
+    if (selIdx.length) insertAt = Math.max(...selIdx) + 1;
+    else insertAt = splitFocusedTextBlockForInsert(note).insertAt;
+    note.blocks.splice(insertAt, 0, ...copies);
+    assignVoiceNumbers(note);
+    selectedBlockIds = copies.map(c => c.id);
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderNoteBlocks(note);
+    scheduleNoteSave(note);
+    renderNotesList();
+}
+// Ctrl+V while typing in a note: if the clipboard still holds what we
+// copied from the blocks, paste the real blocks (photos included)
+document.addEventListener('paste', (e) => {
+    if (!noteBlocksClipboard || !currentNoteId) return;
+    if (noteBlocksPasteHandled) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    const editor = document.getElementById('notes-editor');
+    if (!editor || editor.style.display === 'none' || !editor.contains(e.target)) return;
+    const cd = e.clipboardData || window.clipboardData;
+    const txt = cd ? cd.getData('text/plain') : '';
+    const norm = v => String(v || '').replace(/\r/g, '').trim();
+    if (!txt || norm(txt) !== norm(noteBlocksClipboard.text)) return; // something else was copied since
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    pasteNoteBlocks();
+}, true);
+
+// Drag-select across blocks
+(function () {
+    let startId = null, dragging = false, suppressClick = false;
+    const blockIdAt = (el) => { const w = el && el.closest && el.closest('#notes-editor [data-block-id]'); return w ? w.dataset.blockId : null; };
+    document.addEventListener('mousedown', (e) => {
+        startId = null; dragging = false;
+        if (e.button !== 0 || e.shiftKey) return;
+        const ed = document.getElementById('notes-editor');
+        if (!ed || !ed.contains(e.target)) return;
+        if (e.target.closest('.block-select-handle, button, audio, input, textarea, select, .note-block-actions, [class*="resize"]')) return;
+        startId = blockIdAt(e.target);
+    });
+    document.addEventListener('mousemove', (e) => {
+        if (!startId || !(e.buttons & 1)) return;
+        const curId = blockIdAt(document.elementFromPoint(e.clientX, e.clientY));
+        if (!curId || (curId === startId && !dragging)) return;
+        const note = notesData.find(n => n.id === currentNoteId);
+        if (!note) return;
+        const a = note.blocks.findIndex(b => b.id === startId), b2 = note.blocks.findIndex(b => b.id === curId);
+        if (a < 0 || b2 < 0) return;
+        if (!dragging) {
+            dragging = true;
+            document.body.classList.add('nb-drag-selecting');
+            if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+        }
+        const ids = note.blocks.slice(Math.min(a, b2), Math.max(a, b2) + 1).map(b => b.id);
+        selectedBlockIds = ids;
+        try { window.getSelection().removeAllRanges(); } catch (_) {}
+        document.querySelectorAll('#notes-editor .block-selected').forEach(el => el.classList.remove('block-selected'));
+        ids.forEach(id => document.querySelectorAll(`#notes-editor [data-block-id="${id}"]`).forEach(el => {
+            if (!el.parentElement || !el.parentElement.closest(`[data-block-id="${id}"]`)) el.classList.add('block-selected');
+        }));
+        e.preventDefault();
+    });
+    document.addEventListener('mouseup', () => {
+        if (dragging) {
+            suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+            document.body.classList.remove('nb-drag-selecting');
+            try { window.getSelection().removeAllRanges(); } catch (_) {}
+        }
+        startId = null; dragging = false;
+    });
+    // the click that ends a drag must not clear what was just selected
+    document.addEventListener('click', (e) => { if (suppressClick) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
+})();
+
+// #108 a note with nothing inside (no text, photo or voice note)
+function isNoteEmpty(note) {
+    ensureNoteBlocks(note);
+    return !note.blocks.some(b => b.type === 'image' || b.type === 'audio' || (b.type === 'text' && (b.content || '').trim()));
+}
+
+// #109 Look B: the Settings & more menu as a clean list with simple line
+// icons (no emoji tiles). Original icons come back when leaving look B.
+var BETA_MENU_SVG = {
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    refresh: '<path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/>',
+    flask: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+    download: '<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+    upload: '<path d="M12 21V9M7 14l5-5 5 5"/><path d="M5 3h14"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+    copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',
+    folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>',
+    note: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    dot: '<circle cx="12" cy="12" r="3"/>'
+};
+function betaMenuIconFor(btn) {
+    const t = ((btn.id || '') + ' ' + (btn.getAttribute('onclick') || '') + ' ' + (btn.title || '') + ' ' + btn.textContent).toLowerCase();
+    const rules = [['unlink', 'link'], ['upgrade|pro|plan|pric', 'star'], ['remind', 'bell'], ['shortcut', 'keyboard'], ['update|actualiz', 'refresh'], ['beta', 'flask'],
+        ['lang|idioma', 'globe'], ['duplicate|duplicar', 'copy'], ['copy|copiar', 'copy'], ['move the open note to another|notebook', 'folder'], ['trash|papelera|delete|borrar', 'trash'],
+        ['share|compart|whatsapp', 'share'], ['import', 'upload'], ['export|download|descarg', 'download'], ['note|nota', 'note']];
+    for (const [re, ic] of rules) if (new RegExp(re).test(t)) return ic;
+    return 'dot';
+}
+function syncBetaMenuIcons() {
+    const on = document.documentElement.classList.contains('beta-rail');
+    document.querySelectorAll('#header-actions .icon-badge').forEach(badge => {
+        if (on) {
+            if (badge.querySelector('svg') && !badge.dataset.betaOrig) return; // already a line icon
+            if (!badge.dataset.betaOrig) badge.dataset.betaOrig = badge.innerHTML;
+            const btn = badge.closest('.theme-toggle-btn') || badge.parentElement;
+            badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${BETA_MENU_SVG[betaMenuIconFor(btn)]}</svg>`;
+        } else if (badge.dataset.betaOrig) {
+            badge.innerHTML = badge.dataset.betaOrig;
+            delete badge.dataset.betaOrig;
+        }
+    });
+}
+setTimeout(() => { try { syncBetaMenuIcons(); } catch (_) {} }, 0);
+
+// #110 More highlight colors: the "ab" button uses the last color you
+// picked; the small ▾ next to it opens the full set.
+const NOTE_HILITE_COLORS = [
+    ['rgba(250, 204, 21, 0.45)', 'Yellow'], ['rgba(74, 222, 128, 0.40)', 'Green'], ['rgba(96, 165, 250, 0.40)', 'Blue'],
+    ['rgba(244, 114, 182, 0.40)', 'Pink'], ['rgba(251, 146, 60, 0.42)', 'Orange'], ['rgba(167, 139, 250, 0.42)', 'Purple'],
+    ['rgba(248, 113, 113, 0.42)', 'Red'], ['rgba(45, 212, 191, 0.40)', 'Teal'], ['rgba(156, 163, 175, 0.40)', 'Gray']
+];
+function currentHiliteColor() { try { return localStorage.getItem('nabuHiliteColor') || NOTE_HILITE_COLORS[0][0]; } catch (_) { return NOTE_HILITE_COLORS[0][0]; } }
+function updateHiliteButton() {
+    const btn = document.querySelector('#note-format-bar .nf-btn[data-fmt="hilite"]');
+    if (!btn) return;
+    btn.setAttribute('onclick', `noteFormat('hiliteColor', '${currentHiliteColor()}')`);
+    const sw = btn.querySelector('.nf-hl');
+    if (sw) sw.style.background = currentHiliteColor().replace(/0\.\d+\)$/, '0.6)');
+}
+function toggleNoteHiliteColors(e) {
+    if (e) e.stopPropagation();
+    closeNoteTextColors();
+    const p = document.getElementById('note-hl-colors');
+    if (!p) return;
+    if (!p.dataset.built) {
+        const es = typeof currentLang !== 'undefined' && currentLang === 'es';
+        p.innerHTML = NOTE_HILITE_COLORS.map(([c, n]) => `<button type="button" class="note-tc-swatch note-hl-swatch" style="background:${c.replace(/0\.\d+\)$/, '0.75)')}" title="${n}" onmousedown="event.preventDefault()" onclick="noteFormat('hiliteSet', '${c}')"></button>`).join('')
+            + `<button type="button" class="note-tc-swatch note-hl-none" title="${es ? 'Quitar resaltado' : 'No highlight'}" onmousedown="event.preventDefault()" onclick="noteFormat('hiliteSet', '')">✕</button>`;
+        p.dataset.built = '1';
+    }
+    const open = !p.classList.contains('open');
+    p.classList.toggle('open', open);
+    if (open) {
+        const b = (e && e.currentTarget) || document.querySelector('#note-hl-wrap .nf-hl-more');
+        const r = b.getBoundingClientRect();
+        const w = p.offsetWidth, h = p.offsetHeight;
+        p.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.left - 30)) + 'px';
+        p.style.top = (r.bottom + 6 + h < window.innerHeight - 8 ? r.bottom + 6 : r.top - h - 6) + 'px';
+    }
+}
+function closeNoteHiliteColors() { document.getElementById('note-hl-colors')?.classList.remove('open'); }
+document.addEventListener('click', (e) => { if (!e.target.closest('#note-hl-wrap')) closeNoteHiliteColors(); });
+setTimeout(() => { try { updateHiliteButton(); } catch (_) {} }, 0);
+
+function noNotebookLabel() { return (typeof currentLang !== 'undefined' && currentLang === 'es') ? 'Sin cuaderno' : 'No notebook'; }
