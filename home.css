@@ -869,3 +869,77 @@ html, body, .section_content { overflow-anchor: none; }
 @media (max-width: 768px) {
     .home #youtube_grid .video_cell.home_new { margin: 0 -6px; padding: 8px 8px 2px; }
 }
+
+/* ===== change 96: polish =====
+   1. the hero text comes in softly
+   2. proof right under the hero, as four cards with big numbers
+   3. "MÚSICA:" in the LODGE font, like "CRÉDITOS:"
+   4. sections fade up as you scroll (only on browsers that can do it without JS) */
+@keyframes home_up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+.home_hero_text > * { animation: home_up .7s cubic-bezier(.2,.7,.2,1) both; }
+.home_hero_text > :nth-child(2) { animation-delay: .08s; }
+.home_hero_text > :nth-child(3) { animation-delay: .16s; }
+.home_hero_text > :nth-child(4) { animation-delay: .24s; }
+.home_hero_text > :nth-child(5) { animation-delay: .32s; }
+.home_hero_text > :nth-child(n+6) { animation-delay: .4s; }
+.home_hero::before { animation: home_photo 1.2s ease both; }
+@keyframes home_photo { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+/* a thin pink line where the hero ends */
+.home_hero::after {
+    content: ""; position: absolute; left: 48px; right: 48px; bottom: 0; height: 1px;
+    background: linear-gradient(90deg, rgba(249,89,255,.7), rgba(249,89,255,.15) 45%, transparent);
+    pointer-events: none;
+}
+
+.home_proof {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    align-items: stretch;
+    gap: 14px;
+    margin: 32px 48px 0;
+    padding: 0 80px 0 0;           /* room for the floating WhatsApp button */
+    border-top: 0;
+}
+.home .home_proof div {
+    gap: 8px;
+    padding: 22px 22px 20px;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(249,89,255,.10), rgba(255,255,255,.03) 55%);
+    border: 1px solid rgba(255,255,255,.09);
+    transition: border-color .2s, transform .2s;
+}
+.home .home_proof div:hover { border-color: rgba(249,89,255,.55); transform: translateY(-2px); }
+.home .home_proof b {
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif !important; font-weight: 900;
+    font-size: clamp(20px, 2.1vw, 30px); line-height: 1.05; letter-spacing: -.01em; text-transform: uppercase;
+    color: #fff;
+}
+.home .home_proof span { font-size: 14px; line-height: 19px; color: #d6c6e8; }
+.home .home_proof_link { grid-column: 1 / -1; justify-self: end; margin: 2px 0 0; }
+@media (min-width: 769px) and (max-width: 1099px) {
+    .home_proof { grid-template-columns: 1fr 1fr; }
+}
+
+.home .home_music .home_eyebrow { margin-bottom: 10px; }
+.home .home_h {
+    font-family: "LodgeTitle", "SiteNavTitle", sans-serif !important; font-weight: 900;
+    font-size: clamp(30px, 3.4vw, 44px); line-height: 1; letter-spacing: -.01em; text-transform: uppercase;
+    margin-bottom: 8px;
+}
+.home .home_h span { font-family: inherit !important; color: #f959ff; }
+.home_music { padding-top: 64px; }
+
+@supports (animation-timeline: view()) {
+    .home_bio, .home_credits {
+        animation: home_up linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home_hero_text > *, .home_hero::before, .home_bio, .home_credits { animation: none !important; }
+}
+@media (max-width: 768px) {
+    .home_hero::after { left: 20px; right: 20px; }
+    .home_music { padding-top: 40px; }
+}

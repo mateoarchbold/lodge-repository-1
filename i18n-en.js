@@ -43,6 +43,8 @@
         "Artista · Compositor · Productor — San Andrés Islas, Colombia": "Artist · Songwriter · Producer — San Andrés Island, Colombia",
         "Artista · Compositor · Productor": "Artist · Songwriter · Producer",
         "Su música como artista.": "His music as an artist.",
+        "Su música como artista": "His music as an artist",
+        "Artistas con los que ha trabajado": "Artists he has worked with",
         "Canciones del Caribe para el mundo. Firmado por Warner Chappell, con música en series de Netflix y más de 110 canciones como compositor y productor.":
             "Caribbean songs for the world. Signed to Warner Chappell, with music in Netflix series and more than 110 songs as a songwriter and producer.",
         "Desde San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix.":
