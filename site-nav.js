@@ -181,7 +181,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         if (v === "en") {
             if (window.LODGE_I18N) { window.LODGE_I18N.apply("en"); return; }
             var sc = document.createElement("script");
-            sc.src = "i18n-en.js?v=1";
+            sc.src = "i18n-en.js?v=2";
             sc.onload = function () { if (window.LODGE_I18N) window.LODGE_I18N.apply("en"); };
             document.head.appendChild(sc);
         } else if (window.LODGE_I18N) {
