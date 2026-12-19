@@ -16,27 +16,11 @@
     <link rel="preconnect" href="https://img.youtube.com">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="index14newpage1.css?v=3">
-    <link rel="stylesheet" href="home.css?v=21">
+    <link rel="stylesheet" href="home.css?v=20">
     <link rel="stylesheet" href="site-nav.css?v=20">
     <script>try{if(localStorage.getItem("lodge_theme")==="light")document.documentElement.classList.add("theme-light");var l=localStorage.getItem("lodge_lang");if(l)document.documentElement.lang=l}catch(e){}</script>
     <script src="site-nav.js?v=23" defer></script>
     <script src="index14page3.js?v=12" defer></script>
-    <script>/* change 98: the cover photo moves slower than the text while you scroll */
-    addEventListener("DOMContentLoaded", function () {
-        var h = document.querySelector(".home_hero"), m = document.querySelector("main.section_content");
-        var hd = document.getElementById("site-header");
-        if (hd) document.documentElement.style.setProperty("--hdr-h", hd.offsetHeight + "px");
-        if (!h || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        var start = h.getBoundingClientRect().top + scrollY + (m ? m.scrollTop : 0), busy = false;
-        function update() {
-            busy = false;
-            var moved = Math.max(0, Math.min(h.offsetHeight, start - h.getBoundingClientRect().top));
-            h.style.setProperty("--hy", moved.toFixed(1));
-        }
-        function onScroll() { if (!busy) { busy = true; requestAnimationFrame(update); } }
-        addEventListener("scroll", onScroll, { passive: true });
-        if (m) m.addEventListener("scroll", onScroll, { passive: true });
-    });</script>
     <meta name="description" content="Lodge (Mateo Archbold): artista, compositor y productor de San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix. Videos, beats y servicios.">
     <link rel="icon" type="image/svg+xml" href="lodge-favicon.svg">
     <link rel="apple-touch-icon" href="lodge-icon-180.png">
@@ -76,10 +60,9 @@
 
         <!-- 1. the artist + latest song -->
         <section class="home_hero">
-            <span class="home_grain" aria-hidden="true"></span>
             <div class="home_hero_text">
                 <p class="home_eyebrow"><span class="only_desk">Artista · Compositor · Productor — San Andrés Islas, Colombia</span><span class="only_phone">Artista · Compositor · Productor</span></p>
-                <h1 aria-label="Lodge"><span class="home_letters" aria-hidden="true"><i>L</i><i>O</i><i>D</i><i>G</i><i>E</i></span></h1>
+                <h1>Lodge</h1>
                 <!-- phone: LODGE is smaller and hollow (the logo is already at the top), plus one clear line -->
                 <p class="home_phone_title only_phone">Su música como artista.</p>
                 <p class="home_lead"><span class="only_desk">Canciones del Caribe para el mundo. Firmado por Warner Chappell, con música en series de Netflix y más de 110 canciones como compositor y productor.</span><span class="only_phone">Desde San Andrés Islas, Colombia. Firmado por Warner Chappell, con canciones en series de Netflix.</span></p>
