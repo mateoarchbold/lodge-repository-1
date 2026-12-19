@@ -943,3 +943,61 @@ html, body, .section_content { overflow-anchor: none; }
     .home_hero::after { left: 20px; right: 20px; }
     .home_music { padding-top: 40px; }
 }
+
+/* ===== change 98: a cover that breathes (editorial, not flashy) =====
+   1. LODGE: the letters rise one by one out of a mask when the page opens
+   2. the photo drifts very slowly (like a slow camera), forever
+   3. while scrolling, the photo moves slower than the text and fades a little
+   4. fine film grain over the cover
+   5. phone: the photo goes up to the top edge, behind the gear */
+.home .home_hero h1 { animation: none !important; }
+.home_letters { display: inline-flex; overflow: hidden; padding-bottom: .04em; margin-bottom: -.04em; }
+.home_letters i {
+    display: inline-block; font-style: normal;
+    transform: translateY(105%);
+    animation: home_letter .9s cubic-bezier(.19,1,.22,1) forwards;
+}
+.home_letters i:nth-child(1) { animation-delay: .15s; }
+.home_letters i:nth-child(2) { animation-delay: .22s; }
+.home_letters i:nth-child(3) { animation-delay: .29s; }
+.home_letters i:nth-child(4) { animation-delay: .36s; }
+.home_letters i:nth-child(5) { animation-delay: .43s; }
+@keyframes home_letter { to { transform: none; } }
+
+.home_hero::before {
+    animation: home_photo 1.2s ease both, home_drift 22s ease-in-out 1.2s infinite alternate;
+    translate: 0 calc(var(--hy, 0) * .35px);
+    opacity: calc(1 - var(--hy, 0) / 900);
+    will-change: transform;
+}
+@keyframes home_drift {
+    from { transform: scale(1); }
+    to   { transform: scale(1.07) translate(-1.2%, .8%); }
+}
+.home_hero_text { translate: 0 calc(var(--hy, 0) * -.06px); }
+
+.home_hero > .home_grain {
+    position: absolute; inset: -50%; z-index: 0; pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .07; mix-blend-mode: overlay;
+    animation: home_grain 1s steps(6) infinite;
+}
+@keyframes home_grain {
+    0% { transform: translate(0,0); } 20% { transform: translate(-4%,3%); } 40% { transform: translate(3%,-5%); }
+    60% { transform: translate(-6%,-2%); } 80% { transform: translate(5%,4%); } 100% { transform: translate(0,0); }
+}
+.home_hero_text { z-index: 1; }
+
+@media (max-width: 768px) {
+    /* the photo reaches the top: the bar is see-through while the big LODGE shows */
+    html body #site-header.logo_off { background-color: transparent; }
+    html body #site-header { transition: transform .25s ease, background-color .35s ease; }
+    .home_hero { margin-top: calc(-1 * var(--hdr-h, 72px)); }
+    .home_hero::before { height: calc(420px + var(--hdr-h, 72px)); }
+    .home_hero { padding-top: calc(300px + var(--hdr-h, 72px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .home_letters i { animation: none; transform: none; }
+    .home_hero::before { animation: none !important; translate: none; opacity: 1; }
+    .home_hero > .home_grain { animation: none; }
+}
