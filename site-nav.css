@@ -722,3 +722,8 @@ html.theme-light .set_seg button { color: #0f0f0f; }
 html.theme-light .set_seg button[aria-pressed="true"] { background: #0090e8; color: #fff; }
 /* light theme: the purple page backgrounds become plain white instead of lavender */
 html.theme-light body .section_content { background: #0a0a0a !important; }
+
+/* change 97: on Home the small LODGE waits until the big cover LODGE scrolls away */
+.site_header .site_logo { transition: opacity .35s ease, transform .35s ease; }
+.site_header.logo_off .site_logo { opacity: 0; transform: translateY(-6px); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .site_header .site_logo { transition: none; } }

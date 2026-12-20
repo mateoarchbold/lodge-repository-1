@@ -350,6 +350,7 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
 
         setupSearch();
         setupHideOnScroll(header);
+        setupLogoSwap(header);
         setupSettings();
         if (getPref("lodge_lang", "es") === "en") applyLang("en");
     }
@@ -376,6 +377,17 @@ var WHATSAPP_URL = "https://wa.me/573183621565";
         window.addEventListener("scroll", function () {
             if (!ticking) { ticking = true; requestAnimationFrame(update); }
         }, { passive: true });
+    }
+
+    // Home (change 97): the big LODGE of the cover already says the name, so the small
+    // LODGE at the top waits, and fades in once the big one has scrolled away
+    function setupLogoSwap(header) {
+        var big = document.querySelector(".home_hero h1");
+        if (!header || !big || !("IntersectionObserver" in window)) return;
+        header.classList.add("logo_off");
+        new IntersectionObserver(function (entries) {
+            header.classList.toggle("logo_off", entries[entries.length - 1].isIntersecting);
+        }, { rootMargin: "-90px 0px 0px 0px" }).observe(big);
     }
 
     if (document.readyState === "loading") {
