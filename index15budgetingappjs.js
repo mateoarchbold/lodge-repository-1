@@ -13897,16 +13897,38 @@ function scheduleMergeFromCloud() {
 // A newer version of Nabu was downloaded in the background: offer to load it
 if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (e) => {
-        if (!e.data || e.data.type !== 'nabu-update-ready' || document.getElementById('update-banner')) return;
+        if (e.data && e.data.type === 'nabu-update-ready') checkForNewVersion(true);
+    });
+}
+// #143 Compares the version this tab is running with the one on the
+// website. Runs when you come back to the tab (at most every 5 minutes),
+// so a tab left open for days still finds out about new versions.
+var lastVersionCheck = Date.now();
+async function checkForNewVersion(force) {
+    if (!location.protocol.startsWith('http') || document.getElementById('update-banner')) return;
+    if (!force && Date.now() - lastVersionCheck < 5 * 60000) return;
+    lastVersionCheck = Date.now();
+    const re = /index15budgetingappjs\.js\?v=([\w.-]+)/;
+    const el = document.querySelector('script[src*="index15budgetingappjs.js"]');
+    const mine = el && (el.getAttribute('src').match(re) || [])[1];
+    try {
+        const res = await fetch('index15budgetingapphtml.html', { cache: 'no-store' });
+        const live = res.ok && ((await res.text()).match(re) || [])[1];
+        if (mine && live && mine !== live) showUpdateBanner();
+    } catch (_) {}
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForNewVersion(); });
+function showUpdateBanner() {
+        if (document.getElementById('update-banner')) return;
+        const es = typeof currentLang !== 'undefined' && currentLang === 'es';
         const bar = document.createElement('div');
         bar.id = 'update-banner';
         bar.className = 'install-banner';
         bar.style.bottom = 'calc(env(safe-area-inset-bottom, 0px) + 110px)';
-        bar.innerHTML = '<div class="install-banner-text">✨ <b>New version of Nabu ready.</b> Save your note first, then tap Update.</div><button type="button" class="install-banner-btn">Update</button><button type="button" class="install-banner-close" aria-label="Close">✕</button>';
+        bar.innerHTML = '<div class="install-banner-text">✨ <b>' + (es ? 'Hay una versión nueva de Nabu.</b> Guarda tu nota y toca Actualizar.' : 'New version of Nabu ready.</b> Save your note first, then tap Update.') + '</div><button type="button" class="install-banner-btn">' + (es ? 'Actualizar' : 'Update') + '</button><button type="button" class="install-banner-close" aria-label="Close">✕</button>';
         bar.querySelector('.install-banner-btn').addEventListener('click', () => location.reload());
         bar.querySelector('.install-banner-close').addEventListener('click', () => bar.remove());
         document.body.appendChild(bar);
-    });
 }
 
 // #54 Arriving from the home page's "Log in" button (app.html#login):
