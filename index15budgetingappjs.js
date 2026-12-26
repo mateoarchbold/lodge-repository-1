@@ -14190,89 +14190,15 @@ function renderInsightCharts() {
         return;
     }
     const fmt = (v) => { const n = v >= 10 ? Math.round(v) : Math.round(v * 10) / 10; return useHours ? n + 'h' : String(n); };
-    const unit = useHours ? (es ? 'horas' : 'hours') : (es ? 'veces' : 'times');
     const sum = (arr) => arr.reduce((t, r) => t + r.val, 0);
 
-    // 1) Over time: weeks for 3 months, months otherwise
-    const timeBuckets = [];
-    if (insightsRange !== 'year' && insightsRange !== 'all') {
-        const monday = new Date(today); monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
-        for (let i = 12; i >= 0; i--) {
-            const s0 = new Date(monday.getTime() - i * 7 * DAY), e0 = new Date(s0.getTime() + 7 * DAY);
-            const prev = timeBuckets[timeBuckets.length - 1];
-            const newMonth = !prev || prev.s.getMonth() !== s0.getMonth();
-            timeBuckets.push({ label: newMonth ? s0.toLocaleDateString(es ? 'es' : undefined, { month: 'short', day: 'numeric' }) : String(s0.getDate()), s: s0, e: e0 });
-        }
-    } else {
-        let first = start || rows.reduce((m, r) => r.d < m ? r.d : m, today);
-        first = new Date(first.getFullYear(), first.getMonth(), 1);
-        const months = [];
-        for (let d = new Date(first); d <= today; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) months.push(new Date(d));
-        months.slice(-24).forEach(s0 => timeBuckets.push({ label: s0.toLocaleDateString(es ? 'es' : undefined, { month: 'short' }) + (months.length > 12 ? " '" + String(s0.getFullYear()).slice(2) : ''), s: s0, e: new Date(s0.getFullYear(), s0.getMonth() + 1, 1) }));
-    }
-    timeBuckets.forEach(b => { b.v = sum(rows.filter(r => r.d >= b.s && r.d < b.e)); });
-
-    // 2) Days of the week (Mon..Sun)
-    const dayNames = es ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] : ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-    const dayFull = es ? ['los lunes', 'los martes', 'los miércoles', 'los jueves', 'los viernes', 'los sábados', 'los domingos'] : ['Mondays', 'Tuesdays', 'Wednesdays', 'Thursdays', 'Fridays', 'Saturdays', 'Sundays'];
-    const dow = dayNames.map((label, i) => ({ label, v: sum(rows.filter(r => (r.d.getDay() + 6) % 7 === i)) }));
-
-    // 3) Time of day
-    const parts = es
-        ? [['Mañana', 5, 12, 'en la mañana'], ['Tarde', 12, 18, 'en la tarde'], ['Noche', 18, 23, 'en la noche'], ['Madrugada', 23, 5, 'en la madrugada']]
-        : [['Morning', 5, 12, 'in the morning'], ['Afternoon', 12, 18, 'in the afternoon'], ['Evening', 18, 23, 'in the evening'], ['Night', 23, 5, 'at night']];
-    const inPart = (h, a, b) => a < b ? (h >= a && h < b) : (h >= a || h < b);
-    const tod = parts.map(([label, a, b, phrase]) => ({ label, phrase, v: sum(rows.filter(r => r.hour !== null && inPart(r.hour, a, b))) }));
-
-    // 4) Top categories
+    // Top categories (#142 removed: over time / which days / what time)
     const catMap = {};
     rows.forEach(r => { const k = r.cat.toLowerCase(); (catMap[k] = catMap[k] || { cat: r.cat, v: 0 }).v += r.val; });
     const cats = Object.values(catMap).filter(c => c.v > 0).sort((a, b) => b.v - a.v);
 
-    const maxOf = (arr) => Math.max(...arr.map(x => x.v), 0) || 1;
-    const vBars = (arr, highlightLast) => {
-        const mx = maxOf(arr);
-        return `<div class="ins-vbars">${arr.map((x, i) => `
-            <div class="ins-vbar-col" title="${escapeHtml(x.label)}: ${fmt(x.v)}">
-                <div class="ins-vbar-val">${x.v ? fmt(x.v) : ''}</div>
-                <div class="ins-vbar-track"><div class="ins-vbar${x.v === mx && x.v > 0 ? ' top' : ''}${highlightLast && i === arr.length - 1 ? ' now' : ''}" style="height:${Math.round(x.v / mx * 100)}%"></div></div>
-                <div class="ins-vbar-label">${escapeHtml(x.label)}</div>
-            </div>`).join('')}</div>`;
-    };
-    const best = (arr) => arr.reduce((m, x) => x.v > m.v ? x : m, arr[0]);
-
-    // one-line takeaways
     const total = sum(rows);
-    const nonZero = timeBuckets.filter(b => b.v > 0);
-    const avg = timeBuckets.length ? total / timeBuckets.length : 0;
-    const per = (insightsRange === 'year' || insightsRange === 'all') ? (es ? 'por mes' : 'a month') : (es ? 'por semana' : 'a week');
-    const lastB = timeBuckets[timeBuckets.length - 1], prevB = timeBuckets[timeBuckets.length - 2];
-    let trend = '';
-    if (prevB && (lastB.v || prevB.v)) {
-        trend = lastB.v > prevB.v ? (es ? ' · subiendo ↑' : ' · going up ↑') : lastB.v < prevB.v ? (es ? ' · bajando ↓' : ' · going down ↓') : '';
-    }
-    const bDow = best(dow), bTod = best(tod);
-    const bDowIdx = dow.indexOf(bDow);
-
-    const title = q ? `“${escapeHtml(q)}”` : (es ? 'Todo' : 'Everything');
     box.innerHTML = `
-        <div class="ins-chart-card">
-            <div class="ins-chart-head"><span>${es ? 'En el tiempo' : 'Over time'}</span><span class="ins-chart-sub">${title}</span></div>
-            <div class="ins-takeaway">${es ? 'Promedio' : 'Average'} <b>${fmt(avg)}</b> ${per}${trend}${nonZero.length ? '' : ''}</div>
-            ${vBars(timeBuckets, true)}
-        </div>
-        <div class="ins-chart-row">
-            <div class="ins-chart-card">
-                <div class="ins-chart-head"><span>${es ? 'Qué días' : 'Which days'}</span></div>
-                <div class="ins-takeaway">${bDow.v ? (es ? `Más ${dayFull[bDowIdx]}` : `Most on ${dayFull[bDowIdx]}`) : '—'}</div>
-                ${vBars(dow)}
-            </div>
-            <div class="ins-chart-card">
-                <div class="ins-chart-head"><span>${es ? 'A qué hora' : 'What time'}</span></div>
-                <div class="ins-takeaway">${bTod.v ? (es ? `Sobre todo ${bTod.phrase}` : `Mostly ${bTod.phrase}`) : '—'}</div>
-                ${vBars(tod)}
-            </div>
-        </div>
         ${cats.length > 1 || !q ? `<div class="ins-chart-card">
             <div class="ins-chart-head"><span>${es ? 'En qué' : 'On what'}</span><span class="ins-chart-sub">${es ? 'toca una barra para ver solo esa' : 'tap a bar to see only that one'}</span></div>
             <div class="ins-hbars">${cats.slice(0, 8).map(c => `
