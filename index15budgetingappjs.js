@@ -15255,6 +15255,22 @@ function renderKbViews() {
 }
 
 // ---------- Por categoría ----------
+// #141 Choose which columns to see. Every category title is listed on top;
+// clicking titles opens / hides as many columns as wanted. "ex" holds the
+// exceptions to "hidden" (all hidden or all shown). Kept on this device only.
+function kbPickState() {
+    let v = null;
+    try { v = JSON.parse(localStorage.getItem('nabuKbPick')); } catch (_) {}
+    return { hidden: !!(v && v.hidden), ex: v && Array.isArray(v.ex) ? v.ex : [] };
+}
+function kbSavePick(p) { try { localStorage.setItem('nabuKbPick', JSON.stringify(p)); } catch (_) {} renderKbCatView(); }
+function kbIsShown(p, k) { return p.hidden === p.ex.includes(k); }
+function kbTogglePick(k) {
+    const p = kbPickState();
+    p.ex = p.ex.includes(k) ? p.ex.filter(x => x !== k) : [...p.ex, k];
+    kbSavePick(p);
+}
+
 function renderKbCatView() {
     const el = document.getElementById('kb-cat-view'); if (!el) return;
     const es = kbEs();
@@ -15267,13 +15283,25 @@ function renderKbCatView() {
     }));
     const doneCount = boardItemsByStatus('done').length;
     const list = [...groups.values()].sort((a, b) => b.items.length - a.items.length || a.c.localeCompare(b.c));
+    const pick = kbPickState();
+    const shown = list.filter(g => kbIsShown(pick, g.c.toLowerCase()));
+    const allShown = shown.length === list.length;
+    const oldCols = el.querySelector('.kbc-cols'), keepScroll = oldCols ? oldCols.scrollLeft : 0;
+    const ae = document.activeElement, keepFocus = ae && el.contains(ae) && ae.classList.contains('kbc-chip') ? ae.dataset.k : null;
+    const chips = list.map(g => {
+        const k = g.c.toLowerCase(), on = shown.includes(g);
+        return `<button type="button" class="kbc-chip${on ? ' on' : ''}" data-k="${kbEsc(k)}" aria-pressed="${on}" style="--kc:${getCategoryColor(g.c)}"><span class="kbc-dot"></span><span class="kbc-chip-name">${kbEsc(g.c)}</span><span class="kbc-count">${g.items.filter(x => x.st !== 'done').length}</span></button>`;
+    }).join('');
+    const emptyMsg = !list.length ? (es ? 'No hay tareas pendientes. Agrega una con el botón de arriba.' : 'No tasks yet. Add one with the button above.')
+        : !shown.length ? (es ? 'Toca los títulos que quieras ver.' : 'Tap the titles you want to see.') : '';
     el.innerHTML = `<div class="kbc-bar">
             <button type="button" class="kbc-add-cat" data-c="">+ ${es ? 'Agregar tarea' : 'Add task'}</button>
             <label class="kbc-done-toggle"><input type="checkbox" ${kbShowDone ? 'checked' : ''}> ${es ? 'Mostrar hechas' : 'Show done'} (${doneCount})</label>
         </div>
-        <div class="kbc-cols">${list.length ? '' : `<div class="kbc-empty">${es ? 'No hay tareas pendientes. Agrega una con el botón de arriba.' : 'No tasks yet. Add one with the button above.'}</div>`}</div>`;
+        ${list.length ? `<div class="kbc-chips"><button type="button" class="kbc-pick-all">${allShown ? (es ? 'Ocultar todas' : 'Hide all') : (es ? 'Ver todas' : 'Show all')}</button>${chips}</div>` : ''}
+        <div class="kbc-cols">${emptyMsg ? `<div class="kbc-empty">${emptyMsg}</div>` : ''}</div>`;
     const colsEl = el.querySelector('.kbc-cols');
-    list.forEach(g => {
+    shown.forEach(g => {
         const col = getCategoryColor(g.c);
         const colEl = document.createElement('div');
         colEl.className = 'kbc-col';
@@ -15288,6 +15316,13 @@ function renderKbCatView() {
         });
         colsEl.appendChild(colEl);
     });
+    colsEl.scrollLeft = keepScroll;
+    el.querySelectorAll('.kbc-chip').forEach(b => {
+        b.addEventListener('click', () => kbTogglePick(b.dataset.k));
+        if (b.dataset.k === keepFocus) b.focus({ preventScroll: true });
+    });
+    const pickAll = el.querySelector('.kbc-pick-all');
+    if (pickAll) pickAll.addEventListener('click', () => kbSavePick({ hidden: allShown, ex: [] }));
     el.querySelector('.kbc-done-toggle input').addEventListener('change', e => { kbShowDone = e.target.checked; renderKbCatView(); });
     el.querySelectorAll('.kbc-plus, .kbc-add-cat').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); kbAddInCategory(b.dataset.c); }));
 }
