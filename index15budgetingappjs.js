@@ -17190,7 +17190,9 @@ function mpDown(e) {
     const cv = e.currentTarget; cv.focus({ preventScroll: true });
     MP.ptrs.set(e.pointerId, [e.clientX, e.clientY]);
     if (MP.ptrs.size === 2) { // pinch to zoom
-        const [a, b] = [...MP.ptrs.values()]; MP.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: m.view.z }; MP.drag = null; return;
+        try { cv.setPointerCapture(e.pointerId); } catch (_) {} // #225 keep following the 2nd finger too
+        if (MP.drag && MP.drag.kind === 'move' && MP.drag.moved) MP.drag.items.forEach(it => { it.n.x = it.x; it.n.y = it.y; }); // undo the tiny drag the 1st finger made
+        const [a, b] = [...MP.ptrs.values()]; MP.pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: m.view.z }; MP.drag = null; mpDrawNodes(); return;
     }
     const [wx, wy] = mpWorld(e);
     const nodeEl = e.target.closest('.mp-node'), edgeG = e.target.closest('g.e'), lab = e.target.closest('.mp-elabel');
@@ -17208,8 +17210,10 @@ function mpDown(e) {
         const moving = [n, ...(n.kind === 'group' ? m.nodes.filter(x => mpInsideGroup(n, x)) : [])];
         const wasSel = MP.sel && MP.sel.type === 'node' && MP.sel.id === n.id;
         MP.sel = { type: 'node', id: n.id };
-        if (!wasSel) mpDrawNodes();
-        MP.drag = { kind: 'move', sx: wx, sy: wy, items: moving.map(x => ({ n: x, x: x.x, y: x.y })), moved: false, before: JSON.stringify({ nodes: m.nodes, edges: m.edges }) };
+        // #225 on touch, don't redraw under the finger now (an iPhone loses the touch, so pinch-zoom failed) - redraw when the finger lifts
+        const later = !wasSel && e.pointerType === 'touch';
+        if (!wasSel && !later) mpDrawNodes();
+        MP.drag = { pendingSel: later, kind: 'move', sx: wx, sy: wy, items: moving.map(x => ({ n: x, x: x.x, y: x.y })), moved: false, before: JSON.stringify({ nodes: m.nodes, edges: m.edges }) };
         return;
     }
     if (edgeG) { MP.sel = { type: 'edge', id: edgeG.dataset.id }; mpDrawNodes(); return; }
@@ -17253,6 +17257,7 @@ function mpUp(e) {
     MP.ptrs.delete(e.pointerId);
     if (MP.pinch) { if (MP.ptrs.size < 2) MP.pinch = null; return; }
     const d = MP.drag; MP.drag = null; const m = mpCur(); if (!d || !m) return;
+    if (d.pendingSel) mpDrawNodes();
     if (d.kind === 'pan') { mpSave(); return; }
     if ((d.kind === 'move' && d.moved) || d.kind === 'resize') { (MP.undo[m.id] = MP.undo[m.id] || []).push(d.before); MP.redo[m.id] = []; mpChanged(); return; }
     if (d.kind === 'link') {
