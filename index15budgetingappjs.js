@@ -11537,6 +11537,19 @@ let lastCloudSyncOk = true;
 // logged-in user read/write/delete only their own folder inside it.
 const NOTE_MEDIA_BUCKET = 'note-media';
 
+// #230 New files go to Cloudflare R2 (10 GB free) through the worker in
+// cloudflare/nabu-media.js. Older files stay in Supabase and keep working.
+// Empty address, R2 full or not answering = saved in Supabase as before.
+// Files in R2 have a path starting with "r2/".
+const R2_MEDIA_URL = '';
+async function r2Request(method, path, blob) {
+    const { data } = await supabaseClient.auth.getSession();
+    const token = data && data.session && data.session.access_token;
+    if (!token) throw new Error('not logged in');
+    const res = await fetch(`${R2_MEDIA_URL}/${path}`, { method, body: blob, headers: Object.assign({ Authorization: `Bearer ${token}` }, blob && blob.type ? { 'Content-Type': blob.type } : {}) });
+    if (!res.ok) throw new Error('R2 answered ' + res.status);
+}
+
 // Guests (no account) have nowhere to upload to - callers fall back to
 // the old base64-in-place behavior when this is false.
 function canUseCloudMediaStorage() {
@@ -11550,6 +11563,10 @@ function canUseCloudMediaStorage() {
 async function uploadNoteMediaBlob(blob, ext) {
     if (!canUseCloudMediaStorage()) return { url: null, path: null, error: null }; // guest - not an error, just nowhere to upload to
     const path = `${currentUser.id}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${ext}`;
+    if (R2_MEDIA_URL) {
+        try { await r2Request('PUT', path, blob); return { url: `${R2_MEDIA_URL}/${path}`, path: 'r2/' + path, error: null }; }
+        catch (err) { console.warn('R2 upload failed, using Supabase:', err.message || err); }
+    }
     try {
         const { error } = await supabaseClient.storage
             .from(NOTE_MEDIA_BUCKET)
@@ -11570,6 +11587,10 @@ async function uploadNoteMediaBlob(blob, ext) {
 // the 1GB quota for files nobody can even see anymore.
 function deleteNoteMediaPath(path) {
     if (!path) return;
+    if (path.startsWith('r2/')) { // #230
+        if (R2_MEDIA_URL) r2Request('DELETE', path.slice(3)).catch(err => console.error('Could not delete stored media (non-fatal):', err.message || err));
+        return;
+    }
     supabaseClient.storage.from(NOTE_MEDIA_BUCKET).remove([path]).catch(err => {
         console.error('Could not delete stored media (non-fatal, safe to ignore):', err.message || err);
     });
