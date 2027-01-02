@@ -9260,3 +9260,17 @@ html.light-theme #kb-cat-view .board-card-move-btn { border-color: rgba(255,255,
 .hb-menu hr { border: 0; border-top: 1px solid rgba(0,0,0,.08); margin: 4px 6px; }
 html.light-theme .hb-menu { background: rgba(40,40,44,.92); border-color: rgba(255,255,255,.1); }
 html.light-theme .hb-morebtn { background: transparent; border-color: rgba(255,255,255,.15); }
+
+/* #240 phone: fold a habit card down to its name + today's circles */
+.hb-foldbtn, .hb-fdots { display: none; }
+@media (max-width: 768px) {
+  .hb-foldbtn { display: grid; place-items: center; flex: none; width: 36px; height: 40px; margin-right: -6px; padding: 0; border: 0; background: none; color: var(--ink-3, var(--text-muted)); cursor: pointer; }
+  .hb-foldbtn svg { width: 20px; height: 20px; transform: rotate(180deg); }
+  .hb-fold .hb-foldbtn svg { transform: none; }
+  .hb-hcard.hb-fold { padding: 8px 12px; }
+  .hb-hcard.hb-fold > .hb-hh { height: auto; min-height: 44px; padding: 0; }
+  .hb-fold .hb-fdots { display: flex; flex-wrap: nowrap; flex: none; max-width: none; }
+  .hb-fold .hb-ring { width: 40px; height: 40px; } .hb-fold .hb-ring span { width: 31px; height: 31px; font-size: .64rem; }
+  .hb-fold .hb-more, .hb-fold .hb-more-txt, .hb-fold .hb-desc, .hb-fold > .hb-hlv, .hb-fold > .hb-mnav, .hb-fold > .hb-month, .hb-fold > .hb-stats, .hb-fold > .hb-badges, .hb-fold1 > .hb-today-row { display: none !important; }
+  .hb-fold > .hb-today-row, .hb-fold > .hb-lim { margin-top: 6px; }
+}

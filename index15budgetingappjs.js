@@ -16172,13 +16172,18 @@ function hbAddMore(el) {
         t.after(b);
     });
 }
+// #240 phone: a habit card folds down to one line (name + today's circles). Remembered on this device.
+let HB_FOLD = new Set(); try { HB_FOLD = new Set(JSON.parse(localStorage.getItem('hbFold') || '[]')); } catch (_) {}
+function hbFoldSave() { try { localStorage.setItem('hbFold', JSON.stringify([...HB_FOLD].filter(id => habits.some(h => h.id === id)))); } catch (_) {} renderHabitsBoard(); }
+function hbFold(id) { HB_FOLD.has(id) ? HB_FOLD.delete(id) : HB_FOLD.add(id); hbFoldSave(); }
 let HB_MOFF = 0; // #228 months away from this month in the habit calendars (0 = now)
 // #239 "More" menu at the top right of Habits
 function hbMoreMenu(btn) {
     const old = document.querySelector('.hb-menu'); if (old) { old.remove(); return; }
     const es = hbEs(), allOpen = habits.filter(h => !h.archived).every(h => HB_OPEN.has(h.id));
+    const shown = habits.filter(h => !h.archived), allFold = shown.every(h => HB_FOLD.has(h.id)), phone = isMobileNavViewport() && shown.length; // #240
     const m = document.createElement('div'); m.className = 'hb-menu'; m.setAttribute('role', 'menu');
-    m.innerHTML = `<button type="button" data-a="limit">📱 ${es ? 'Limitar una app (Instagram, TikTok…)' : 'Limit an app (Instagram, TikTok…)'}</button>
+    m.innerHTML = `${phone ? `<button type="button" data-a="fold">${allFold ? '▾' : '▴'} ${allFold ? (es ? 'Abrir todos' : 'Expand all') : (es ? 'Plegar todos' : 'Collapse all')}</button><hr>` : ''}<button type="button" data-a="limit">📱 ${es ? 'Limitar una app (Instagram, TikTok…)' : 'Limit an app (Instagram, TikTok…)'}</button>
         <button type="button" data-a="new">＋ ${es ? 'Nuevo hábito' : 'New habit'}</button>
         <hr><button type="button" data-a="month" ${HB_MOFF ? '' : 'disabled'}>📅 ${es ? 'Volver a este mes' : 'Back to this month'}</button>
         <button type="button" data-a="names">↕ ${allOpen ? (es ? 'Acortar nombres largos' : 'Shorten long names') : (es ? 'Mostrar nombres completos' : 'Show full names')}</button>`;
@@ -16188,6 +16193,7 @@ function hbMoreMenu(btn) {
     setTimeout(() => document.addEventListener('pointerdown', out, true), 0);
     m.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const a = b.dataset.a; close();
         if (a === 'limit') openLimitEditor(); else if (a === 'new') openHabitEditor(); else if (a === 'month') hbMonth(0);
+        else if (a === 'fold') { shown.forEach(h => allFold ? HB_FOLD.delete(h.id) : HB_FOLD.add(h.id)); hbFoldSave(); }
         else if (a === 'names') { habits.forEach(h => allOpen ? HB_OPEN.delete(h.id) : HB_OPEN.add(h.id)); renderHabitsBoard(); } });
 }
 function hbMonth(d) { HB_MOFF = d ? Math.max(-120, Math.min(12, HB_MOFF + d)) : 0; renderHabitsBoard(); }
@@ -16232,9 +16238,10 @@ function renderHabitsBoard() {
         const tc = hbCount(h, tk);
         const todayDots = hbDue(h, today) || tc ? Array.from({ length: per }, (_, i) => `<button type="button" class="hb-dot${i < tc ? ' on' : ''}" style="--hc:${col}" onclick="habitTap('${h.id}', ${i < tc ? -1 : 1}, this)">${i < tc ? '✓' : ''}</button>`).join('') : '';
         const mins = h.minutes ? st.totalTicks * h.minutes : 0;
-        html += `<div class="hb-hcard"><div class="hb-hh"><div class="hb-ring" style="background:conic-gradient(${col} 0 ${pct}%, var(--mac-fill, #e5e5ea) 0)"><span>${pct}%</span></div>
+        const fold = HB_FOLD.has(h.id), inl = !h.limit && todayDots && per <= 3; // #240 up to 3 circles fit next to the name
+        html += `<div class="hb-hcard${fold ? ' hb-fold' : ''}${fold && (inl || (!h.limit && !todayDots)) ? ' hb-fold1' : ''}"><div class="hb-hh"><div class="hb-ring" style="background:conic-gradient(${col} 0 ${pct}%, var(--mac-fill, #e5e5ea) 0)"><span>${pct}%</span></div>
             <div class="hb-hmeta${HB_OPEN.has(h.id) ? ' hb-open' : ''}" data-hid="${h.id}" title="${hbEsc(h.name)}${h.desc ? ' — ' + hbEsc(h.desc) : ''}"><b>${hbEsc(h.icon || '')} ${hbEsc(h.name)}</b><span>${hbStrengthLabel(st.strength)} · ${hbFreqText(h)}</span>${h.desc ? `<span class="hb-desc">${hbEsc(h.desc)}</span>` : ''}</div>
-            <button type="button" class="hb-more" onclick="openHabitEditor('${h.id}')" title="${es ? 'Editar' : 'Edit'}">•••</button></div>
+            <button type="button" class="hb-more" onclick="openHabitEditor('${h.id}')" title="${es ? 'Editar' : 'Edit'}">•••</button>${fold && inl ? `<span class="hb-dots hb-fdots">${todayDots}</span>` : ''}<button type="button" class="hb-foldbtn" onclick="hbFold('${h.id}')" aria-expanded="${!fold}" aria-label="${fold ? (es ? 'Abrir' : 'Expand') : (es ? 'Plegar' : 'Collapse')} ${hbEsc(h.name)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>
             ${(() => { const L = hbLevel(st.xp); return `<div class="hb-hlv"><span class="hb-hlv-b" style="background:${col}">${L.level}</span><div class="hb-hlv-t"><div><b>${es ? 'Nivel' : 'Level'} ${L.level}</b> · ${st.xp} XP<span>${L.to - st.xp} XP ${es ? 'para el' : 'to'} ${L.level + 1}</span></div><div class="hb-bar"><i style="width:${Math.round((st.xp - L.from) / (L.to - L.from) * 100)}%;background:${col}"></i></div></div></div>`; })()}
             ${h.limit ? hbLimitRow(h, tk) : todayDots ? `<div class="hb-today-row"><span>${es ? 'Hoy' : 'Today'} · ${tc}/${per}</span><span class="hb-dots">${todayDots}</span></div>` : `<div class="hb-today-row hb-today-rest"><span>${es ? 'Hoy' : 'Today'} · ${es ? 'día libre' : 'rest day'}</span></div>`}
             ${monthNav}<div class="hb-month">${cells}</div>
